@@ -1,0 +1,2 @@
+# Cívis Web Engine 1.0.0
+Helyi Astro prototípus. Node.js 22 ajánlott. `npm install`, `npm run dev`, majd `npm run build`. A dist könyvtár statikus tárhelyre tölthető. A projekt és SEO-adatok a böngésző localStorage tárolójában vannak; JSON mentés letölthető, visszaimportálás még nincs. Nincs hitelesítés, Neon, tényleges weboldal-generálás vagy automatikus SEO-publikálás. Ne használjon bizalmas ügyféladatokat, és ne tegye nyilvános éles adminná. Következő lépés: hitelesített szerveroldali admin és adatbázis. A noindex nem hozzáférésvédelem.
