@@ -1,2 +1,88 @@
-# Cívis Web Engine 1.0.0
-Helyi Astro prototípus. Node.js 22 ajánlott. `npm install`, `npm run dev`, majd `npm run build`. A dist könyvtár statikus tárhelyre tölthető. A projekt és SEO-adatok a böngésző localStorage tárolójában vannak; JSON mentés letölthető, visszaimportálás még nincs. Nincs hitelesítés, Neon, tényleges weboldal-generálás vagy automatikus SEO-publikálás. Ne használjon bizalmas ügyféladatokat, és ne tegye nyilvános éles adminná. Következő lépés: hitelesített szerveroldali admin és adatbázis. A noindex nem hozzáférésvédelem.
+# Cívis Web Engine 1.1.0
+
+A Cívis Web Stúdió belső, egyadminisztrátoros projekt- és SEO-kezelője. A felület magyar nyelvű. Az Astro statikus felületet készít, az adatokat a Vercel Node.js-függvénye kezeli PostgreSQL-ben. Az ügyfelek oldalaira ez a csomag nem telepít kódot, és a mentés nem publikál SEO-módosítást.
+
+## Frissítés 1.0.0-ról Windows alatt
+
+A külön **civis-web-engine** Neon-projekt Frankfurtban készült az Auto szervezetben. A négy tábla és a Vercel Production környezetében a **DATABASE_URL** már be van állítva. Ezen a projekten nem kell újra SQL-t futtatnod.
+
+1. Ha volt mentett projekted, az 1.0.0-ban válaszd az **Adatmentés · JSON** gombot azon a gépen és böngészőben, ahol dolgoztál. A helyi és a Vercelen futó változatnak külön tárolója van. A mentést a Git-mappán kívül őrizd.
+2. Csomagold ki a ZIP teljes tartalmát a meglévő projekt gyökerébe. A csomagban közvetlenül ott van a package.json. Az azonos nevű projektfájlokat cseréld le. A saját .git könyvtárad és a helyi .env fájljaid maradjanak meg.
+3. Nyiss egy CMD-ablakot. A projekt Astro 7.5.4-et használ, legalább Node.js 22.23.4 szükséges. Ha régebbi a Node, telepítsd a [Node.js LTS kiadást](https://nodejs.org/), majd nyiss új CMD-ablakot.
+
+```cmd
+cd /d F:\Civis-web-engine
+node -v
+npm ci
+npm run admin
+```
+
+Írd be kétszer a saját jelszavad. Legalább 15 és legfeljebb 128 karakter lehet. A karakterek gépelés közben rejtve maradnak. Mentsd a jelszót egy jelszókezelőbe. A parancs kiír egy hosszú, s1: kezdetű ellenőrző értéket. Csak azt az egy teljes sort másold ki, kezdettől a végéig. A parancs nem ír fájlt és nem állít be semmit a Vercelben.
+
+4. Nyisd meg a [civis-web-engine környezeti változóit](https://vercel.com/auto86794-4676s-projects/civis-web-engine/settings/environment-variables). Válaszd az új változó hozzáadását.
+
+| Mező | Beállítás |
+| --- | --- |
+| Key | CIVIS_ADMIN_HASH |
+| Value | Az előző parancs teljes, s1: kezdetű sora, idézőjel és szóköz nélkül |
+| Environment | Csak Production |
+| Sensitive | Bekapcsolva |
+
+A tényleges jelszót és a kiírt értéket se tedd Gitbe, képernyőképbe vagy üzenetbe. A DATABASE_URL-t hagyd érintetlenül. A változó mentése után egyetlen új telepítésre van szükség. Elég a következő Git-feltöltés.
+
+5. A következő parancsokat a meglévő, main ágon lévő projektben futtasd. Csak akkor folytasd, ha a teszt és a build sikeres, a Git pedig a megfelelő tárolót és fájlokat mutatja.
+
+```cmd
+npm test
+npm run build
+git status -sb
+git remote -v
+git add .gitignore .env.example README.md package.json package-lock.json astro.config.mjs vercel.json api public scripts server sql src tests
+git diff --cached --stat
+git commit -m "Civis Web Engine 1.1.0 - admin es Neon"
+git push origin main
+```
+
+Nem kell új GitHub-tároló vagy új Vercel-projekt. A meglévő Astro-beállítás és a dist kimenet maradhat. A forrásból az api/engine.js is kerüljön a tárolóba. A dist önmagában csak a felületet tartalmazza.
+
+6. A [Vercel telepítések](https://vercel.com/auto86794-4676s-projects/civis-web-engine/deployments) között várd meg az új commit READY állapotát. Nyisd meg a [Cívis Web Engine](https://civis-web-engine.vercel.app/) címet. A bal oldalon a debreceni Nagytemplom rajza, a belépőoldal alján a v1.1.0 jelzés jelenik meg. Lépj be az eredeti jelszavaddal. Nincs külön felhasználónév vagy nyilvános regisztráció.
+
+## Első belépés és a régi adatok
+
+- **Adatmentés → JSON kiválasztása** betölti a régi fájlt. Ellenőrizd a projekteket, és csak utána kattints az Importálásra. A Helyi adatok betöltése gomb akkor látszik, ha ezen a címen, ebben a böngészőprofilban található 1.0.0-s mentés.
+- A két módszer közül ugyanarra a mentésre egyet használj. Az ütköző domain vagy útvonal megszakítja az egész importot, így a már mentett adatok változatlanok maradnak. Az import új azonosítókat rendel a projektekhez és a kapcsolódó oldalakhoz. A bemeneti fájl legfeljebb 3 MB lehet.
+- A régi böngészős másolat megmarad. Miután a felhőben ellenőrizted és biztonságba helyezted a mentést, közös gépen gondoskodj a régi helyi példány védelméről. A bejelentkezés a szerveroldali munkateret védi.
+- Új projektet névvel és domainnel hozhatsz létre. A projekt nevére kattintva eléred a hozzá tartozó SEO-oldalakat. A főoldal útvonala egyetlen / jel. Az oldal mentése után frissítsd a nézetet. Kijelentkezés és új belépés után is meg kell maradnia a projektnek.
+- A Google-találat előnézete szemléltetés. Az indexelési kapcsoló a később kiadandó ügyféloldalhoz ment beállítást. Az adminfelület végig noindex jelölést használ. Nincs automatikus Search Console-, ügyféltárhely- vagy MiniCRM-kapcsolat.
+
+## Hozzáférés
+
+A szerver ellenőrzi az összes adatlekérést és módosítást. Az adminjelszót helyi Node.js scrypt műveletből származó érték képviseli. A munkamenet 8 óra múlva lejár. A szerver a véletlen munkamenet-azonosító lenyomatát tárolja. Élesben a süti HttpOnly, Secure és SameSite=Strict jelzőket kap. A kijelentkezés megszünteti az aktuális munkamenetet. A belépés címenként legfeljebb 8 próbálkozást enged 15 perc alatt, közös felső korlátként 60-at. Sikeres belépéskor az adott cím számlálója törlődik.
+
+Jelszóváltáskor vagy elfelejtett jelszó esetén futtasd újra az npm run admin parancsot, cseréld a CIVIS_ADMIN_HASH Production értékét, és telepítsd újra a friss változóval a jelenlegi kódot. A megváltozott ellenőrző érték miatt a korábbi munkamenetek az új telepítésen érvénytelenné válnak. Ha hozzáférés került illetéktelen kézbe, a régi telepítési címeket is védd vagy kapcsold le a Vercelben.
+
+## Gyors hibakeresés
+
+| Jelenség | Teendő |
+| --- | --- |
+| A belépés még nincs beállítva | Mindkét változó a megfelelő projekt Production környezetében legyen. A mentés után új telepítés szükséges. A Preview cím szándékosan nem kap éles adatokat. |
+| A szerver nem elérhető | Ellenőrizd, hogy az api és a server könyvtár bekerült a Gitbe. Az oldalt a Vercel-címen vagy a helyi szerveren nyisd meg. |
+| A lista nem frissült | Az újabb mentés előtt használd a fejléc frissítőgombját, és ellenőrizd, mi került az adatbázisba. |
+| Az oldal közben máshol megváltozott | Másold ki a saját szöveged, zárd be a szerkesztőt, majd frissíts és nyisd meg újra a rekordot. |
+| Az 1.0.0 adatait nem látom | A korábbi adatok böngészőnként és címenként külön tárolódtak. Használd az eredeti mentést az Adatmentés menüben. |
+
+## Külön helyi tesztkörnyezet fejlesztőknek
+
+A helyi teszthez használj saját tesztadatbázist vagy elkülönített Neon-ágat. A .env.example másolatát .env.local néven töltsd ki. A DATABASE_URL az alkalmazás kapcsolata. A DATABASE_URL_DIRECT közvetlen kapcsolat, csak a séma létrehozásához kell, ha az első cím poolert használ. A CIVIS_ADMIN_HASH értékét a helyi adminparancs adja. A .env.local módosítása után indítsd újra a helyi szervert.
+
+```cmd
+npm ci
+npm run db:setup
+npm run dev
+```
+
+A séma üres tesztadatbázisra a sql/001_civis_web_engine.sql fájlból telepíthető. A projekt alkalmazásfelhasználója a cwe sémában a projects és pages táblákra SELECT, INSERT és UPDATE jogosultságot kap. A sessions és login_limits táblákra DELETE jog is kell. A telepítőnek külön sémalétrehozási jogosultság szükséges. A Vercelben az éles alkalmazáshoz nincs szükség a telepítő kapcsolatára.
+
+Az npm run build után az npm run preview a 127.0.0.1:4321 címen a kész felülettel együtt az API-t is kiszolgálja. A beépített előnézet csak a helyi gépen figyel. A statikus oldal buildje és az npm test adatbázis és titkok nélkül is lefut. A futó rendszer érvényes beállítások hiányában zárva marad.
+
+A Manrope betűcsalád és a Lucide ikonok helyi licencfájljai a public mappában találhatók.

@@ -1,0 +1,124 @@
+import { randomUUID } from 'node:crypto';
+import { domainToASCII } from 'node:url';
+import { db, transaction } from './database.mjs';
+
+export class Problem extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+const fail = message => { throw new Problem(400, message); };
+const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
+
+function field(value, max, label, multiline = false) {
+  if (typeof value !== 'string') fail('Hiányzó mező: ' + label);
+  const clean = value.trim().normalize('NFC');
+  if (!clean || clean.length > max || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(clean)
+    || (!multiline && /[\r\n\t]/.test(clean))) fail('Hibás vagy túl hosszú mező: ' + label);
+  return clean;
+}
+function uuid(id) {
+  if (typeof id !== 'string' || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) fail('Érvénytelen azonosító.');
+  return id.toLowerCase();
+}
+function revision(v) {
+  if (!Number.isSafeInteger(v) || v < 1 || v > 2147483646) fail('Érvénytelen módosítási sorszám.');
+  return v;
+}
+export function normalizeDomain(value) {
+  const name = field(value, 300, 'Domain').replace(/^https?:\/\//i, '').replace(/\/$/, '').replace(/\.$/, '');
+  const invalid = 'Teljes domainnevet adj meg, útvonal nélkül. Például pelda.hu';
+  if (/[\s\\/:@?#%]/u.test(name)) fail(invalid);
+  const ascii = domainToASCII(name).toLowerCase();
+  const labels = ascii.split('.');
+  if (ascii.length > 253 || labels.length < 2 || labels.some(part => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(part))
+    || !/^(?:[a-z]{2,63}|xn--[a-z0-9-]+)$/.test(labels.at(-1))) fail(invalid);
+  return ascii;
+}
+export function normalizePath(value) {
+  let path = field(value, 500, 'Útvonal');
+  if (!path.startsWith('/')) path = '/' + path;
+  const invalid = 'Relatív útvonalat adj meg, például /kapcsolat. Szóköz, paraméter és horgonylink nélkül.';
+  if (path.length > 500 || /[\\?#\s]|\/\/|%(?:2f|5c)/i.test(path)) fail(invalid);
+  let decoded;
+  try { decoded = decodeURIComponent(path); } catch { fail(invalid); }
+  if (/[\u0000-\u001f\u007f\\?#]/u.test(decoded) || decoded.split('/').some(s => s === '.' || s === '..')) fail(invalid);
+  return path;
+}
+export function projectData(item) {
+  if (!item || !phases.includes(item.status)) fail('Válassz projektállapotot.');
+  return { name: field(item.name, 100, 'Projektnév'), domain: normalizeDomain(item.domain),
+    version: field(item.version, 48, 'Verzió'), status: item.status };
+}
+export function pageData(item) {
+  if (typeof item?.indexable !== 'boolean') fail('Hiányzó indexelési beállítás.');
+  return { project: uuid(item.project), path: normalizePath(item.path), title: field(item.title, 250, 'SEO-cím'),
+    description: field(item.description, 1500, 'Meta leírás', true), indexable: item.indexable };
+}
+
+export async function readWorkspace() {
+  // Egyetlen SQL-utasítás biztosít konzisztens pillanatképet a kis, egyszemélyes munkatérben.
+  const result = await db().query(
+    'SELECT COALESCE((SELECT json_agg(p ORDER BY p."updatedAt" DESC, p.id) FROM ' +
+    '(SELECT id, name, domain, version, status, revision, updated_at AS "updatedAt" FROM cwe.projects) p), \'[]\') AS projects, ' +
+    'COALESCE((SELECT json_agg(s ORDER BY s."updatedAt" DESC, s.id) FROM ' +
+    '(SELECT id, project_id AS project, path, title, description, indexable, revision, updated_at AS "updatedAt" FROM cwe.pages) s), \'[]\') AS pages');
+  return result.rows[0];
+}
+
+function changed(result) {
+  if (!result.rowCount) throw new Problem(409, 'Egy másik ablakban változott ez a rekord. Frissítsd az adatokat, majd nyisd meg újra.');
+  return { id: result.rows[0].id };
+}
+export async function saveProject(data) {
+  const p = projectData(data);
+  const args = [p.name, p.domain, p.version, p.status];
+  if (!data.id) return changed(await db().query(
+    'INSERT INTO cwe.projects(name,domain,version,status) VALUES ($1,$2,$3,$4) RETURNING id', args));
+  return changed(await db().query(
+    'UPDATE cwe.projects SET name=$1, domain=$2, version=$3, status=$4, revision=revision+1, updated_at=now() WHERE id=$5 AND revision=$6 RETURNING id',
+    [...args, uuid(data.id), revision(data.revision)]));
+}
+export async function savePage(data) {
+  const p = pageData(data);
+  const args = [p.project,p.path,p.title,p.description,p.indexable];
+  return transaction(async client => {
+    const saved = data.id
+      ? changed(await client.query('UPDATE cwe.pages SET path=$2, title=$3, description=$4, indexable=$5, revision=revision+1, updated_at=now() WHERE project_id=$1 AND id=$6 AND revision=$7 RETURNING id',
+          [...args, uuid(data.id), revision(data.revision)]))
+      : changed(await client.query('INSERT INTO cwe.pages(project_id,path,title,description,indexable) VALUES ($1,$2,$3,$4,$5) RETURNING id', args));
+    await client.query('UPDATE cwe.projects SET updated_at=now() WHERE id=$1', [p.project]);
+    return saved;
+  });
+}
+
+export function prepareImport(input) {
+  if (!Array.isArray(input?.projects) || !Array.isArray(input?.pages) || !input.projects.length)
+    fail('A fájl nem tartalmaz betölthető Cívis-projektet.');
+  const ids = new Map(), domains = new Set(), paths = new Set();
+  const projects = input.projects.map(item => {
+    const data = projectData(item);
+    const old = uuid(item.id);
+    if (ids.has(old) || domains.has(data.domain)) fail('Ismétlődő projekt vagy domain van a mentésben.');
+    domains.add(data.domain);
+    ids.set(old, randomUUID());
+    return { ...data, id: ids.get(old) };
+  });
+  const pages = input.pages.map(item => {
+    const data = pageData(item);
+    const ref = ids.get(data.project);
+    if (!ref) fail('A mentésben egy oldalhoz hiányzik a projekt.');
+    const key = ref + data.path;
+    if (paths.has(key)) fail('Egy projekten belül többször szerepel ugyanaz az útvonal.');
+    paths.add(key);
+    return { ...data, project: ref };
+  });
+  return { projects, pages };
+}
+
+export async function importData(input) {
+  const data = prepareImport(input);
+  return transaction(async client => {
+    await client.query('INSERT INTO cwe.projects(id,name,domain,version,status) SELECT id,name,domain,version,status FROM jsonb_to_recordset($1::jsonb) AS p(id uuid,name text,domain text,version text,status text)', [JSON.stringify(data.projects)]);
+    if (data.pages.length) await client.query('INSERT INTO cwe.pages(project_id,path,title,description,indexable) SELECT project,path,title,description,indexable FROM jsonb_to_recordset($1::jsonb) AS p(project uuid,path text,title text,description text,indexable boolean)', [JSON.stringify(data.pages)]);
+    return { addedProjects: data.projects.length, addedPages: data.pages.length };
+  });
+}

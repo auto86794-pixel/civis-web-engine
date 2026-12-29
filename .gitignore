@@ -2,3 +2,9 @@ node_modules/
 dist/
 .astro/
 .env*
+!.env.example
+.vercel/
+*.log
+backups/
+civis-engine-*.json
+.DS_Store

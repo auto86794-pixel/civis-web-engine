@@ -1,0 +1,126 @@
+---
+import Icon from './Icon.astro';
+const navigation = [
+ ['overview','LayoutDashboard','Áttekintés'], ['projects','Folders','Projektek'],
+ ['seo','ScanSearch','SEO-oldalak'], ['backup','DatabaseBackup','Adatmentés']
+];
+const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
+---
+<aside class="sidebar">
+  <div class="brand"><img src="/civis.svg" alt="" width="44" height="44"/><div>Cívis<span>Web Engine</span></div></div>
+  <div class="sideLabel">Munkatér</div>
+  <nav aria-label="Főmenü">
+    {navigation.map(([id,icon,label])=><button data-nav={id}><Icon name={icon} size={19}/><span>{label}</span></button>)}
+  </nav>
+  <div class="sideFoot">
+    <div class="sideArt"></div>
+    <div class="user"><i><Icon name="UserRound" size={18}/></i><div>Adminisztrátor<span>Cívis Web Stúdió</span></div></div>
+    <button id="logout" title="Kijelentkezés" aria-label="Kijelentkezés"><Icon name="LogOut" size={18}/><span>Kijelentkezés</span></button>
+  </div>
+</aside>
+<main class="panel">
+  <header class="top">
+    <div class="crumb"><span>Cívis Web Stúdió</span><Icon name="ChevronRight" size={15}/> <b id="crumbLabel">Áttekintés</b></div>
+    <div class="topActions"><span class="online" id="online"><Icon name="CloudCheck" size={17}/><span>Felhőmentés aktív</span></span><button class="iconBtn" id="refresh" title="Adatok frissítése" aria-label="Adatok frissítése"><Icon name="RefreshCw" size={17}/></button></div>
+  </header>
+  <div class="inside">
+    <div id="notice" role="status" hidden></div>
+    <div class="headline"><div><h1 id="pageTitle" tabindex="-1">Áttekintés</h1><p id="subtitle"></p></div>
+      <button class="mainBtn" id="newProject"><Icon name="Plus" size={19}/>Új projekt</button>
+      <button class="mainBtn" id="newPage" hidden><Icon name="Plus" size={19}/>Új SEO-oldal</button>
+    </div>
+    <section class="stats" id="summary" aria-label="Összesítés">
+      {[
+        ['totalProjects','Folders','Projektek','green'],
+        ['totalPages','FileText','SEO-oldalak','gold'],
+        ['totalIndex','Globe2','Indexelhető oldalak','blue']
+      ].map(([id,icon,label,c])=><article><div><h2>{label}</h2><strong id={id}>0</strong></div><i class={c}><Icon name={icon} size={23}/></i></article>)}
+    </section>
+    <section id="projectPanel" class="box">
+      <div class="boxTop">
+        <h2 id="listTitle">Legutóbbi projektek</h2>
+        <button id="allProjects" class="linkBtn">Összes projekt<Icon name="ArrowRight" size={16}/></button>
+        <div id="filter" class="filter" hidden>
+          <label class="search"><Icon name="Search" size={18}/><input id="search" type="search" aria-label="Keresés a projektekben" placeholder="Név vagy domain"/></label>
+          <select id="phase" aria-label="Szűrés állapot szerint"><option value="">Minden állapot</option>{phases.map(s=><option>{s}</option>)}</select>
+        </div>
+      </div>
+      <div id="projectList"></div>
+    </section>
+    <section id="seoPanel" hidden>
+      <div class="box">
+        <div class="boxTop"><h2>Oldalak</h2><select id="projectSelect" aria-label="Projekt kiválasztása"></select></div>
+        <div id="pageList"></div>
+      </div>
+      <p class="note"><Icon name="Info" size={17}/>A mentett SEO-adatok az előkészítéshez tartoznak. Az ügyfél weboldalán külön közzététellel jelennek meg.</p>
+    </section>
+    <section id="backupPanel" hidden>
+      <div class="backups">
+        <article class="box">
+          <div class="key"><Icon name="Download" size={23}/></div>
+          <h2>JSON-mentés</h2>
+          <p>Letöltheted az összes projektet a hozzájuk tartozó SEO-adatokkal.</p>
+          <button class="mainBtn" id="export"><Icon name="Download" size={17}/>Mentés letöltése</button>
+        </article>
+        <article class="box">
+          <div class="key gold"><Icon name="Upload" size={23}/></div>
+          <h2>Projektek betöltése</h2>
+          <p>Az 1.0.0 és az 1.1.0 mentéseit is használhatod. Ha egy domain már szerepel a rendszerben, az egész import leáll.</p>
+          <input id="file" type="file" accept=".json,application/json" hidden/>
+          <div class="buttonRow">
+            <button id="selectFile" class="outline"><Icon name="FileJson" size={17}/>JSON kiválasztása</button>
+            <button id="fromBrowser" class="linkBtn" hidden>Helyi adatok betöltése</button>
+          </div>
+        </article>
+      </div>
+      <p class="note"><Icon name="Info" size={17}/>A fájl ügyféladatokat tartalmazhat. Tárold biztonságos helyen. Egy import legfeljebb 3 MB lehet.</p>
+    </section>
+    <footer class="panelFooter"><span>Cívis Web Engine · v1.1.0</span><span id="sessionInfo"></span></footer>
+  </div>
+</main>
+<dialog id="projectDialog" aria-labelledby="projectHeading">
+  <form id="projectForm">
+    <div class="dialogHead"><h2 id="projectHeading">Új projekt</h2><button class="iconBtn close" type="button" aria-label="Bezárás"><Icon name="X"/></button></div>
+    <label>Projekt neve<input name="name" maxlength="100" placeholder="Például Pénzkímélő" required/></label>
+    <label>Domain<input name="domain" maxlength="300" placeholder="pelda.hu" autocapitalize="off" spellcheck="false" required/></label>
+    <div class="columns">
+      <label>Verzió<input name="version" value="0.1.0" maxlength="48" required/></label>
+      <label>Állapot<select name="status">{phases.map(s=><option>{s}</option>)}</select></label>
+    </div>
+    <p class="error" role="alert" hidden></p>
+    <div class="dialogFoot"><button class="outline close" type="button">Mégse</button><button type="submit" class="mainBtn"><Icon name="Check" size={18}/>Projekt mentése</button></div>
+  </form>
+</dialog>
+<dialog id="pageDialog" aria-labelledby="seoHeading">
+  <form id="seoForm">
+    <div class="dialogHead"><h2 id="seoHeading">Új SEO-oldal</h2><button class="iconBtn close" type="button" aria-label="Bezárás"><Icon name="X"/></button></div>
+    <div class="seoGrid">
+      <div class="fields">
+        <label>Oldal útvonala<input name="path" maxlength="500" required value="/" autocapitalize="off" spellcheck="false"/></label>
+        <label><span>SEO-cím<small id="titleLength"></small></span><input name="title" maxlength="250" required placeholder="Az oldal címe"/></label>
+        <label><span>Meta leírás<small id="descLength"></small></span><textarea name="description" rows="4" maxlength="1500" placeholder="Röviden foglald össze, mit talál itt az olvasó." required></textarea></label>
+        <label class="switch"><input type="checkbox" name="indexable" checked/>Indexelhető oldal</label>
+      </div>
+      <div class="preview">
+        <h3>Google-találat előnézete</h3>
+        <div class="result">
+          <div class="resultSite"><i><Icon name="Globe2" size={17}/></i><div><b id="siteName"></b><span id="previewUrl"></span></div></div>
+          <p id="previewTitle"></p>
+          <p id="previewDesc"></p>
+        </div>
+        <p id="indexHelp"></p>
+      </div>
+    </div>
+    <p class="error" role="alert" hidden></p>
+    <div class="dialogFoot"><button type="button" class="outline close">Mégse</button><button class="mainBtn" type="submit"><Icon name="Check" size={18}/>SEO-adatok mentése</button></div>
+  </form>
+</dialog>
+<dialog id="importDialog" aria-labelledby="importTitle">
+  <form id="importForm">
+    <div class="dialogHead"><h2 id="importTitle">Importálás ellenőrzése</h2><button class="iconBtn close" type="button" aria-label="Bezárás"><Icon name="X"/></button></div>
+    <p id="importInfo"></p><ul id="importList"></ul>
+    <p>A betöltés új projekteket hoz létre. A forrásfájl és a helyi adatok érintetlenül maradnak.</p>
+    <p class="error" role="alert" hidden></p>
+    <div class="dialogFoot"><button type="button" class="outline close">Mégse</button><button class="mainBtn" type="submit">Importálás</button></div>
+  </form>
+</dialog>
