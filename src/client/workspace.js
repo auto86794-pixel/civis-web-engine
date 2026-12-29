@@ -26,6 +26,7 @@ function action(label,fn,icon,cls='outline',only=false) {
 }
 const date=value=>new Date(value).toLocaleDateString('hu-HU',{year:'numeric', month:'short',day:'numeric'});
 const shortTime=value=>new Date(value).toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
+const detailKeys=["clientName", "company", "email", "phone", "hosting", "brand", "requirements", "startDate", "dueDate", "handover"];
 const phases=['Tervezés','Fejlesztés','Tesztelés','Átadva'];
 const screens={
   overview:['Áttekintés','Az ügyfélprojektek és a hozzájuk tartozó oldalak állapota.'],
@@ -110,7 +111,7 @@ export function workspace(initial,request,signedOut) {
     target.replaceChildren();
     if(!state.projects.length) return target.append(emptyProjects());
     const search=$('search').value.toLocaleLowerCase('hu-HU').trim(), phase=$('phase').value;
-    const filtered=all?state.projects.filter(p=>(p.name+' '+p.domain).toLocaleLowerCase('hu-HU').includes(search)&&(!phase||phase===p.status)):state.projects.slice(0,6);
+    const filtered=all?state.projects.filter(p=>(p.name+' '+p.domain+' '+(p.details?.clientName||'')+' '+(p.details?.company||'')).toLocaleLowerCase('hu-HU').includes(search)&&(!phase||phase===p.status)):state.projects.slice(0,6);
     if(!filtered.length)return target.append(empty('Search','Nincs találat','Próbálj más nevet vagy állapotot.',[
       action('Szűrők törlése',()=>navigate('projects'),'X')]));
     const header=tag('div','','projectRow labels');
@@ -125,6 +126,8 @@ export function workspace(initial,request,signedOut) {
       const initials=p.name.trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toLocaleUpperCase('hu-HU');
       const info=tag('span');
       info.append(tag('b',p.name),tag('small',p.domain));
+      if(p.details?.clientName)info.append(tag('small',p.details.clientName));
+      if(p.details?.dueDate)info.append(tag('small','Átadás: '+p.details.dueDate));
       identity.append(tag('i',initials),info);
       const actions=tag('div','','rowActions');
       actions.append(action('Projekt szerkesztése',()=>openProject(p),'Pencil','iconBtn',true),action('SEO-oldalak megnyitása',open,'ChevronRight','iconBtn',true));
@@ -161,6 +164,7 @@ export function workspace(initial,request,signedOut) {
     projectForm.reset();dialogError(projectForm);
     $('projectHeading').textContent=p?'Projekt szerkesztése':'Új projekt';
     if(p)for(const k of ['name','domain','version','status'])projectForm.elements[k].value=p[k];
+    if(p)for(const k of detailKeys)projectForm.elements[k].value=p.details?.[k]||'';
     $('projectDialog').showModal();projectForm.elements.name.focus();
   }
   function openPage(p) {
@@ -249,6 +253,8 @@ export function workspace(initial,request,signedOut) {
   projectForm.onsubmit=e=>{
     e.preventDefault();
     const data=Object.fromEntries(new FormData(projectForm));
+    data.details=Object.fromEntries(detailKeys.map(k=>[k,data[k]]));
+    for(const k of detailKeys)delete data[k];
     if(editProject)Object.assign(data,{id:editProject.id,revision:editProject.revision});
     save(projectForm,'project',data,editProject?'Projekt frissítve.':'A projekt létrejött. A nevére kattintva adhatsz hozzá oldalakat.');
   };
@@ -275,7 +281,7 @@ export function workspace(initial,request,signedOut) {
   };
   $('export').onclick=()=>run(async()=>{
     await reload();
-    const data={version:'1.1.0',savedAt:new Date().toISOString(),projects:state.projects,pages:state.pages};
+    const data={version:'1.2.0',savedAt:new Date().toISOString(),projects:state.projects,pages:state.pages};
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
     link.download='civis-engine-'+data.savedAt.slice(0,10)+'.json';

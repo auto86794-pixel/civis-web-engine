@@ -75,7 +75,7 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
       </div>
       <p class="note"><Icon name="Info" size={17}/>A fájl ügyféladatokat tartalmazhat. Tárold biztonságos helyen. Egy import legfeljebb 3 MB lehet.</p>
     </section>
-    <footer class="panelFooter"><span>Cívis Web Engine · v1.1.0</span><span id="sessionInfo"></span></footer>
+    <footer class="panelFooter"><span>Cívis Web Engine · v1.2.0</span><span id="sessionInfo"></span></footer>
   </div>
 </main>
 <dialog id="projectDialog" aria-labelledby="projectHeading">
@@ -87,6 +87,7 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
       <label>Verzió<input name="version" value="0.1.0" maxlength="48" required/></label>
       <label>Állapot<select name="status">{phases.map(s=><option>{s}</option>)}</select></label>
     </div>
+<details open><summary>Ügyfél és projekt részletei</summary><div class="projectDetails"><label>Ügyfél neve<input name="clientName" maxlength="150" type="text"/></label><label>Cégnév<input name="company" maxlength="150" type="text"/></label><label>E-mail<input name="email" maxlength="254" type="email"/></label><label>Telefon<input name="phone" maxlength="60" type="tel"/></label><label>Tárhelyszolgáltató<input name="hosting" maxlength="200" type="text"/></label><label>Arculat, színek, betűtípusok<textarea name="brand" maxlength="1000" rows="3"></textarea></label><label>Ügyféligények<textarea name="requirements" maxlength="4000" rows="3"></textarea></label><label>Projektindítás<input name="startDate" maxlength="10" type="date"/></label><label>Átadási határidő<input name="dueDate" maxlength="10" type="date"/></label><label>Átadási ellenőrzőlista és megjegyzések<textarea name="handover" maxlength="2000" rows="3"></textarea></label></div></details>
     <p class="error" role="alert" hidden></p>
     <div class="dialogFoot"><button class="outline close" type="button">Mégse</button><button type="submit" class="mainBtn"><Icon name="Check" size={18}/>Projekt mentése</button></div>
   </form>

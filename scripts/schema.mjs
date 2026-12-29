@@ -11,6 +11,7 @@ try {
   client = new pg.Client(connectionOptions(url));
   await client.connect();
   await client.query(ddl);
+  await client.query(await readFile(new URL('../sql/002_project_details.sql', import.meta.url), 'utf8'));
   const { rows } = await client.query("SELECT tablename FROM pg_tables WHERE schemaname='cwe' ORDER BY tablename");
   console.log('A cwe séma elkészült. Táblák:', rows.map(r => r.tablename).join(', '));
 } catch (error) {

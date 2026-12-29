@@ -1,0 +1,3 @@
+BEGIN;
+ALTER TABLE cwe.projects ADD COLUMN IF NOT EXISTS details jsonb NOT NULL DEFAULT '{}'::jsonb;
+COMMIT;

@@ -1,3 +1,7 @@
+# 1.2.0 – Projekt részletek
+
+Telepítés előtt futtasd a saját Neon adatbázis SQL Editorában a `sql/002_project_details.sql` fájlt. A migráció nem töröl adatot. A projekt szerkesztőben ügyféladatok, tárhely, arculat, igények, dátumok és átadási megjegyzések menthetők. A JSON-mentés ezeket is tartalmazza. Önálló ügyféltörzs és weboldal-generálás még nincs.
+
 # Cívis Web Engine 1.1.0
 
 A Cívis Web Stúdió belső, egyadminisztrátoros projekt- és SEO-kezelője. A felület magyar nyelvű. Az Astro statikus felületet készít, az adatokat a Vercel Node.js-függvénye kezeli PostgreSQL-ben. Az ügyfelek oldalaira ez a csomag nem telepít kódot, és a mentés nem publikál SEO-módosítást.

@@ -269,3 +269,5 @@ dialog form{padding:26px 30px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 @media (min-width:801px) and (max-aspect-ratio: 1/1){.city{bottom:11%}.coverCopy{margin-top:19vh}}
+
+.projectDetails {display:grid;gap:12px;margin-top:12px;} #projectDialog {max-height:90vh;overflow:auto;} #projectForm summary {cursor:pointer;font-weight:600;}

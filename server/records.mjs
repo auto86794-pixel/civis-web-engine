@@ -43,10 +43,26 @@ export function normalizePath(value) {
   if (/[\u0000-\u001f\u007f\\?#]/u.test(decoded) || decoded.split('/').some(s => s === '.' || s === '..')) fail(invalid);
   return path;
 }
+export function projectDetails(input = {}) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) fail('Hibás projektadatok.');
+  const result = {};
+  const limits = {"clientName": 150, "company": 150, "email": 254, "phone": 60, "hosting": 200, "brand": 1000, "requirements": 4000, "startDate": 10, "dueDate": 10, "handover": 2000};
+  for (const [key,max] of Object.entries(limits)) {
+    const value = input[key] ?? '';
+    if (typeof value !== 'string') fail('Hibás projektadat.');
+    result[key] = value.trim() ? field(value,max,key,true) : '';
+  }
+  for (const key of ['startDate','dueDate']) {
+    const v=result[key];
+    if(v && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || !Number.isFinite(Date.parse(v)) || new Date(v).toISOString().slice(0,10)!==v)) fail('Érvénytelen dátum.');
+  }
+  if(result.startDate && result.dueDate && result.startDate>result.dueDate) fail('Az átadás nem előzheti meg az indulást.');
+  return result;
+}
 export function projectData(item) {
   if (!item || !phases.includes(item.status)) fail('Válassz projektállapotot.');
   return { name: field(item.name, 100, 'Projektnév'), domain: normalizeDomain(item.domain),
-    version: field(item.version, 48, 'Verzió'), status: item.status };
+    version: field(item.version, 48, 'Verzió'), status: item.status, details: projectDetails(item.details) };
 }
 export function pageData(item) {
   if (typeof item?.indexable !== 'boolean') fail('Hiányzó indexelési beállítás.');
@@ -58,7 +74,7 @@ export async function readWorkspace() {
   // Egyetlen SQL-utasítás biztosít konzisztens pillanatképet a kis, egyszemélyes munkatérben.
   const result = await db().query(
     'SELECT COALESCE((SELECT json_agg(p ORDER BY p."updatedAt" DESC, p.id) FROM ' +
-    '(SELECT id, name, domain, version, status, revision, updated_at AS "updatedAt" FROM cwe.projects) p), \'[]\') AS projects, ' +
+    '(SELECT id, name, domain, version, status, details, revision, updated_at AS "updatedAt" FROM cwe.projects) p), \'[]\') AS projects, ' +
     'COALESCE((SELECT json_agg(s ORDER BY s."updatedAt" DESC, s.id) FROM ' +
     '(SELECT id, project_id AS project, path, title, description, indexable, revision, updated_at AS "updatedAt" FROM cwe.pages) s), \'[]\') AS pages');
   return result.rows[0];
@@ -70,11 +86,11 @@ function changed(result) {
 }
 export async function saveProject(data) {
   const p = projectData(data);
-  const args = [p.name, p.domain, p.version, p.status];
+  const args = [p.name, p.domain, p.version, p.status, JSON.stringify(p.details)];
   if (!data.id) return changed(await db().query(
-    'INSERT INTO cwe.projects(name,domain,version,status) VALUES ($1,$2,$3,$4) RETURNING id', args));
+    'INSERT INTO cwe.projects(name,domain,version,status,details) VALUES ($1,$2,$3,$4,$5::jsonb) RETURNING id', args));
   return changed(await db().query(
-    'UPDATE cwe.projects SET name=$1, domain=$2, version=$3, status=$4, revision=revision+1, updated_at=now() WHERE id=$5 AND revision=$6 RETURNING id',
+    'UPDATE cwe.projects SET name=$1, domain=$2, version=$3, status=$4, details=$5::jsonb, revision=revision+1, updated_at=now() WHERE id=$6 AND revision=$7 RETURNING id',
     [...args, uuid(data.id), revision(data.revision)]));
 }
 export async function savePage(data) {
@@ -117,7 +133,7 @@ export function prepareImport(input) {
 export async function importData(input) {
   const data = prepareImport(input);
   return transaction(async client => {
-    await client.query('INSERT INTO cwe.projects(id,name,domain,version,status) SELECT id,name,domain,version,status FROM jsonb_to_recordset($1::jsonb) AS p(id uuid,name text,domain text,version text,status text)', [JSON.stringify(data.projects)]);
+    await client.query('INSERT INTO cwe.projects(id,name,domain,version,status,details) SELECT id,name,domain,version,status,details FROM jsonb_to_recordset($1::jsonb) AS p(id uuid,name text,domain text,version text,status text,details jsonb)', [JSON.stringify(data.projects)]);
     if (data.pages.length) await client.query('INSERT INTO cwe.pages(project_id,path,title,description,indexable) SELECT project,path,title,description,indexable FROM jsonb_to_recordset($1::jsonb) AS p(project uuid,path text,title text,description text,indexable boolean)', [JSON.stringify(data.pages)]);
     return { addedProjects: data.projects.length, addedPages: data.pages.length };
   });
