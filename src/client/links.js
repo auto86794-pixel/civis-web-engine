@@ -54,7 +54,7 @@ export function moveLinks(site,previous){
 export function destinations(site){
   const list=document.getElementById('destinations');
   list.replaceChildren(new Option('Kapcsolat','#contact'),new Option('Lap teteje','#top'));
-  site.blocks.forEach((b,i)=>list.append(new Option((i+1)+'. '+b.menu,'#b'+i)));
+  site.blocks.forEach((b,i)=>!b.hidden&&list.append(new Option((i+1)+'. '+b.menu,'#b'+i)));
   for(const p of routes(site))list.append(new Option(p.menu,p.slug+'.html'));
   if(site.inbox?.faq?.length)list.append(new Option('GYIK','#gyik'));
   if(active(site).length)list.append(new Option('Érdeklődés','#keres'));
@@ -72,6 +72,7 @@ export function blockLink(box,b){
 }
 export function anchor(s,url,label,css,preview,esc){
   url=url?.trim();
+  if(/^#b[0-8]$/.test(url)&&s.blocks[Number(url[2])]?.hidden)url='#contact';
   if(!validTarget(url,s))return '<span class="'+css+'">'+esc(label)+'</span>';
   const local=localPage(url,s);
   if(local)return '<a class="'+css+'" data-route="'+esc(local.slug)+'" href="'+esc(url)+'">'+esc(label)+'</a>';

@@ -1,3 +1,4 @@
+import {formatPanel,orderPanel,bindPreview} from './visual.js';
 import {pageEditor} from './pageEditor.js';
 import {versionsPanel} from './versions.js';
 import {makeAsset,report} from './preflight.js';
@@ -11,6 +12,7 @@ import {archive,files} from './render.js';
 const $=id=>document.getElementById(id);
 export function builder(save,notice,hydrate,manage,copied){
   const form=$('design'), frame=$('canvas'), picker=$('chooseSite');
+  $('quickCancel').onclick=()=>$('quickEdit').close();
   let s,p,seo,url,timer,dirty=false,projects,pages,loading=false;
   let processing=false,serial=0,route='',resetScroll=false;
   function selectPage(key,edited=false){
@@ -92,7 +94,9 @@ export function builder(save,notice,hydrate,manage,copied){
     if(url)URL.revokeObjectURL(url);
     url=URL.createObjectURL(new Blob([f['style.css']],{type:'text/css'}));
     const scroll=resetScroll?0:frame.contentWindow?.scrollY||0;resetScroll=false;
+    const activePage=route?s.subpages?.find(p=>p.slug===route):s;
     frame.onload=()=>{
+      if(frame.contentDocument)bindPreview(frame.contentDocument,activePage,redraw);
       frame.contentWindow?.scrollTo(0,scroll);
       frame.contentDocument?.addEventListener('click',e=>{
         const link=e.target.closest('a[data-route]');
@@ -116,13 +120,14 @@ export function builder(save,notice,hydrate,manage,copied){
     galleryTools(s,redraw);
     for(const el of form.querySelectorAll('[name]'))el.value=s[el.name]??'';
     $('removeLogo').hidden=!s.logo;
-    const list=$('blocks');list.replaceChildren();
+    const list=$('blocks');list.replaceChildren();orderPanel(list,s,redraw);
     s.blocks.forEach((b,i)=>{
       const box=document.createElement('fieldset');
       box.innerHTML='<legend>Blokk '+(i+1)+'</legend><label>Menüpont<input maxlength="40" required></label><label>Cím<input maxlength="120" required></label><label>Szöveg<textarea rows="4" maxlength="2000"></textarea></label>';
       box.querySelectorAll('input,textarea').forEach((el,j)=>{
         const k=['menu','title','body'][j];el.value=b[k];el.oninput=()=>{b[k]=el.value;if(k==='menu')destinations(s)};
       });
+      formatPanel(box,s,i,redraw);
       blockLink(box,b);
       blockTools(box,b,upload,redraw);
       for(const [text,step] of [['Fel',-1],['Le',1],['Törlés',0]]){

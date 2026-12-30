@@ -1,3 +1,4 @@
+import {layoutData} from './layout.js';
 export const routeOk=v=>typeof v==='string'&&v.length<=60&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v)&&!/^(?:index|tudastar|api|admin|bemutato|con|aux|nul|prn|com[0-9]|lpt[0-9])$/.test(v);
 export function pageData(list,read,picture,check){
   if(!Array.isArray(list)||list.length>24)throw Error('Legfeljebb 24 aloldal és cikk menthető.');
@@ -20,6 +21,7 @@ export function pageData(list,read,picture,check){
         }
         return item;
       });
+      layoutData(p,out);
       return out;
     }catch(err){throw Error((i+1)+'. aloldal · '+err.message)}
   });
@@ -51,11 +53,11 @@ export const pageCSS=`
 main.wrap.prose{display:flex;flex-direction:column}.prose p{max-width:76ch}.prose article:not(.story){display:block}
 @media(max-width:850px){.submenu[open]{flex-basis:100%}.submenu>div{position:static;width:100%;max-width:100%;margin-top:8px;min-width:0}}
 `;
-export function pageView(s,page,list,content,esc){
+export function pageView(s,page,list,content,esc,attrs){
   const post=page.kind==='post';
   const crumb=post?'<a href="tudastar.html" data-route="tudastar">Tudástár</a>':'<a href="index.html" data-route="">Főoldal</a>';
   const main=page.kind==='blog'?`<main class="wrap reading">${list.filter(p=>p.kind==='post').map(p=>
     `<a data-route="${esc(p.slug)}" href="${esc(p.slug)}.html"><h2>${esc(p.title)}</h2><p>${esc(p.intro||p.description)}</p><strong>Cikk olvasása →</strong></a>`).join('')}</main>`:
-    `<main class="wrap prose">${content.blocks}</main>`;
+    `<main class="wrap prose" ${attrs}>${content.blocks}</main>`;
   return `<section class="chapter"><div class="wrap">${crumb} / ${esc(page.menu)}<h1>${esc(page.title)}</h1><p>${esc(page.intro)}</p></div></section>${main}`;
 }

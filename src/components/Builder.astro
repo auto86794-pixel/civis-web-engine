@@ -116,7 +116,12 @@
       </details>
     </form>
     <div id="stage" class="box">
-      <div class="buildBar"><strong>Élő előnézet</strong><select id="viewMode" aria-label="Nézet"><option value="">Rugalmas</option><option value="mobile">Mobil · 390 px</option><option value="desktop">Asztali · 1280 px</option></select><button class="linkBtn" id="expand">Teljes képernyő</button></div>
+      <div class="buildBar"><strong>Élő előnézet</strong><select id="viewMode" aria-label="Nézet"><option value="">Rugalmas</option><option value="mobile">Mobil · 390 px</option><option value="desktop">Asztali · 1280 px</option></select><label class="previewToggle"><input type="checkbox" id="editPreview"/> Szövegszerkesztés</label><button class="linkBtn" id="expand">Teljes képernyő</button></div>
+      <dialog id="quickEdit" aria-labelledby="quickHeading">
+        <form><h2 id="quickHeading">Szerkesztés</h2><textarea aria-labelledby="quickHeading"></textarea>
+          <div class="dialogFoot"><button type="button" class="outline" id="quickCancel">Mégse</button><button type="submit" class="mainBtn">Alkalmaz</button></div>
+        </form>
+      </dialog>
       <div class="viewport"><iframe id="canvas" title="Weboldal előnézete" sandbox="allow-same-origin"></iframe></div>
       <p id="robots"></p>
     </div>

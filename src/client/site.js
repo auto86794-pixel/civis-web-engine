@@ -1,3 +1,4 @@
+import {layoutData} from './layout.js';
 import {pageData} from './pages.js';
 import {assets} from './publish.js';
 import {validateInbox} from './inquiries.js';
@@ -30,6 +31,7 @@ export function validate(s){
   check(!s.email||/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(s.email));
   check(Array.isArray(s.blocks)&&s.blocks.length>0&&s.blocks.length<=9);
   out.blocks=s.blocks.map(b=>({menu:read(b,'menu',40,true),title:read(b,'title',120,true),body:read(b,'body',2000)}));
+  layoutData(s,out);
   function picture(image){
     const src=read(image,'src',106000,true);
     if(!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(src)||(src.length-23)%4)throw Error('Érvénytelen kép.');

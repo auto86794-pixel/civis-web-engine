@@ -1,3 +1,4 @@
+import {formatPanel,orderPanel} from './visual.js';
 import {blockTools} from './pictures.js';
 import {routeOk,routes} from './pages.js';
 const $=id=>document.getElementById(id);
@@ -70,10 +71,12 @@ export function pageEditor(site,selected,select,redraw,upload,library){
   const meta=library.find(m=>['/'+current.slug,'/'+current.slug+'/','/'+current.slug+'.html'].includes(m.path));
   if(meta)seo.append(button('SEO-adatok átvétele',()=>{current.seoTitle=meta.title;current.description=meta.description;current.indexable=meta.indexable;update()}));
   panel.append(seo);
+  orderPanel(panel,current,update);
   current.blocks.forEach((b,j)=>{
     b.menu=String(j+1);
     const box=tag('fieldset');box.append(tag('legend','Blokk '+(j+1)));
     field(box,b,'title','Cím',120);field(box,b,'body','Szöveg',6000,true);
+    formatPanel(box,current,j,update);
     blockTools(box,b,upload,redraw);
     const swap=k=>{[current.blocks[j],current.blocks[k]]=[current.blocks[k],b];update()};
     box.append(button('Fel',()=>swap(j-1),!j),button('Le',()=>swap(j+1),j===current.blocks.length-1),

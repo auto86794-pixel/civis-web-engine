@@ -1,3 +1,37 @@
+# Cívis Web Engine 2.1.0 • Vizuális blokkszerkesztő
+
+## Frissítés 2.0.0-ról
+
+Az Adatmentés menüből tölts le egy mentést. Zárd be a régi szerkesztőlapokat, majd a ZIP tartalmát másold a projekt gyökerébe. Tartsd meg a .git mappát és a helyi környezeti változókat. Nincs új SQL vagy Vercel-változó.
+
+```cmd
+cd /d F:\Civis-web-engine
+npm ci && npm test && npm run build
+```
+
+Sikeres build után futtasd a feltöltést.
+
+```cmd
+git add README.md package.json package-lock.json src tests
+git commit -m "Civis Web Engine 2.1.0 - Vizualis blokkszerkeszto"
+git push origin main
+```
+
+A telepítés után frissíts Ctrl + F5-tel. Korábbi szerkesztőfülből ne ments rá a tervre.
+
+## Első próba
+
+1. Nyiss meg egy tesztprojektet az Építőben. A főoldalon nyisd le a Menü és tartalmi blokkok részt. Aloldalnál vagy cikknél az Oldalak és tudástár alatt találod az adott oldal blokkjait.
+2. A rövid listában húzd a blokkot a kívánt helyre, vagy használd a nyilakat. Az Elrejt és Mutat kapcsolóval visszafordítható a változtatás. A rejtett blokkok megmaradnak a mentett tervben, a kilenc blokkos és a 3 MB-os keretbe is beleszámítanak. A bemutatóból és a weboldal ZIP-ből kimaradnak. A rájuk mutató egyedi gombok addig a Kapcsolathoz vezetnek. A régebbi megosztások változatlanok maradnak.
+3. A Másolás gomb a blokk után illeszti be a független másolatot a képpel együtt. A főoldalon adj neki saját menünevet.
+4. A Blokkok elrendezése az aktuális oldalra érvényes. Alapból megmarad a sablon elrendezése. A választott 1–3 oszlopos rácsban a kép a szöveg fölé kerül. 980 px alatt legfeljebb két oszlop, 720 px alatt egy jelenik meg. A Háttér és tipográfia résznél blokkonként beállíthatod a háttérszínt, a szöveg méretét és a belső térközt. A címméret a szövegmérethez igazodik.
+5. Az élő előnézet felett kapcsold be a Szövegszerkesztést. Kattints a körvonalazott főcímre, bevezetőre, blokkcímre vagy szövegre. Az Alkalmaz gomb a szerkesztőben frissíti a tervet. A véglegesítéshez kattints a Terv mentése gombra. A Tudástár automatikus listáját a cikkek szerkesztésével módosíthatod.
+6. Frissítés után ellenőrizd a mentett tervet, majd a Weboldal ZIP kibontott index.html fájlját is. Az új változat ügyfélnek történő bemutatásához készíts új bemutatólinket.
+
+## Korábbi kiadások
+
+Az alábbi telepítési parancsok a korábbi verziókhoz tartoznak.
+
 # Cívis Web Engine 2.0.0 • Többoldalas weboldalépítő
 
 ## Telepítés

@@ -32,7 +32,7 @@ const phases=['Tervezés','Fejlesztés','Tesztelés','Átadva'];
 const screens={
   overview:['Áttekintés','Az ügyfélprojektek és a hozzájuk tartozó oldalak állapota.'],
   projects:['Projektek','Itt kezelheted a domaineket, a verziókat és a fejlesztés állapotát.'],
-  builder:['Weboldalépítő','Egyoldalas weboldal készítése saját tárhelyre. A ZIP az aktuális tervet tartalmazza.'],
+  builder:['Weboldalépítő','Egy- és többoldalas weboldalak készítése saját tárhelyre. A ZIP az aktuális tervet tartalmazza.'],
   seo:['SEO-oldalak','Válassz projektet a keresési megjelenés szerkesztéséhez.'],
   backup:['Adatmentés','A projektek és az oldalak átvitele JSON-fájlban.']
 };

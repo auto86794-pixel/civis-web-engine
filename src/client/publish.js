@@ -26,9 +26,9 @@ export function info(s,seo={}){
 }
 export function checks(s,seo){
   const {ready,live,base,image}=info(s,seo);
-  const pictures=[...s.blocks.map(b=>b.image).filter(Boolean),...s.gallery||[]];
+  const pictures=[...s.blocks.filter(b=>!b.hidden).map(b=>b.image).filter(Boolean),...s.gallery||[]];
   if(s.layout==='split'&&s.photo)pictures.push(s);
-  for(const p of s.subpages||[])for(const b of p.blocks)if(b.image)pictures.push(b.image);
+  for(const p of s.subpages||[])for(const b of p.blocks)if(!b.hidden&&b.image)pictures.push(b.image);
   const missing=pictures.filter(x=>!x.alt?.trim()).length;
   const items=[
     [!!base,'Domain',base||'Ellenőrizd a projekt domainjét.'],
@@ -39,12 +39,12 @@ export function checks(s,seo){
     [!!s.favicon,'Favicon',s.favicon?'Egyedi ikon':'Nincs feltöltve.'],
     [!missing,'Képleírások',missing?missing+' képnél hiányzik.':'Nincs hiányzó leírás.'],
     [!!(s.email||s.phone),'Kapcsolat',s.email||s.phone||'Adj meg nyilvános elérhetőséget.'],
-    [!s.blocks.some(b=>/Mutass be egy|Mutasd be a|Hogyan indult a vállalkozás/.test(b.body))&&!/Mutasd be röviden/.test(s.intro),'Mintaszöveg','Ellenőrizd a végleges szöveget.']
+    [!s.blocks.some(b=>!b.hidden&&/Mutass be egy|Mutasd be a|Hogyan indult a vállalkozás/.test(b.body))&&!/Mutasd be röviden/.test(s.intro),'Mintaszöveg','Ellenőrizd a végleges szöveget.']
   ];
   if(s.subpages?.length){
     const noindex=s.subpages.filter(p=>!p.indexable).length;
     items.push([!noindex,'Aloldalak',s.subpages.length+' oldal és cikk · '+noindex+' külön noindex']);
-    if(s.subpages.some(p=>p.blocks.some(b=>b.body==='Ide írd a tartalmat.')))items.push([false,'Mintatartalom','Aloldalon maradt alapértelmezett szöveg.']);
+    if(s.subpages.some(p=>p.blocks.some(b=>!b.hidden&&b.body==='Ide írd a tartalmat.')))items.push([false,'Mintatartalom','Aloldalon maradt alapértelmezett szöveg.']);
   }
   if(active(s).length)items.push([false,'Űrlapok','A fogadó szervert és a levélküldést élesben is próbáld ki.']);
   return items;
