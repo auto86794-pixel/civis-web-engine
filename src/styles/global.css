@@ -341,3 +341,22 @@ dialog form{padding:26px 30px}
 #design .orderRow button{font-size:13px;padding:8px 5px}
 #design .blockFormat input[type=color]{width:100%;height:38px;padding:4px}
 #quickEdit textarea{width:100%;resize:vertical;min-height:96px}
+#mediaDialog{width:min(920px,95vw);padding:clamp(15px,3vw,30px);max-height:90dvh;overflow:auto}
+#mediaDialog h2{margin:0;font-size:23px}
+#mediaMeter{display:grid;gap:7px;margin:16px 0;color:#315b50}
+#mediaMeter progress{accent-color:#10543e;width:100%;height:12px}
+#mediaStatus{font-size:14px;font-weight:bold;color:#704d17}
+#mediaBrowse p{font-size:14px;color:#49665d}
+.mediaBar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:15px 0}
+.mediaBar label{cursor:pointer;margin:0}
+.mediaBar input[type=search]{flex:1;min-width:min(100%,205px)}
+#mediaGrid,.mediaOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+#mediaGrid article{padding:10px;border:1px solid #d6e0d9;border-radius:12px;min-width:0;background:#fafbf8}
+#mediaGrid img{display:block;width:100%;aspect-ratio:3/2;object-fit:contain;background:#e8ede7;border-radius:8px}
+#mediaGrid strong,#mediaGrid small{display:block;margin:8px 3px;overflow-wrap:anywhere}
+#mediaGrid small{color:#436658}
+#mediaGrid button{padding:8px 5px}
+.cropStage{background:#102e26;padding:12px;border-radius:12px;margin:15px 0}
+.cropStage canvas{display:block;max-height:36vh;max-width:100%;margin:auto}
+.mediaOptions input[type=range]{accent-color:#195745;padding:0}
+#pageSize{overflow-wrap:anywhere}

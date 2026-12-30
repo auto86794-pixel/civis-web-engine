@@ -1,3 +1,5 @@
+import {unpack} from './media.js';
+import {mediaDesk,meter} from './mediaDesk.js';
 import {formatPanel,orderPanel,bindPreview} from './visual.js';
 import {pageEditor} from './pageEditor.js';
 import {versionsPanel} from './versions.js';
@@ -20,7 +22,7 @@ export function builder(save,notice,hydrate,manage,copied){
     if(edited)change();else preview();
   }
   versionsPanel(()=>p,manage,()=>!processing&&!loading&&!!s&&!dirty,(plan,rev)=>{
-    route='';s={...defaults,...structuredClone(plan)};
+    route='';s={...defaults,...unpack(structuredClone(plan))};
     seo.approved=false;inputs();preview();change();
     $('draft').textContent='Betöltve · '+s.theme+' / v'+rev+' · mentésre vár';
   },copied);
@@ -90,7 +92,7 @@ export function builder(save,notice,hydrate,manage,copied){
   function preview(){
     clearTimeout(timer);
     const f=files(s,seo,true,route);
-    $('pageSize').textContent=(new TextEncoder().encode(JSON.stringify(s)).length/1048576).toFixed(2)+' / 3 MB · teljes terv';
+    meter(s);
     if(url)URL.revokeObjectURL(url);
     url=URL.createObjectURL(new Blob([f['style.css']],{type:'text/css'}));
     const scroll=resetScroll?0:frame.contentWindow?.scrollY||0;resetScroll=false;
@@ -118,6 +120,7 @@ export function builder(save,notice,hydrate,manage,copied){
     editInbox(s,redraw,change);
     destinations(s);
     galleryTools(s,redraw);
+    s.media??=[];
     for(const el of form.querySelectorAll('[name]'))el.value=s[el.name]??'';
     $('removeLogo').hidden=!s.logo;
     const list=$('blocks');list.replaceChildren();orderPanel(list,s,redraw);
@@ -143,6 +146,7 @@ export function builder(save,notice,hydrate,manage,copied){
       list.append(box);
     });
     $('addBlock').disabled=s.blocks.length>=9;
+    mediaDesk(s,redraw,change);
   }
   async function open(id){
     route='';p=projects.find(x=>x.id===id)||projects[0];picker.value=p.id;
@@ -158,7 +162,7 @@ export function builder(save,notice,hydrate,manage,copied){
       if(seq!==serial||!form.isConnected)return;
     }
     $('editor').hidden=false;
-    s={...defaults,...structuredClone(p.details?.site||sample())};
+    s={...defaults,...unpack(structuredClone(p.details?.site||sample()))};
     dirty=false;$('draft').textContent=p.details?.site?'Mentett terv':'Új terv';
     inputs();preview();
   }

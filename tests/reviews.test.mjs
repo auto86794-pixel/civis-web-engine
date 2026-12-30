@@ -19,7 +19,8 @@ test('Verziók, másolás, megosztás, hatókör, jóváhagyás, lejárat és vi
   db().connect=async()=>({query:db().query,release(){}});
   const proj={name:'Belső',domain:'pelda.hu',status:'Tervezés',version:'1',details:{clientName:'Titkos'}};
   const {id}=await saveProject(proj);
-  await saveSite({id,revision:1,site:sample(true)});
+  const photo='data:image/jpeg;base64,/9j/2Q==';
+  await saveSite({id,revision:1,site:{...sample(true),photo,layout:'split',media:[{src:photo,name:'belső fájlnév',alt:''}]}});
   await assert.rejects(saveSite({id,revision:1,site:sample(true)}),{status:409});
   await saveProject({...proj,id,revision:2,name:'Másik név'});
   const x=(await readWorkspace()).projects[0];assert.equal(x.details.site.brand,'PénzRadar');assert.equal(x.details.clientName,'Titkos');
@@ -37,7 +38,7 @@ test('Verziók, másolás, megosztás, hatókör, jóváhagyás, lejárat és vi
   await assert.rejects(guest({...auth,password:'bad'},'local'),{status:403});
   const g=await guest(auth,'local');
   assert(!JSON.stringify(g).includes('belső teszt')&&!JSON.stringify(g).includes('Titkos'));
-  assert(g.html.includes('PénzRadar'));
+  assert(g.html.includes('PénzRadar'));assert(g.html.includes(photo));assert(!g.html.includes('belső fájlnév'));
   assert((await guest({...auth,version:versions[1]},'local')).html.includes('B teszt'));
   const decide={...auth,cmd:'decide',decision:'approve',version:versions[0]};
   await guest(decide,'local');await assert.rejects(guest(decide,'local'),{status:409});

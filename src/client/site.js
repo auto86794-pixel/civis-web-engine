@@ -1,3 +1,4 @@
+import {mediaData,pack,unpack,limit} from './media.js';
 import {layoutData} from './layout.js';
 import {pageData} from './pages.js';
 import {assets} from './publish.js';
@@ -18,6 +19,7 @@ export function sample(demo=false){
     ]:[['Rólunk','Történetünk','Hogyan indult a vállalkozás?'],['Szolgáltatások','Amiben segítünk','Mutasd be a legfontosabb szolgáltatásaidat.'],['Munkáink','Referenciák','Mutass be egy elkészült munkát.']]).map(([menu,title,body])=>({menu,title,body}))};
 }
 export function validate(s){
+  s=unpack(s);
   function check(ok){if(!ok)throw Error('Ellenőrizd a sablont, a logót és a kitöltött mezőket.')}
   function read(o,key,n,required=false){
     const v=o?.[key];check(typeof v==='string'&&v.length<=n&&(!required||v.trim())&&!v.includes('\0'));return v;
@@ -52,6 +54,7 @@ export function validate(s){
   checkLinks(s,out);
   if(s.inbox!==undefined)out.inbox=validateInbox(s);
   if(s.subpages!==undefined)out.subpages=pageData(s.subpages,read,picture,check);
-  if(new TextEncoder().encode(JSON.stringify(out)).length>3*1024*1024-1024)throw Error('A terv túl nagy a 3 MB-os mentéshez. Csökkentsd a képek számát.');
+  if(s.media!==undefined)out.media=mediaData(s);
+  if(new TextEncoder().encode(JSON.stringify(pack(out))).length>limit)throw Error('A terv túl nagy a 3 MB-os mentéshez. Csökkentsd a képek számát.');
   return out;
 }

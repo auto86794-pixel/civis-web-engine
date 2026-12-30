@@ -1,3 +1,6 @@
+---
+import Media from './Media.astro';
+---
 <section id="builderPanel" hidden>
   <div class="buildBar box">
     <select id="chooseSite" aria-label="Projekt"></select>
@@ -11,6 +14,7 @@
     <p id="vProject"></p><p id="vMessage" role="status" hidden></p>
     <div id="vBody"></div>
   </dialog>
+  <Media/>
   <div id="editor">
     <form class="box" id="design">
       <label>Sablon<select name="theme"><option value="A">A · Modern</option><option value="B">B · Prémium</option></select></label>
@@ -26,6 +30,7 @@
         <label>Logó (max. 4 MB)<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp"/></label>
         <button id="removeLogo" type="button" class="linkBtn">Logó eltávolítása</button>
       </details>
+      <button type="button" id="mediaOpen" class="outline">Médiatár</button>
       <section id="pageDesk">
         <label>Oldalak és tudástár<select id="pageChoice"></select></label>
         <div class="pageActions"><button type="button" class="outline" id="plusPage">+ Aloldal</button><button type="button" class="outline" id="plusPost">+ Cikk</button></div>
@@ -41,6 +46,7 @@
         </select></label>
         <div id="photoTools">
           <label class="photoPick">Nyitókép feltöltése<input id="heroFile" type="file" accept="image/jpeg,image/png,image/webp"/></label>
+          <button type="button" class="linkBtn" id="mediaHero">Nyitókép a médiatárból</button>
           <small id="imageInfo" role="status"></small>
           <div id="photoOptions" hidden>
             <img id="photoThumb" alt="Feltöltött nyitókép"/>
@@ -65,6 +71,7 @@
         <label>Galéria címe<input name="galleryTitle"  maxlength="60" placeholder="Galéria"/></label>
         <label>Fotók hozzáadása<input id="galleryUpload" type="file" accept="image/png,image/jpeg,image/webp" multiple/></label>
         <small>JPG, PNG vagy WebP · képenként legfeljebb 12 MB. Több képet is kijelölhetsz.</small>
+        <button type="button" class="linkBtn" id="mediaGallery">Hozzáadás a médiatárból</button>
         <div id="galleryList"></div>
       </details>
       </div>

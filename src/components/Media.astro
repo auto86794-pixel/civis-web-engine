@@ -1,0 +1,25 @@
+<dialog id="mediaDialog" aria-labelledby="mediaTitle">
+  <div class="vTop"><h2 id="mediaTitle">Médiatár</h2><button type="button" class="outline" id="mediaClose">Bezárás</button></div>
+  <div id="mediaMeter"><progress max="100" value="0"></progress><small></small></div>
+  <p id="mediaStatus" role="status"></p>
+  <div id="mediaBrowse">
+    <div class="mediaBar">
+      <label class="outline">+ Feltöltés<input id="mediaFiles" type="file" accept="image/jpeg,image/webp,image/png" multiple hidden/></label>
+      <input id="mediaQuery" type="search" aria-label="Kép keresése" placeholder="Keresés név vagy leírás alapján"/>
+    </div>
+    <p>Az aktuális terv fotói és a külön megőrzött képek. A változtatásokat a Terv mentése gombbal mentsd.</p>
+    <div id="mediaGrid"></div>
+  </div>
+  <div id="mediaEdit" hidden>
+    <div class="cropStage"><canvas id="mediaCanvas" aria-label="Kivágás előnézete"></canvas></div>
+    <div class="mediaOptions">
+      <label>Képarány<select id="mediaRatio"><option value="0">Eredeti</option><option>16:9</option><option>4:3</option><option>3:2</option><option>1:1</option><option>4:5</option><option>9:16</option></select></label>
+      <label>Nagyítás <output id="zoomRead"></output><input id="mediaZoom" type="range" min="100" max="400" value="100"/></label>
+      <label>Vízszintes helyzet<input id="mediaX" type="range" min="0" max="100" value="50"/></label>
+      <label>Függőleges helyzet<input id="mediaY" type="range" min="0" max="100" value="50"/></label>
+      <label>Kép neve<input id="mediaName" maxlength="90"/></label>
+      <label>Képleírás<input id="mediaAlt" maxlength="180"/></label>
+    </div>
+    <div class="mediaBar"><button id="mediaBack" type="button" class="outline">Vissza</button><button type="button" class="mainBtn" id="mediaCrop">Kivágás új képként</button></div>
+  </div>
+</dialog>

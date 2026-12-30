@@ -36,6 +36,7 @@ export function blockTools(box,b,upload,redraw){
   const input=el('input');input.type='file';input.accept='image/jpeg,image/png,image/webp';
   input.onchange=()=>{const files=Array.from(input.files);input.value='';upload(files,b)};
   label.append(input);box.append(label);
+  const pick=button('Kép a médiatárból',()=>{});pick.mediaBlock=b;pick.classList.add('chooseBlockPhoto');box.append(pick);
   if(!b.image)return;
   const panel=details(b.image),side=el('label','Kép helye'),select=el('select');
   for(const [value,title] of [['auto','Váltakozó'],['left','Bal oldal'],['right','Jobb oldal']])select.add(new Option(title,value));
@@ -49,6 +50,7 @@ export function galleryTools(s,redraw){
   document.querySelector('#galleryPanel input[name=galleryTitle]').required=!!s.gallery.length;
   s.gallery.forEach((image,i)=>{
     const box=el('fieldset');box.append(el('legend',(i+1)+'. kép'),details(image));
+    const pick=button('Csere a médiatárból',()=>{});pick.mediaIndex=i;pick.classList.add('changeGalleryPhoto');box.append(pick);
     const shift=j=>{[s.gallery[i],s.gallery[j]]=[s.gallery[j],image];redraw()};
     box.append(button('Fel',()=>shift(i-1),i===0),button('Le',()=>shift(i+1),i===s.gallery.length-1),
       button('Törlés',()=>{if(confirm('Eltávolítod a képet a galériából?')){s.gallery.splice(i,1);redraw()}}));

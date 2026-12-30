@@ -1,3 +1,43 @@
+# Cívis Web Engine 2.2.0 • Médiatár és képkivágás
+
+## Frissítés 2.1.0-ról
+
+Tölts le egy adatmentést, majd zárd be a régi szerkesztőlapokat. A ZIP tartalmát másold a projekt gyökerébe. Tartsd meg a .git mappát és a helyi változókat. A 2.1.0 adatbázisa megfelelő, új SQL és Vercel-változó nem szükséges.
+
+```cmd
+cd /d F:\Civis-web-engine
+npm ci && npm test && npm run build
+```
+
+Sikeres build után futtasd a feltöltést.
+
+```cmd
+git add README.md package.json package-lock.json src server tests
+git commit -m "Civis Web Engine 2.2.0 - Mediatar es kepkivagas"
+git push origin main
+```
+
+Az élesítés után minden szerkesztőlapot frissíts Ctrl + F5-tel. A 2.2.0 a korábbi terveket is olvassa. Az új képhivatkozásokat tartalmazó mentésekhez és verziókhoz legalább 2.2.0 kell. Régebbi szerkesztőben ne ments rá az új tervre.
+
+## Használat
+
+1. Nyisd meg az Építőben a tesztprojektet, majd a Médiatárat. Az aktuális terv nyitóképe, galériája, főoldali és aloldali blokkképei, valamint a cikkek fotói automatikusan megjelennek. A logó, az oldalikon és a közösségi megosztási kép továbbra is külön kezelhető.
+2. Ha egy már használt fotót a legutolsó előfordulása lecserélése után is meg akarsz tartani, előbb nyomd meg a Megőrzés gombot. A Médiatárban feltöltött és kivágott képek automatikusan megőrződnek. A külön megőrzött fotók száma legfeljebb 40, amíg a tervméret engedi. A keresés név vagy képleírás alapján működik.
+3. A Feltöltés egyszerre több JPG-, PNG- és WebP-fájlt fogad, fájlonként legfeljebb 12 MB-ot. Az optimalizálás a böngészőben történik. A forrásfájlokat tartsd meg, mert a terv az optimalizált JPEG-et tárolja.
+4. A Kivágás nézetben állítsd be a képarányt, a nagyítást és a két irányú pozíciót. A Kivágás új képként gomb külön példányt készít. A forrást változatlanul hagyja. Ha a régi kép még nincs megőrizve, a lecserélése előtt használd a Megőrzés gombot.
+5. A kiválasztott fotót beállíthatod nyitóképnek vagy hozzáadhatod a galériához. Blokkhoz a kívánt blokknál kattints a Kép a médiatárból gombra. A felhasználási helyeken külön szerkesztheted a leírást és a képaláírást. Csere után ellenőrizd a feliratokat.
+6. Kattints a Terv mentése gombra. Az újratöltött tervben ellenőrizd a képeket. Az A/B változatok és a korábbi mentések saját médiatárat tartalmaznak. Egy másik verzió betöltésével annak médiatára is visszatöltődik.
+
+## Tárhely és kiadás
+
+A méretjelző az aktuális terv mentéséhez szükséges adatmennyiséget mutatja. A 3 MB-os kérési korlát megmaradt. Az ismétlődő, azonos JPEG-adatokat egy terven belül egyszer tároljuk. A különböző kivágások és a nagyobb nyitóképből automatikusan készült kisebb blokkképek külön adatnak számítanak. A korábbi verziók helyigénye és a teljes adatbázis foglaltsága külön érték. A mentési keret közelében hagyj helyet az ügyféladatoknak és a SEO-oldalaknak is a JSON-adatmentéshez.
+
+A fel nem használt médiatári képek a privát tervben és a JSON-adatmentésben megmaradnak. Az ügyfélbemutatóba és a weboldal ZIP-jébe csak a megjelenítéshez szükséges fotók kerülnek. A ZIP egy képet több fájlnéven is tartalmazhat a különböző felhasználási helyekhez. A médiatárból való törlés korábbi verziókat és megosztásokat nem módosít.
+
+## Korábbi verziók
+
+A következő telepítési parancsok a korábbi kiadásokra vonatkoznak.
+
 # Cívis Web Engine 2.1.0 • Vizuális blokkszerkesztő
 
 ## Frissítés 2.0.0-ról

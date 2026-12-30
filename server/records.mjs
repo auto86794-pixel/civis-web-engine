@@ -1,6 +1,7 @@
+import {pack} from '../src/client/media.js';
 import { validate } from '../src/client/site.js';
 function checkedSite(site){
-  try {return validate(site)} catch {fail('Hibás weboldalterv.')}
+  try {return pack(validate(site))} catch {fail('Hibás weboldalterv.')}
 }
 import {locked} from './reviews.mjs';
 export {field,uuid,revision};
@@ -98,7 +99,7 @@ export async function readWorkspace() {
   // Egyetlen SQL-utasítás biztosít konzisztens pillanatképet a kis, egyszemélyes munkatérben.
   const result = await db().query(
     'SELECT COALESCE((SELECT json_agg(p ORDER BY p."updatedAt" DESC, p.id) FROM ' +
-    `(SELECT id, name, domain, version, status, details #- '{site,photo}' #- '{site,blocks}' #- '{site,gallery}' #- '{site,logo}' #- '{site,share}' #- '{site,favicon}' #- '{site,subpages}' AS details,
+    `(SELECT id, name, domain, version, status, details #- '{site,photo}' #- '{site,blocks}' #- '{site,gallery}' #- '{site,logo}' #- '{site,share}' #- '{site,favicon}' #- '{site,subpages}' #- '{site,pool}' #- '{site,media}' AS details,
       (details ? 'site') AS "hasPhoto", revision, updated_at AS "updatedAt" FROM cwe.projects) p)` + ', \'[]\') AS projects, ' +
     'COALESCE((SELECT json_agg(s ORDER BY s."updatedAt" DESC, s.id) FROM ' +
     '(SELECT id, project_id AS project, path, title, description, indexable, revision, updated_at AS "updatedAt" FROM cwe.pages) s), \'[]\') AS pages');

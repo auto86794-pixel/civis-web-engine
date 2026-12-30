@@ -1,3 +1,4 @@
+import {unpack} from '../src/client/media.js';
 import {randomBytes,createHash} from 'node:crypto';
 import {db,transaction} from './database.mjs';
 import {Problem,field,uuid,revision,normalizeDomain} from './records.mjs';
@@ -86,6 +87,6 @@ export async function guest(data,ip){
   const {rows:[v]}=await c.query(`SELECT v.plan FROM cwe.design_versions v JOIN cwe.design_reviews r ON v.project_id=r.project_id
     AND v.id=ANY(r.versions) WHERE r.id=$1 AND v.id=$2 AND NOT r.revoked AND r.expires_at>now()`,[id,chosen.id]);
   if(!v)denied();
-  const page=files(v.plan,{},true,typeof data.route==='string'?data.route:'');
+  const page=files(unpack(v.plan),{},true,typeof data.route==='string'?data.route:'');
   return {versions,selected:chosen.id,html:page['index.html'],css:page['style.css']};
 }

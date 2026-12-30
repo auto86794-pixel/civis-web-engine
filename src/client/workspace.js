@@ -1,3 +1,4 @@
+import {pack} from './media.js';
 import {builder} from './builder.js';
 const $ = id=> document.getElementById(id);
 const tag=(name,text='',cls='')=>{
@@ -78,7 +79,7 @@ export function workspace(initial,request,signedOut) {
   const studio=builder(data=>run(async()=>{
     studio.lock(true);
     try{
-      await request('site',data);
+      data.site=pack(data.site);await request('site',data);
       if(!current())return;
       projectID=data.id;
       const saved=state.projects.find(x=>x.id===data.id);
@@ -317,7 +318,7 @@ export function workspace(initial,request,signedOut) {
   $('export').onclick=()=>run(async()=>{
     await reload();
     for(const project of state.projects)await hydrate(project);
-    const data={version:'2.0.0',savedAt:new Date().toISOString(),projects:state.projects,pages:state.pages};
+    const data={version:'2.2.0',savedAt:new Date().toISOString(),projects:state.projects,pages:state.pages};
     const link=document.createElement('a');
     const name='civis-engine-'+data.savedAt.slice(0,10);
     const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
