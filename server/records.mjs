@@ -2,11 +2,18 @@ import { validate } from '../src/client/site.js';
 function checkedSite(site){
   try {return validate(site)} catch {fail('Hibás weboldalterv.')}
 }
+import {locked} from './reviews.mjs';
+export {field,uuid,revision};
 export async function saveSite(data){
   const site=checkedSite(data?.site);
-  return changed(await db().query(
-    "UPDATE cwe.projects SET details=jsonb_set(details,'{site}',$1::jsonb),revision=revision+1,updated_at=now() WHERE id=$2 AND revision=$3 RETURNING id",
-    [JSON.stringify(site),uuid(data.id),revision(data.revision)]));
+  return transaction(async c=>{
+    const p=await locked(c,data.id,data.revision);
+    const saved=changed(await c.query(
+      "UPDATE cwe.projects SET details=jsonb_set(details,'{site}',$1::jsonb),revision=revision+1,updated_at=now() WHERE id=$2 AND revision=$3 RETURNING id",
+      [JSON.stringify(site),p.id,p.revision]));
+    await c.query("INSERT INTO cwe.design_versions(project_id,rev,theme,plan) SELECT id,revision,details#>>'{site,theme}',details->'site' FROM cwe.projects WHERE id=$1",[p.id]);
+    return saved;
+  });
 }
 import { randomUUID } from 'node:crypto';
 import { domainToASCII } from 'node:url';

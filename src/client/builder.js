@@ -1,3 +1,4 @@
+import {versionsPanel} from './versions.js';
 import {makeAsset,report} from './preflight.js';
 import {info} from './publish.js';
 import {editInbox} from './inquiries.js';
@@ -7,10 +8,15 @@ import {defaults,preparePhoto} from './hero.js';
 import {sample,block,themes,validate} from './site.js';
 import {archive,files} from './render.js';
 const $=id=>document.getElementById(id);
-export function builder(save,notice,hydrate){
+export function builder(save,notice,hydrate,manage,copied){
   const form=$('design'), frame=$('canvas'), picker=$('chooseSite');
   let s,p,seo,url,timer,dirty=false,projects,pages,loading=false;
   let processing=false,serial=0;
+  versionsPanel(()=>p,manage,()=>!processing&&!loading&&!!s&&!dirty,(plan,rev)=>{
+    s={...defaults,...structuredClone(plan)};
+    seo.approved=false;inputs();preview();change();
+    $('draft').textContent='Betöltve · '+s.theme+' / v'+rev+' · mentésre vár';
+  },copied);
   $('approveSite').onchange=e=>{seo.approved=e.target.checked;report(s,seo)};
   for(const [key,id,clear] of [['share','shareFile','clearShare'],['favicon','iconFile','clearIcon']]){
     $(id).onchange=async e=>{

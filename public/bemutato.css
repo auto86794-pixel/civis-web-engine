@@ -1,0 +1,15 @@
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#153a30;font:16px/1.5 system-ui,sans-serif}
+[hidden]{display:none!important}
+header,.bar,header b,#versions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+header{background:#0b392f;color:white;padding:13px 4vw}
+header button{background:#215347}header [aria-pressed=true]{background:#e8c794;color:#152f27}
+form{display:grid;gap:16px}
+#gate,dialog{width:min(440px,92%);background:#fff;margin:12vh auto 0;padding:clamp(20px,4vw,36px);border:1px solid #e4e6de;border-radius:20px;box-shadow:0 12px 40px #153a3010;color:inherit}
+dialog{margin:auto;width:min(560px,95vw)}dialog::backdrop{background:#0c2524aa}
+h1,h2,p{margin:0}h1,h2{font:normal 2.2rem Georgia,serif}small{color:#80602c;letter-spacing:.1em;font-weight:700}
+button{color:white;background:#105342;cursor:pointer;border:none;padding:11px 16px;font:bold 14px system-ui;border-radius:9px}
+button:disabled{opacity:.6}input,textarea{width:100%;margin-top:7px;border:1px solid #bccfc8;padding:12px;border-radius:8px;font:inherit}
+#info{margin:12px auto;width:min(92%,700px);text-align:center}
+#review .bar{padding:10px 4vw;font-size:14px}iframe{display:block;width:100%;height:calc(100dvh - 132px);border:none;background:white}
+@media(max-width:640px){header{padding:8px 12px;gap:6px}header b{font-size:13px}#versions{order:3;flex-basis:100%}button{padding:9px 12px}iframe{height:calc(100dvh - 162px)}#active{max-width:57%}}

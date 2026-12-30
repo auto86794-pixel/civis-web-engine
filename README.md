@@ -1,3 +1,45 @@
+# Cívis Web Engine 1.9.0 • Ügyfélbemutató és verziókezelés
+
+## Telepítés
+
+Az eredeti civis-web-engine Neon adatbázison a 003-as bővítés már lefutott. Ezen a projekten nincs további SQL vagy új környezeti változó. Másik 1.8-as adatbázison telepítés előtt alkalmazd a sql/003_reviews.sql fájlt. Új adatbázishoz az npm run db:setup mindhárom lépést végrehajtja.
+
+Töltsd le a jelenlegi adatmentést, majd másold a csomag tartalmát a projekt gyökerébe. Tartsd meg a .git mappát és a helyi változókat.
+
+```cmd
+cd /d F:\Civis-web-engine
+npm ci && npm test && npm run build
+```
+
+Siker esetén:
+
+```cmd
+git add README.md package.json package-lock.json api public scripts server sql src tests
+git commit -m "Civis Web Engine 1.9.0 - Ugyfelbemutato es verziok"
+git push origin main
+```
+
+A telepítés után minden adminlapot frissíts. A régi verzióban ne ments rá a tervre. A tesztcsomag helyi, memóriában futó PostgreSQL-t használ.
+
+## Az első A/B bemutató
+
+1. Nyisd meg az Építőben a mentett projektet. A meglévő tervet a rendszer az első verziókezelési művelet vagy új mentés során eltárolja. Az 1.9.0 előtti, már felülírt szerkesztések nem állíthatók vissza.
+2. Ha B már megvan, válaszd az A sablont, alakítsd ki és mentsd. A sablonválasztó az aktuális tartalomra alkalmazza a sablont, a színek alapértékre állnak. A meglévő A vagy B terv visszahívásához a Változatok és ügyfélbemutató gombot használd.
+3. A verziószám a projekt módosítási sorszáma, ezért lehetnek kihagyások. A visszatöltés a szerkesztőbe történik, majd a Terv mentése új verziót hoz létre. A korábbi változat is megmarad. A SEO-adatok és a projekt törzsadatai közösek.
+4. Megosztás és visszajelzések alatt választható az A, a B vagy mindkét sablon utolsó mentett változata, 1, 7, 14 vagy 30 napra. A link ezután a kiválasztott állapotot mutatja. Újabb tervhez készíts új linket.
+5. A véletlenszerű bemutatójelszó egyszer látszik. A teljes linket a # utáni résszel együtt másold, a jelszót külön csatornán add át. A linket és a jelszót a rendszer nem küldi el. Elveszett jelszónál vond vissza a linket, és készíts másikat. Az adminjelszót soha ne add át.
+6. Az ügyfél mobilról is válthat a megosztott változatok között. Az előnézetben a külső linkek és az űrlapok küldése le van tiltva. A belső jegyzetek és az ügyfél adatlapja nem részei a bemutatónak. A tervbe írt nyilvános tartalom, elérhetőségek és képek láthatók.
+7. Linkenként egy döntés rögzíthető. Módosításkérésnél a szöveg kötelező. A döntés a kiválasztott verzióhoz kötődik, nem jár automatikus publikálással vagy e-maillel. A link és a jelszó birtokosa válaszolhat, nincs külön személyazonosítás. Válaszokhoz nyisd meg újra a megosztási panelt.
+8. Visszavonás vagy lejárat után a szerver nem ad ki új tervet és nem vesz át választ. A már letöltött vagy megnyitott tartalom nem törölhető távolról. A bemutató lap legfeljebb 30 perc után újra jelszót kér.
+
+## Másolás és mentés
+
+A másolat új domainnel készül. Az aktív tervet, az A és B legutóbbi állapotát és a SEO-bejegyzéseket viszi tovább, kikapcsolt indexeléssel. A forrás privát ügyféladatai, feladatai, linkjei és visszajelzései kimaradnak. Ellenőrizd a nyilvános tartalmat, linkeket, fotókat, telefonszámokat és e-mail-címeket, mielőtt más ügyfélnek mutatod a tervet.
+
+A belső jegyzetek lezárhatók és újranyithatók. Az Adatmentés a korábbi formátumban csak az aktuális mentett tervet, projektadatokat és SEO-bejegyzéseket exportálja. A verziók, jegyzetek és válaszok teljes mentéséhez külön adatbázismentés szükséges. A verziók képekkel együtt tárolódnak, a tárhelyfogyasztás mentésenként nő. Automatikus törlés nincs.
+
+## Korábbi kiadások
+
 # Cívis Web Engine 1.8.0 • Kiadás és SEO
 
 ## Frissítés 1.7.0-ról

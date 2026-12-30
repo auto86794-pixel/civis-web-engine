@@ -1,3 +1,4 @@
+import {guest,manage} from '../server/reviews.mjs';
 import { validHash } from '../server/password.mjs';
 import { readToken, setCookie, login, authorize, logout } from '../server/session.mjs';
 import { Problem, readPhoto, saveSite, readWorkspace, savePage, saveProject, importData } from '../server/records.mjs';
@@ -57,6 +58,7 @@ export default async function engine(req, res) {
     const { action, data } = await readBody(req);
     if (!process.env.DATABASE_URL || !validHash(process.env.CIVIS_ADMIN_HASH))
       throw new Problem(503, 'A belépés még nincs beállítva. Ellenőrizd a DATABASE_URL és a CIVIS_ADMIN_HASH szerverváltozókat.');
+    if(action==='guest')return send(200,await guest(data,process.env.VERCEL?String(req.headers['x-vercel-forwarded-for']||'shared').split(',')[0]:req.socket.remoteAddress));
     const token = readToken(req.headers.cookie, local);
     if (action === 'session' && !token) return send(200, { signedIn: false });
     if (action === 'login') {
@@ -72,6 +74,7 @@ export default async function engine(req, res) {
     }
     const expiresAt = await authorize(token);
     switch (action) {
+      case 'manage': return send(200,await manage(data));
       case 'session':
       case 'read': return send(200, { ...await readWorkspace(), expiresAt, serverTime: Date.now() });
       case 'photo': return send(200, await readPhoto(data));

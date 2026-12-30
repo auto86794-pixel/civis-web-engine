@@ -86,7 +86,9 @@ export function workspace(initial,request,signedOut) {
       studio.render(state,projectID);
       notice('A weboldaltervet elmentettük.');
     } finally {studio.lock(false)}
-  }),notice,hydrate);
+  }),notice,hydrate,data=>request('manage',data),async id=>{
+    projectID=id;await reload();notice('A másolat elkészült. Ellenőrizd a nyilvános tartalmat és a hivatkozásokat.');
+  });
   function leave(){
     if(screen!=='builder')return true;
     if(!studio.warn())return false;
@@ -315,7 +317,7 @@ export function workspace(initial,request,signedOut) {
   $('export').onclick=()=>run(async()=>{
     await reload();
     for(const project of state.projects)await hydrate(project);
-    const data={version:'1.8.0',savedAt:new Date().toISOString(),projects:state.projects,pages:state.pages};
+    const data={version:'1.9.0',savedAt:new Date().toISOString(),projects:state.projects,pages:state.pages};
     const link=document.createElement('a');
     const name='civis-engine-'+data.savedAt.slice(0,10);
     const blob=new Blob([JSON.stringify(data)],{type:'application/json'});

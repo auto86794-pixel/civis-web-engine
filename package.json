@@ -1,6 +1,6 @@
 {
   "name": "civis-web-engine",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -26,5 +26,8 @@
       "css-select": "7.0.0",
       "css-what": "8.1.0"
     }
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
   }
 }

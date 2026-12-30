@@ -1,10 +1,16 @@
 <section id="builderPanel" hidden>
   <div class="buildBar box">
     <select id="chooseSite" aria-label="Projekt"></select>
-    <span id="draft" role="status"></span>
+    <button id="versionsBtn" type="button" class="outline">Változatok és ügyfélbemutató</button>
+    <span id="draft"  role="status"></span>
     <button class="mainBtn" form="design" type="submit">Terv mentése</button>
     <button class="outline" id="downloadSite" form="design" type="submit">Weboldal ZIP</button>
   </div>
+  <dialog id="versionsDlg" aria-labelledby="versionsTitle">
+    <div class="vTop"><h2 id="versionsTitle">Ügyfélbemutató</h2><button class="outline" type="button" id="vClose">Bezárás</button></div>
+    <p id="vProject"></p><p id="vMessage" role="status" hidden></p>
+    <div id="vBody"></div>
+  </dialog>
   <div id="editor">
     <form class="box" id="design">
       <label>Sablon<select name="theme"><option value="A">A · Modern</option><option value="B">B · Prémium</option></select></label>

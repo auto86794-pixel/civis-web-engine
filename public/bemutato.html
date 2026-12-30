@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Weboldaltervek · Cívis Web Stúdió</title>
+<link rel="icon" href="/civis.svg"><link rel="stylesheet" href="/bemutato.css">
+<script defer src="/bemutato.js"></script>
+</head>
+<body>
+<header><b><img src="/civis.svg" width="34" height="34" alt=""> Cívis Web Stúdió</b>
+<div id="versions"></div><button id="leave" hidden>Kilépés</button></header>
+<main>
+<form id="gate">
+<small>ÜGYFÉLBEMUTATÓ</small>
+<h1>Weboldaltervek</h1>
+<p>A megtekintéshez írd be a linkhez kapott jelszót.</p>
+<label>Bemutató jelszava<input type="password" id="pass" autocomplete="off" required maxlength="128"></label>
+<button>Bemutató megnyitása</button>
+</form>
+<p id="info" role="status" hidden></p>
+<section hidden id="review">
+<div class="bar"><span id="active"></span><button id="give">Visszajelzés</button></div>
+<iframe title="A kiválasztott weboldalterv" sandbox="allow-same-origin" id="preview"></iframe>
+</section>
+</main>
+<dialog id="opinion">
+<form id="response">
+<small id="selection"></small><h2>Visszajelzés</h2>
+<p>A válasz a kiválasztott tervre vonatkozik. Ezzel a linkkel egy választ küldhetsz. A jóváhagyás után is külön történik a közzététel.</p>
+<label>Vélemény vagy kért módosítás<textarea rows="5" maxlength="2000" id="comment"></textarea></label>
+<div class="bar"><button value="approve">Jóváhagyom</button><button value="changes">Módosítást kérek</button><button type="button" id="back">Mégse</button></div>
+</form>
+</dialog>
+</body></html>

@@ -313,3 +313,12 @@ dialog form{padding:26px 30px}
 #reviewList li{border-left:3px solid #287657;padding-left:9px}
 #reviewList li.review{border-color:#b27320}#reviewList b{display:block;color:#154736}#reviewList .review b{color:#875119}
 #iconPreview{margin-top:12px}
+#versionsDlg{width:min(690px,95vw);max-height:90dvh;overflow:auto;padding:22px;overscroll-behavior:contain}
+.vTop,.vRow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#versionsDlg .vRow{margin:12px 0}#versionsDlg .vRow>*{max-width:100%}#versionsDlg .vRow select{width:auto}
+#versionsDlg .vRow span,#versionsDlg .vRow s{flex:1;min-width:120px}
+#versionsDlg p,#vBody{font-size:14px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-line}
+#versionsDlg details,#versionsDlg section{padding:15px 0;border-top:1px solid #d5e0dc}
+#versionsDlg summary{font-weight:bold;cursor:pointer}
+#versionsDlg label{margin:12px 0}
+#versionsDlg .vSecret{background:#edf5ee;padding:16px;border-radius:12px}

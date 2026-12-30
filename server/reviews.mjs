@@ -1,0 +1,91 @@
+import {randomBytes,createHash} from 'node:crypto';
+import {db,transaction} from './database.mjs';
+import {Problem,field,uuid,revision,normalizeDomain} from './records.mjs';
+import {makeHash,verifyPassword} from './password.mjs';
+import {files} from '../src/client/render.js';
+const error=(msg,status=400)=>{throw new Problem(status,msg)};
+const stale=()=>error('A projekt másik ablakban változott. Frissítsd az adatokat.',409);
+export async function locked(c,id,rev){
+  const {rows:[p]}=await c.query("SELECT id,revision,details->'site' AS plan,updated_at FROM cwe.projects WHERE id=$1 AND revision=$2 FOR UPDATE",[uuid(id),revision(rev)]);
+  if(!p)stale();
+  if(p.plan)await c.query(`INSERT INTO cwe.design_versions(project_id,rev,theme,plan,created_at)
+    SELECT id,revision,details#>>'{site,theme}',details->'site',updated_at FROM cwe.projects
+    WHERE id=$1 AND NOT EXISTS(SELECT 1 FROM cwe.design_versions WHERE project_id=$1 AND rev<=$2)
+    ON CONFLICT(project_id,rev) DO NOTHING`,[id,p.revision]);
+  return p;
+}
+async function alternatives(c,id){
+  return (await c.query(`SELECT DISTINCT ON(theme) id,theme,rev FROM cwe.design_versions WHERE project_id=$1 ORDER BY theme,rev DESC`,[id])).rows;
+}
+export async function manage(data){
+  const id=uuid(data?.id),cmd=data.cmd;
+  return transaction(async c=>{
+    const p=await locked(c,id,data.revision);
+    const latest=await alternatives(c,id);
+    if(cmd==='load'){
+      const {rows:[v]}=await c.query('SELECT plan,rev FROM cwe.design_versions WHERE project_id=$1 AND id=$2',[id,uuid(data.version)]);
+      return v||stale();
+    }
+    if(cmd==='copy'){
+      const domain=normalizeDomain(data.domain),name=field(data.name,100,'Projektnév');
+      const {rows:[target]}=await c.query(`INSERT INTO cwe.projects(name,domain,status,version,details,revision)
+        SELECT $2,$3,'Tervezés','0.1.0', CASE WHEN details ? 'site' THEN jsonb_build_object('site',details->'site') ELSE '{}'::jsonb END,2
+        FROM cwe.projects WHERE id=$1 RETURNING id`,[id,name,domain]);
+      await c.query(`INSERT INTO cwe.pages(project_id,path,title,description,indexable) SELECT $2,path,title,description,false FROM cwe.pages WHERE project_id=$1`,[id,target.id]);
+      for(const v of latest)await c.query('INSERT INTO cwe.design_versions(project_id,rev,theme,plan) SELECT $1,$2,theme,plan FROM cwe.design_versions WHERE id=$3',[target.id,v.theme===p.plan?.theme?2:1,v.id]);
+      return target;
+    }
+    if(cmd==='note')await c.query('INSERT INTO cwe.design_notes(project_id,body) VALUES($1,$2)',[id,field(data.text,2000,'Megjegyzés',true)]);
+    if(cmd==='toggle')await c.query('UPDATE cwe.design_notes SET done=NOT done WHERE project_id=$1 AND id=$2',[id,uuid(data.note)]);
+    if(cmd==='revoke')await c.query("UPDATE cwe.design_reviews SET revoked=true,passhash='' WHERE project_id=$1 AND id=$2",[id,uuid(data.review)]);
+    let created;
+    if(cmd==='share'){
+      if(!['A','B','AB'].includes(data.choice)||![1,7,14,30].includes(data.days))error('Ellenőrizd a megosztás beállításait.');
+      const ids=latest.filter(v=>data.choice.includes(v.theme)).map(v=>v.id);
+      if(ids.length!==data.choice.length||ids.join()!==data.versions?.join?.())stale();
+      const password=randomBytes(15).toString('base64url');
+      const {rows:[row]}=await c.query(`INSERT INTO cwe.design_reviews(project_id,versions,passhash,expires_at)
+        VALUES($1,$2::uuid[],$3,now()+$4::integer*interval '1 day') RETURNING id`,[id,ids,await makeHash(password),data.days]);
+      created={id:row.id,password};
+    }
+    const versions=(await c.query('SELECT id,rev,theme,created_at FROM cwe.design_versions WHERE project_id=$1 ORDER BY rev DESC',[id])).rows;
+    const notes=(await c.query('SELECT id,body,done FROM cwe.design_notes WHERE project_id=$1 ORDER BY created_at DESC',[id])).rows;
+    const reviews=(await c.query('SELECT id,versions,expires_at,revoked,expires_at<=now() AS expired,decision,feedback,chosen,decided_at FROM cwe.design_reviews WHERE project_id=$1 ORDER BY created_at DESC',[id])).rows;
+    return {created,versions,latest,notes,reviews};
+  });
+}
+const denied=()=>error('A link vagy a jelszó hibás, lejárt vagy visszavonták.',403);
+export async function guest(data,ip){
+  const id=uuid(data?.id);
+  if(typeof data.password!=='string'||data.password.length>128)denied();
+  const c=db();
+  const {rows:[r]}=await c.query('SELECT passhash FROM cwe.design_reviews WHERE id=$1 AND NOT revoked AND expires_at>now()',[id]);
+  if(!r)denied();
+  const bucket='review-'+createHash('sha256').update(id+'|'+ip).digest('hex');
+  const attempt=await c.query(`INSERT INTO cwe.login_limits AS l(bucket,expires_at) VALUES($1,now()+interval '10 minutes')
+    ON CONFLICT(bucket) DO UPDATE SET attempts=CASE WHEN l.expires_at<=now() THEN 1 ELSE l.attempts+1 END,
+    expires_at=CASE WHEN l.expires_at<=now() THEN excluded.expires_at ELSE l.expires_at END
+    WHERE l.expires_at<=now() OR l.attempts<8 RETURNING attempts`,[bucket]);
+  if(!attempt.rows.length)error('Túl sok próbálkozás. Várj tíz percet.',429);
+  if(!await verifyPassword(data.password,r.passhash))denied();
+  await c.query('DELETE FROM cwe.login_limits WHERE bucket=$1',[bucket]);
+  const {rows:versions}=await c.query(`SELECT v.id,v.theme,v.rev,r.decision,r.chosen,r.expires_at
+    FROM cwe.design_reviews r JOIN cwe.design_versions v ON v.project_id=r.project_id AND v.id=ANY(r.versions)
+    WHERE r.id=$1 AND NOT r.revoked AND r.expires_at>now() ORDER BY v.theme`,[id]);
+  if(!versions.length)denied();
+  const chosen=versions.find(v=>v.id===(data.version||versions[0].id));
+  if(!chosen)denied();
+  if(data.cmd==='decide'){
+    if(!data.version||!['approve','changes'].includes(data.decision))error('Válassz műveletet.');
+    const text=data.decision==='changes'||data.feedback?.trim()?field(data.feedback,2000,'Visszajelzés',true):'';
+    const result=await c.query(`UPDATE cwe.design_reviews SET decision=$2,chosen=$3,feedback=$4,decided_at=now()
+      WHERE id=$1 AND $3::uuid=ANY(versions) AND decision IS NULL AND expires_at>now() AND NOT revoked RETURNING id`,[id,data.decision,chosen.id,text]);
+    if(!result.rows.length)error('A link lejárt vagy már érkezett válasz.',409);
+    return {ok:true};
+  }
+  const {rows:[v]}=await c.query(`SELECT v.plan FROM cwe.design_versions v JOIN cwe.design_reviews r ON v.project_id=r.project_id
+    AND v.id=ANY(r.versions) WHERE r.id=$1 AND v.id=$2 AND NOT r.revoked AND r.expires_at>now()`,[id,chosen.id]);
+  if(!v)denied();
+  const page=files(v.plan,{},true);
+  return {versions,selected:chosen.id,html:page['index.html'],css:page['style.css']};
+}
