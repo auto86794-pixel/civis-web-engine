@@ -1,3 +1,50 @@
+# Cívis Web Engine 2.3.0 • Szakaszkönyvtár
+
+## Frissítés 2.2.0-ról
+
+Az Adatmentés menüből készíts mentést, majd zárd be a régi szerkesztőfüleket. A csomag tartalmát másold a projekt gyökerébe. Tartsd meg a .git mappát és a helyi változókat. A 2.2.0 adatbázisa megfelelő. Új SQL vagy környezeti változó nem kell.
+
+```cmd
+cd /d F:\Civis-web-engine
+npm ci && npm test && npm run build
+```
+
+Sikeres build után futtasd a feltöltést.
+
+```cmd
+git add README.md package.json package-lock.json public/bemutato.js src tests
+git commit -m "Civis Web Engine 2.3.0 - Szakaszkonyvtar"
+git push origin main
+```
+
+Az élesítés után minden szerkesztőlapot frissíts Ctrl + F5-tel. A korábbi tervek megnyithatók. Az új szakaszokat tartalmazó terveket kizárólag 2.3.0 vagy újabb szerkesztőben mentsd.
+
+## Első próba
+
+1. Nyisd meg az Építőben a tesztprojektet. Az Oldalak és tudástár listájában válaszd ki a főoldalt, egy aloldalt vagy cikket, majd kattints a **+ Szakaszkönyvtár** gombra. A Tudástár automatikus gyűjtőoldala a cikkekből épül fel.
+2. A kártyák elrendezési mintákat mutatnak. A saját színeket, betűtípusokat, képeket beillesztés után az élő előnézetben láthatod.
+3. A főoldali nyitóképernyőhöz választhatsz grafikát, szöveg mellé helyezett képet, háttérfotót vagy középre zárt elrendezést. A fotós változatokhoz előbb adj meg nyitóképet. Az Alkalmaz csak az elrendezést módosítja. A nyitóképernyőnél külön is kapcsolhatod a középre igazítást.
+4. A Beillesztés gomb egy új blokkot ad az aktuális oldal végéhez. Az eredeti tartalom megmarad. A főoldalon a Menü és tartalmi blokkok résznél, aloldalon és cikknél az oldal saját blokklistájában rendezheted át a szakaszokat.
+5. A szakasz saját szerkesztőjében nyisd le a számozott elemeket, és írd át a szövegeket. A főcím és bevezető az előnézetből is szerkeszthető. A kártyák sorrendjét a Fel és Le gombokkal változtathatod.
+6. Cseréld a mintaadatokat hiteles tartalomra. Az **Ellenőriztem a tartalmat** jelöléssel veheted le a mintafigyelmeztetést. Az ellenőrizetlen áraknál, számoknál, véleményeknél és csapattagoknál a bemutató és a weboldal is megjeleníti a Mintaadatok feliratot. A jelölés a kiadási ellenőrzőlistát is frissíti. A figyelmeztetés nem akadályozza meg az exportot.
+7. Kattints a Terv mentése gombra. Frissítés után ellenőrizd a tervet és a Weboldal ZIP kibontott tartalmát. A módosított állapot bemutatásához hozz létre új ügyféllinket, ha szükséges.
+
+## Szakasztípusok
+
+- Szolgáltatások – kártyánként külön ikon, cím és leírás.
+- Vélemények – a megjelenéshez jóváhagyott idézet és név.
+- Számokban – mérőszám és címke. Egész számot adj meg 0 és 999999999 között. A mértékegységet a címkébe írd. A számláló a képernyőre érve indul. Csökkentett mozgás beállításakor a végérték látszik.
+- Csomagok – csomagnév, ár, egység és leírás. A közös feliratú gombok az oldal Kapcsolat részére mutatnak.
+- Folyamat – automatikusan sorszámozott lépések.
+- Ajánlat – kiemelt szöveg, szerkeszthető feliratú gombbal a Kapcsolat részhez.
+- Csapat – név, szakterület és feltölthető vagy a médiatárból választható portré. Kép nélkül a név kezdőbetűje jelenik meg.
+
+A hét szakasz teljes szélességű, önálló blokk. Egy oldalon legfeljebb 9 blokk, a kártyás szakaszokban egyenként 1–6 elem lehet. Az oldalankénti portrék összesített kódolt mérete legfeljebb 1 100 000 karakter, hogy a bemutató képekkel is betölthető maradjon. A teljes mentett terv kerete továbbra is 3 MB.
+
+## Korábbi verziók
+
+A további telepítési parancsok a korábbi kiadásokra vonatkoznak.
+
 # Cívis Web Engine 2.2.0 • Médiatár és képkivágás
 
 ## Frissítés 2.1.0-ról

@@ -29,6 +29,8 @@ export function checks(s,seo){
   const pictures=[...s.blocks.filter(b=>!b.hidden).map(b=>b.image).filter(Boolean),...s.gallery||[]];
   if(s.layout==='split'&&s.photo)pictures.push(s);
   for(const p of s.subpages||[])for(const b of p.blocks)if(!b.hidden&&b.image)pictures.push(b.image);
+  const kitBlocks=[s,...s.subpages||[]].flatMap(p=>p.blocks).filter(b=>b.kit&&!b.hidden);
+  for(const b of kitBlocks)for(const item of b.kit.items)if(item.image)pictures.push(item.image);
   const missing=pictures.filter(x=>!x.alt?.trim()).length;
   const items=[
     [!!base,'Domain',base||'Ellenőrizd a projekt domainjét.'],
@@ -46,6 +48,7 @@ export function checks(s,seo){
     items.push([!noindex,'Aloldalak',s.subpages.length+' oldal és cikk · '+noindex+' külön noindex']);
     if(s.subpages.some(p=>p.blocks.some(b=>!b.hidden&&b.body==='Ide írd a tartalmat.')))items.push([false,'Mintatartalom','Aloldalon maradt alapértelmezett szöveg.']);
   }
+  if(kitBlocks.some(b=>b.kit.sample))items.push([false,'Szakaszkönyvtár','Ellenőrizd a beillesztett mintákat, és jelöld késznek a tartalmukat.']);
   if(active(s).length)items.push([false,'Űrlapok','A fogadó szervert és a levélküldést élesben is próbáld ki.']);
   return items;
 }

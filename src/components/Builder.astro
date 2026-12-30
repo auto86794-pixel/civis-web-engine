@@ -15,6 +15,10 @@ import Media from './Media.astro';
     <div id="vBody"></div>
   </dialog>
   <Media/>
+  <dialog id="kitDialog" aria-labelledby="kitTitle">
+    <div class="vTop"><h2 id="kitTitle">Szakaszkönyvtár</h2><button class="outline" type="button" id="kitClose">Bezárás</button></div>
+    <p id="kitInfo"></p><div id="kitGrid"></div>
+  </dialog>
   <div id="editor">
     <form class="box" id="design">
       <label>Sablon<select name="theme"><option value="A">A · Modern</option><option value="B">B · Prémium</option></select></label>
@@ -34,6 +38,7 @@ import Media from './Media.astro';
       <section id="pageDesk">
         <label>Oldalak és tudástár<select id="pageChoice"></select></label>
         <div class="pageActions"><button type="button" class="outline" id="plusPage">+ Aloldal</button><button type="button" class="outline" id="plusPost">+ Cikk</button></div>
+        <button type="button" class="mainBtn" id="kitOpen">+ Szakaszkönyvtár</button>
         <div id="pageFields"></div>
         <small id="pageSize"></small>
       </section>
@@ -44,6 +49,7 @@ import Media from './Media.astro';
           <option value="split">B · Kép a szöveg mellett</option>
           <option value="cover">C · Teljes háttérkép</option>
         </select></label>
+        <label class="switch"><input id="centerHero" type="checkbox"/> Középre zárt nyitóképernyő</label>
         <div id="photoTools">
           <label class="photoPick">Nyitókép feltöltése<input id="heroFile" type="file" accept="image/jpeg,image/png,image/webp"/></label>
           <button type="button" class="linkBtn" id="mediaHero">Nyitókép a médiatárból</button>

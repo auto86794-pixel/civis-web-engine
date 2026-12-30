@@ -4,7 +4,8 @@ const invalid=()=>{throw Error('Ellenőrizd a médiatár képeit és hivatkozás
 // Only photo fields participate. Text, links and captions are never interpreted as references.
 function mapImages(s,convert){
   const image=x=>({...x,src:convert(x.src)});
-  const page=p=>({...p,blocks:p.blocks.map(b=>b.image?{...b,image:image(b.image)}:b)});
+  const withImage=b=>b.image?{...b,image:image(b.image)}:b;
+  const page=p=>({...p,blocks:p.blocks.map(b=>b.kit?{...b,kit:{...b.kit,items:b.kit.items.map(withImage)}}:withImage(b))});
   const out=page(s);
   if(s.photo)out.photo=convert(s.photo);
   if(s.gallery)out.gallery=s.gallery.map(image);
@@ -23,10 +24,10 @@ export function pack(s){
 }
 export function unpack(s){
   if(s?.pool===undefined)return s;
-  if(!Array.isArray(s.pool)||!Array.isArray(s.media)||s.pool.length>275||s.pool.some(src=>typeof src!=='string'||!src.startsWith('data:image/jpeg;base64,')))invalid();
+  if(!Array.isArray(s.pool)||!Array.isArray(s.media)||s.pool.length>1400||s.pool.some(src=>typeof src!=='string'||!src.startsWith('data:image/jpeg;base64,')))invalid();
   let count=0;
   const out=mapImages(s,ref=>{
-    if(++count>275||typeof ref!=='string'||!/^@(0|[1-9][0-9]{0,2})$/.test(ref))invalid();
+    if(++count>1400||typeof ref!=='string'||!/^@(0|[1-9][0-9]{0,2})$/.test(ref))invalid();
     return s.pool[Number(ref.slice(1))]||invalid();
   });
   delete out.pool;
@@ -60,6 +61,7 @@ export function catalog(s){
   add(s.photo,'Nyitókép',s.alt);
   for(const [i,x] of (s.gallery||[]).entries())add(x.src,x.caption||'Galéria '+(i+1),x.alt);
   for(const page of [s,...s.subpages||[]])for(const b of page.blocks)if(b.image)add(b.image.src,b.title||'Blokkkép',b.image.alt);
+  for(const page of [s,...s.subpages||[]])for(const b of page.blocks)for(const x of b.kit?.items||[])if(x.image)add(x.image.src,x.name,x.image.alt);
   return [...list.values()];
 }
 export function cropRect(w,h,ratio,zoom,x,y){

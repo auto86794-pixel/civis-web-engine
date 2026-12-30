@@ -1,3 +1,4 @@
+import {kitData} from './kits.js';
 import {layoutData} from './layout.js';
 export const routeOk=v=>typeof v==='string'&&v.length<=60&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v)&&!/^(?:index|tudastar|api|admin|bemutato|con|aux|nul|prn|com[0-9]|lpt[0-9])$/.test(v);
 export function pageData(list,read,picture,check){
@@ -15,6 +16,10 @@ export function pageData(list,read,picture,check){
       check(Array.isArray(p.blocks)&&p.blocks.length>=1&&p.blocks.length<=9);
       out.blocks=p.blocks.map((b,j)=>{
         const item={menu:String(j+1),title:read(b,'title',120,true),body:read(b,'body',6000,true)};
+        if(b.kit!==undefined){
+          check(!b.image);
+          item.kit=kitData(b.kit,read,picture,check);
+        }
         if(b.image){
           check(['auto','left','right'].includes(b.image.side));
           item.image={...picture(b.image),side:b.image.side};

@@ -1,3 +1,4 @@
+import {kitEditor} from './kitEditor.js';
 import {formatPanel,orderPanel} from './visual.js';
 import {blockTools} from './pictures.js';
 import {routeOk,routes} from './pages.js';
@@ -77,7 +78,7 @@ export function pageEditor(site,selected,select,redraw,upload,library){
     const box=tag('fieldset');box.append(tag('legend','Blokk '+(j+1)));
     field(box,b,'title','Cím',120);field(box,b,'body','Szöveg',6000,true);
     formatPanel(box,current,j,update);
-    blockTools(box,b,upload,redraw);
+    if(b.kit)kitEditor(box,b,redraw,upload);else blockTools(box,b,upload,redraw);
     const swap=k=>{[current.blocks[j],current.blocks[k]]=[current.blocks[k],b];update()};
     box.append(button('Fel',()=>swap(j-1),!j),button('Le',()=>swap(j+1),j===current.blocks.length-1),
       button('Törlés',()=>{if(confirm('Törlöd a blokkot?')){current.blocks.splice(j,1);update()}},current.blocks.length===1));

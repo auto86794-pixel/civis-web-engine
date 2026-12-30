@@ -38,7 +38,7 @@ export function layoutCSS(site,contrast){
     const sel='main[data-layout="'+n+'"] #b'+i;
     if(/^#[a-f0-9]{6}$/i.test(b.background))css+=sel+'{background:'+b.background+';color:'+contrast(b.background)+'}'+sel+' small{color:inherit}';
     if(Number.isInteger(b.space))css+=sel+'{padding:min('+b.space+'px,6vw)}';
-    if(Number.isInteger(b.size))css+=sel+' p{font-size:'+b.size+'px}'+sel+' h2{font-size:'+Math.round(b.size*1.72)+'px}';
+    if(Number.isInteger(b.size))css+=sel+' p{font-size:'+b.size+'px}'+sel+' .piece{font-size:'+b.size+'px}'+sel+' h2{font-size:'+Math.round(b.size*1.72)+'px}';
   }));
   return css;
 }

@@ -1,3 +1,4 @@
+import {kitData} from './kits.js';
 import {mediaData,pack,unpack,limit} from './media.js';
 import {layoutData} from './layout.js';
 import {pageData} from './pages.js';
@@ -34,12 +35,17 @@ export function validate(s){
   check(Array.isArray(s.blocks)&&s.blocks.length>0&&s.blocks.length<=9);
   out.blocks=s.blocks.map(b=>({menu:read(b,'menu',40,true),title:read(b,'title',120,true),body:read(b,'body',2000)}));
   layoutData(s,out);
+  if(s.heroCenter===true)out.heroCenter=true;
   function picture(image){
     const src=read(image,'src',106000,true);
     if(!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(src)||(src.length-23)%4)throw Error('Érvénytelen kép.');
     return {src,alt:read(image,'alt',180),caption:read(image,'caption',120)};
   }
   s.blocks.forEach((b,i)=>{
+    if(b.kit!==undefined){
+      check(!b.image);
+      out.blocks[i].kit=kitData(b.kit,read,picture,check);
+    }
     if(b.image!==undefined){
       check(['auto','left','right'].includes(b.image.side));
       out.blocks[i].image={...picture(b.image),side:b.image.side};
@@ -54,6 +60,10 @@ export function validate(s){
   checkLinks(s,out);
   if(s.inbox!==undefined)out.inbox=validateInbox(s);
   if(s.subpages!==undefined)out.subpages=pageData(s.subpages,read,picture,check);
+  for(const page of [out,...out.subpages||[]]){
+    const photos=page.blocks.flatMap(b=>b.kit?.items||[]).reduce((n,x)=>n+(x.image?.src.length||0),0);
+    if(photos>1100000)throw Error('Egy oldalon túl sok a portré. Oszd el a csapatot több oldalra.');
+  }
   if(s.media!==undefined)out.media=mediaData(s);
   if(new TextEncoder().encode(JSON.stringify(pack(out))).length>limit)throw Error('A terv túl nagy a 3 MB-os mentéshez. Csökkentsd a képek számát.');
   return out;

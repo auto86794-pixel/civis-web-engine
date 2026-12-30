@@ -37,10 +37,10 @@ async function show(target,route=''){
     }
     if(sheet)URL.revokeObjectURL(sheet);
     sheet=URL.createObjectURL(new Blob([data.css],{type:'text/css'}));
-    $('preview').onload=()=>$('preview').contentDocument?.addEventListener('click',e=>{
+    $('preview').onload=()=>{animateStats($('preview').contentDocument);$('preview').contentDocument?.addEventListener('click',e=>{
       const a=e.target.closest('a[data-route]');
       if(a){e.preventDefault();show(version,a.dataset.route)}
-    });
+    });};
     $('preview').srcdoc=data.html.replace('href="style.css"','href="'+sheet+'"');
     $('gate').hidden=true;$('leave').hidden=false;$('review').hidden=false;
     $('active').textContent=$('selection').textContent=label(selected);
@@ -70,3 +70,22 @@ $('response').onsubmit=async e=>{
 };
 window.addEventListener('hashchange',()=>location.reload());
 window.addEventListener('pagehide',()=>closeReview());
+function animateStats(doc){
+  if(!doc||typeof IntersectionObserver==='undefined'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(!entry.isIntersecting)continue;
+      const el=entry.target;
+      observer.unobserve(el);
+      const n=Number(el.dataset.count),start=performance.now();
+      function tick(now){
+        if(!el.isConnected)return;
+        const t=Math.max(0,Math.min(1,(now-start)/1050));
+        el.textContent=String(Math.round(n*(1-(1-t)**3)));
+        if(t<1)requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+  });
+  doc.querySelectorAll('[data-count]').forEach(el=>observer.observe(el));
+}

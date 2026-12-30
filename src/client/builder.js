@@ -1,3 +1,5 @@
+import {kitDesk,kitEditor} from './kitEditor.js';
+import {animateStats} from './kits.js';
 import {unpack} from './media.js';
 import {mediaDesk,meter} from './mediaDesk.js';
 import {formatPanel,orderPanel,bindPreview} from './visual.js';
@@ -98,6 +100,7 @@ export function builder(save,notice,hydrate,manage,copied){
     const scroll=resetScroll?0:frame.contentWindow?.scrollY||0;resetScroll=false;
     const activePage=route?s.subpages?.find(p=>p.slug===route):s;
     frame.onload=()=>{
+      animateStats(frame.contentDocument);
       if(frame.contentDocument)bindPreview(frame.contentDocument,activePage,redraw);
       frame.contentWindow?.scrollTo(0,scroll);
       frame.contentDocument?.addEventListener('click',e=>{
@@ -115,6 +118,8 @@ export function builder(save,notice,hydrate,manage,copied){
   function inputs(){
     pageEditor(s,route,selectPage,redraw,upload,pages.filter(x=>x.project===p.id));
     showPhoto();
+    $('centerHero').checked=!!s.heroCenter;
+    $('centerHero').oninput=e=>{s.heroCenter=e.target.checked};
     s.gallery??=[];s.galleryTitle??='Galéria';
     s.galleryMenu??=s.galleryTitle.length>20?'Galéria':s.galleryTitle;
     editInbox(s,redraw,change);
@@ -131,8 +136,8 @@ export function builder(save,notice,hydrate,manage,copied){
         const k=['menu','title','body'][j];el.value=b[k];el.oninput=()=>{b[k]=el.value;if(k==='menu')destinations(s)};
       });
       formatPanel(box,s,i,redraw);
-      blockLink(box,b);
-      blockTools(box,b,upload,redraw);
+      if(b.kit)kitEditor(box,b,redraw,upload);
+      else{blockLink(box,b);blockTools(box,b,upload,redraw)}
       for(const [text,step] of [['Fel',-1],['Le',1],['Törlés',0]]){
         const btn=document.createElement('button');btn.type='button';btn.className='linkBtn';btn.textContent=text;
         btn.disabled=step? !s.blocks[i+step]:s.blocks.length===1;
@@ -146,6 +151,7 @@ export function builder(save,notice,hydrate,manage,copied){
       list.append(box);
     });
     $('addBlock').disabled=s.blocks.length>=9;
+    kitDesk(s,route,redraw);
     mediaDesk(s,redraw,change);
   }
   async function open(id){
@@ -172,7 +178,7 @@ export function builder(save,notice,hydrate,manage,copied){
     const k=e.target.name;
     if(k==='theme'){s.theme=e.target.value;Object.assign(s,themes[s.theme]);inputs()}
     else if(k)s[k]=e.target.value;
-    if(k==='layout')showPhoto();
+    if(k==='layout'){s.heroCenter=false;$('centerHero').checked=false;showPhoto()}
     change();
   };
   $('demo').onclick=()=>{

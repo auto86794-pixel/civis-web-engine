@@ -360,3 +360,14 @@ dialog form{padding:26px 30px}
 .cropStage canvas{display:block;max-height:36vh;max-width:100%;margin:auto}
 .mediaOptions input[type=range]{accent-color:#195745;padding:0}
 #pageSize{overflow-wrap:anywhere}
+#kitDialog{width:min(1060px,96vw);padding:clamp(14px,2.4vw,28px);max-height:92dvh;background:#f7f8f4;overflow:auto}
+#kitDialog h2{font-size:24px;margin:0}#kitInfo{font-size:14px;color:#496258}
+#kitGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.kitCard{min-width:0;background:#fff;border-radius:15px;overflow:hidden;border:1px solid #d5dfd9}
+.kitMini{container-type:inline-size;overflow:hidden;aspect-ratio:840/324;pointer-events:none}
+.kitMini iframe{display:block;border:0;width:840px;height:324px;max-width:none;transform-origin:top left;transform:scale(.35)}
+.kitFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;flex-wrap:wrap;font-size:14px}
+.kitFoot .outline{font-size:13px;padding:8px 11px;color:#125340}
+.kitFields{margin-block:12px;padding:8px 10px;border-radius:10px;background:#f3f6f1}
+.kitFields .switch{font-size:13px}.kitRow{margin-top:12px}.kitRow summary{overflow-wrap:anywhere}
+.kitRow img{max-width:100%;max-height:160px;display:block;margin:auto}
