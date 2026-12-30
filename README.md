@@ -1,3 +1,37 @@
+# Cívis Web Engine 1.8.0 • Kiadás és SEO
+
+## Frissítés 1.7.0-ról
+
+Készíts privát JSON-mentést az Adatmentés menüpontból. A ZIP tartalmát másold a régi projekt gyökerébe. Tartsd meg a .git mappát és a helyi környezeti változókat. Nincs új SQL és nincs új szerverváltozó.
+
+```cmd
+cd /d F:\Civis-web-engine
+npm ci && npm test && npm run build
+```
+
+Sikeres ellenőrzés után:
+
+```cmd
+git add README.md package.json package-lock.json src server tests
+git commit -m "Civis Web Engine 1.8.0 - SEO es ugyfelatadas"
+git push origin main
+```
+
+Frissítsd az összes nyitott adminlapot. Mentett projekt esetén közvetlenül a projektet nyisd meg. A mintabetöltés lecseréli az aktuális tervet.
+
+## A kiadás menete
+
+1. Ellenőrizd a Projekt domainjét. A kanonikus cím és a megosztási adatok ezt a domaint használják HTTPS-sel, a gyökérben. Munkadomaint tartalmazó tervezetet ne ossz meg nyilvánosan.
+2. A SEO-oldalaknál vedd fel a / útvonalat, írd meg a címet és a leírást. Az Indexelhető oldal kapcsoló csak akkor legyen aktív, ha a főoldal kész. Más bejegyzésekhez ez az egyoldalas export nem készít külön HTML-t.
+3. Építő → Kiadás és SEO. Tölts fel saját ikont és megosztási képet. JPG, PNG és WebP fogadható, egyenként legfeljebb 12 MB. Az ikon 64 × 64-es PNG lesz, a kép középen vágott 1200 × 630-as JPEG. Ha egyedi kép nincs, a látható nyitófotó használható. A grafikus elrendezésben elrejtett nyitófotó nem kerül át.
+4. Olvasd át a helyi ellenőrzőlistát. Ellenőrizd a mintaszövegeket, képleírásokat, hivatkozásokat és a bekapcsolt űrlapokat. A lista nem teszteli a külső webcímeket, a kézbesítést vagy az ügyfél tárhelyét. Mentsd a tervet.
+5. A Weboldal ZIP alapból tervezet. A noindex jelzés nem hozzáférés-védelem. A robots.txt lehetővé teszi a beolvasást, hogy a HTML noindex jelzése látható maradjon. A tervezethez nem készül sitemap.xml.
+6. Végleges jóváhagyás után jelöld be a Nyilvános, indexelhető ZIP kapcsolót. A Weboldal ZIP gomb után ellenőrizd a megjelenő címet, majd erősítsd meg. A kapcsoló minden letöltés és tervbetöltés után visszaáll. Az egyoldalas sitemap.xml csak a valóban elkészült főoldalt sorolja fel.
+7. A letöltött ZIP-ben az ATADAS.txt az ügyfélnek szánt útmutató. Az exportált oldal tartalmaz Open Graph mezőket és JSON-LD leírást, a látható kérdésekhez és válaszokhoz FAQPage adatokat. A keresők vagy közösségi oldalak megjelenésére ez nem ad garanciát. A tényleges megosztást csak a végleges tárhelyen ellenőrizd.
+8. Az űrlapokhoz továbbra is az ügyféloldal saját kiszolgálója és Brevo-beállítása szükséges. A szerkesztő forráskódját, az adminisztrátori adatokat és a privát biztonsági mentést ne add át az ügyféloldal részeként.
+
+## Korábbi kiadások
+
 # Cívis Web Engine 1.7.0 • Kapcsolat, időpontkérés és GYIK
 
 ## Frissítés 1.6.0-ról

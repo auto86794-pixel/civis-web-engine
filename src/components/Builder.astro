@@ -78,6 +78,24 @@
         <button id="questionAdd" type="button" class="outline">+ Új kérdés</button>
         <small>Legfeljebb 12 kérdés és válasz. Ha üres a lista, a szakasz és menüpontja rejtve marad.</small>
       </details>
+      <details id="releasePanel"><summary>Kiadás és SEO</summary>
+        <small>A cím és leírás a SEO-oldalak / bejegyzéséből érkezik. A domain a projekt adatlapján módosítható.</small>
+        <label>Facebook-megosztási kép<input type="file" id="shareFile" accept="image/png,image/jpeg,image/webp"/></label>
+        <small>1200 × 630 px, középre vágva. Saját kép nélkül a látható nyitófotót használjuk.</small>
+        <button type="button" class="linkBtn" id="clearShare" hidden>Saját kép törlése</button>
+        <div class="socialCard">
+          <img id="sharePreview" alt="Megosztási kép" hidden/>
+          <div><small id="shareDomain"></small><b id="shareTitle"></b><span id="shareText"></span></div>
+        </div>
+        <small>Szemléltető előnézet</small>
+        <label>Favicon · 64 × 64 px<input type="file" id="iconFile" accept="image/png,image/jpeg,image/webp"/></label>
+        <img id="iconPreview" alt="Oldalikon" width="40" height="40" hidden/>
+        <button type="button" class="linkBtn" id="clearIcon" hidden>Ikon törlése</button>
+        <h3 id="reviewLabel"></h3>
+        <ul id="reviewList"></ul>
+        <label class="switch"><input type="checkbox" id="approveSite"/>Nyilvános, indexelhető ZIP</label>
+        <small>Mentés után jelöld be a következő exporthoz. A nyilvános ZIP a projekt domainjét használja. A noindex nem korlátozza az oldal elérését.</small>
+      </details>
       <details id="networks"><summary>Közösségi média</summary>
         <small>Csak a kitöltött profilok jelennek meg. A teljes https:// címet másold ide.</small>
         {['Facebook','Instagram','LinkedIn','YouTube','TikTok'].map(label=><label>{label}<input name={label.toLowerCase()} maxlength="600" placeholder="https://…"/></label>)}

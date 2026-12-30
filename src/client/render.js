@@ -1,3 +1,4 @@
+import {metadata,info,deliver} from './publish.js';
 import {inquiries,active,formStyle,formClient} from './inquiries.js';
 import {backend,server,setup} from './handler.js';
 import {anchor,footer,linkStyle} from './links.js';
@@ -50,8 +51,8 @@ export function files(s,seo,preview=false){
   ${linkStyle}
   ${formStyle}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`;
-  const title=seo?.title||s.brand+' – '+s.title,desc=seo?.description||s.intro;
-  const html=`<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="${seo?.indexable?'index,follow':'noindex,nofollow'}"><link rel="stylesheet" href="style.css"></head><body id="top">
+  const {title,desc,live}=info(s,seo);
+  const html=`<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="${!preview&&live?'index,follow':'noindex,nofollow'}">${preview?'':metadata(s,seo,esc)}<link rel="stylesheet" href="style.css"></head><body id="top">
   <header><nav class="wrap"><a class="brand" href="#top">${s.logo?'<img alt="" src="'+esc(s.logo)+'">':''}${esc(s.brand||'Márkanév')}</a><div class="links">${s.blocks.map((b,i)=>`<a href="#b${i}">${esc(b.menu)}</a>`).join('')}${content.menu}${extra.menu}<a href="#contact">${esc(s.contact)}</a></div></nav></header>
   <div class="hero ${layout}"><div class="wrap"><div><small>${esc(s.label)}</small><h1>${esc(s.title)}</h1><p>${esc(s.intro)}</p>${anchor(s,s.buttonUrl?.trim()||'#b0',s.button+' ↗','cta',preview,esc)}</div>${picture}</div></div>
   <main class="wrap">${content.blocks}</main>${content.album}${extra.body}
@@ -64,6 +65,9 @@ export function archive(s,seo){
     data['images/nyitokep.jpg']=Uint8Array.from(atob(s.photo.split(',')[1]),x=>x.charCodeAt(0));
   }
   sectionFiles(s,(path,src)=>{data[path]=Uint8Array.from(atob(src.split(',')[1]),x=>x.charCodeAt(0))});
+  deliver(s,seo,(name,text)=>{data[name]=strToU8(text)});
+  for(const [key,name] of [['share','megosztas.jpg'],['favicon','favicon.png']])
+    if(s[key])data[name]=Uint8Array.from(atob(s[key].split(',')[1]),x=>x.charCodeAt(0));
   const kinds=active(s);
   if(kinds.length){
     data['api/contact.js']=strToU8(backend(kinds));

@@ -80,7 +80,7 @@ module.exports=async function contact(req,res){
 export const server=String.raw`
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const contact=require('./api/contact.js');
-const types={'/':'text/html','/index.html':'text/html','/style.css':'text/css','/site.js':'text/javascript'};
+const types={'/robots.txt':'text/plain','/sitemap.xml':'application/xml','/favicon.png':'image/png','/megosztas.jpg':'image/jpeg','/':'text/html','/index.html':'text/html','/style.css':'text/css','/site.js':'text/javascript'};
 http.createServer(async(req,res)=>{
   const name=req.url.split('?')[0];
   if(name==='/api/contact')return contact(req,res);

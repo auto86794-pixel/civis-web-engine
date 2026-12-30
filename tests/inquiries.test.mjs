@@ -9,7 +9,7 @@ const site={...sample(true),privacy:'https://example.org/adatok',phone:'+36 30 1
   inbox:{...blank(),call:true,meeting:true,callback:true,message:true,faq:[{q:'Mikor?',a:'<Holnap>'}]}};
 const get=s=>unzipSync(archive(s));
 test('A korábbi export űrlap nélkül statikus marad',()=>{
- const old=sample(true);assert.equal(Object.keys(get(old)).length,3);
+ const old=sample(true);assert.equal(Object.keys(get(old)).length,5);
  assert(!files(old)['index.html'].includes('<form'));
 });
 test('Űrlapokhoz tájékoztató, hívógombhoz szám kell',()=>{

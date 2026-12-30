@@ -18,12 +18,12 @@ test('A nyilvános márka kitöltése kötelező, a hibás mezők kiszűrhetők'
 test('A ZIP csak nyilvános, kódolt tartalmat ad át',()=>{
  const s={...sample(true),clientName:'Belső ügyfél',title:'<b>Teszt</b>'};
  const z=unzipSync(archive(s));
- assert.deepEqual(Object.keys(z).sort(),['index.html','site.js','style.css']);
+ assert.deepEqual(Object.keys(z).sort(),['ATADAS.txt','index.html','robots.txt','site.js','style.css']);
  const html=strFromU8(z['index.html']);
  assert(!html.includes('Belső ügyfél'));assert(html.includes('&lt;b&gt;Teszt'));assert(html.includes('noindex'));
 });
 test('A főoldal SEO-beállítása átkerül az exportba',()=>{
- const html=files(sample(true),{title:'Új cím',description:'Rövid',indexable:true})['index.html'];
+ const html=files(sample(true),{title:'Új cím',description:'Rövid',indexable:true,approved:true,path:'/',domain:'pelda.hu'})['index.html'];
  assert(html.includes('<title>Új cím</title>'));assert(!html.includes('noindex'));
 });
 test('A terv a mentésben megmarad, régi projekthez nincs kötelező weboldal',()=>{

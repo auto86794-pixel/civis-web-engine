@@ -1,3 +1,4 @@
+import {assets} from './publish.js';
 import {validateInbox} from './inquiries.js';
 import {checkLinks} from './links.js';
 import {defaults,heroData} from './hero.js';
@@ -44,6 +45,7 @@ export function validate(s){
     out.gallery=s.gallery.map(picture);
     out.galleryTitle=read(s,'galleryTitle',60,out.gallery.length>0);
   }
+  assets(s,out);
   checkLinks(s,out);
   if(s.inbox!==undefined)out.inbox=validateInbox(s);
   return out;

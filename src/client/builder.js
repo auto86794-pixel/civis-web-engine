@@ -1,3 +1,5 @@
+import {makeAsset,report} from './preflight.js';
+import {info} from './publish.js';
 import {editInbox} from './inquiries.js';
 import {blockLink,moveLinks,destinations} from './links.js';
 import {blockTools,galleryTools,uploadImages} from './pictures.js';
@@ -9,6 +11,22 @@ export function builder(save,notice,hydrate){
   const form=$('design'), frame=$('canvas'), picker=$('chooseSite');
   let s,p,seo,url,timer,dirty=false,projects,pages,loading=false;
   let processing=false,serial=0;
+  $('approveSite').onchange=e=>{seo.approved=e.target.checked;report(s,seo)};
+  for(const [key,id,clear] of [['share','shareFile','clearShare'],['favicon','iconFile','clearIcon']]){
+    $(id).onchange=async e=>{
+      const file=e.target.files[0],target=s;
+      e.target.value='';
+      if(!file||processing)return;
+      const editor=$('editor');
+      processing=true;editor.inert=true;picker.disabled=true;
+      try{
+        const data=await makeAsset(file,key);
+        if(s===target&&form.isConnected){s[key]=data;change()}
+      }catch(err){alert(err instanceof DOMException?'Nem olvasható kép.':err.message)}
+      finally{processing=false;editor.inert=false;picker.disabled=false}
+    };
+    $(clear).onclick=()=>{delete s[key];change()};
+  }
   async function upload(files,block){
     if(processing||!files.length)return;
     const target=s;
@@ -64,7 +82,7 @@ export function builder(save,notice,hydrate){
     const scroll=frame.contentWindow?.scrollY||0;
     frame.onload=()=>frame.contentWindow?.scrollTo(0,scroll);
     frame.srcdoc=f['index.html'].replace('href="style.css"','href="'+url+'"');
-    $('robots').textContent=seo?.indexable?'A főoldal indexelhető.':'Noindex · Az indexeléshez állíts be indexelhető / oldalt a SEO-oldalaknál.';
+    report(s,seo);
   }
   function change(){
     dirty=true;$('draft').textContent='Nem mentett módosítások';
@@ -104,7 +122,7 @@ export function builder(save,notice,hydrate){
   }
   async function open(id){
     p=projects.find(x=>x.id===id)||projects[0];picker.value=p.id;
-    seo=pages.find(x=>x.project===p.id&&x.path==='/');
+    seo={...pages.find(x=>x.project===p.id&&x.path==='/'),domain:p.domain,approved:false};
     clearTimeout(timer);
     const seq=++serial;
     dirty=false;s=null;
@@ -122,7 +140,7 @@ export function builder(save,notice,hydrate){
   }
   picker.onchange=()=>{if(warn())open(picker.value);else picker.value=p.id};
   form.oninput=e=>{
-    if(e.target.type==='file')return;
+    if(e.target.type==='file'||e.target.id==='approveSite')return;
     const k=e.target.name;
     if(k==='theme'){s.theme=e.target.value;Object.assign(s,themes[s.theme]);inputs()}
     else if(k)s[k]=e.target.value;
@@ -156,9 +174,12 @@ export function builder(save,notice,hydrate){
       if(processing||!s)throw Error('Várd meg a kép betöltését.');
       const site=validate(s);
       if(e.submitter?.id==='downloadSite'){
+        const {live,base}=info(site,seo);
+        if(live&&!confirm('Indexelhető ügyféloldal készül ehhez a címhez: '+base+' Folytatod?'))return;
         const link=document.createElement('a');
         link.href=URL.createObjectURL(new Blob([archive(site,seo)],{type:'application/zip'}));
-        link.download='weboldal-'+s.theme+'.zip';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),4000);
+        link.download='weboldal-'+s.theme+(live?'-nyilvanos':'-tervezet')+'.zip';
+        seo.approved=false;report(s,seo);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),4000);
       }else if(!loading)save({id:p.id,revision:p.revision,site});
     }catch(err){alert(err.message)}
   };
