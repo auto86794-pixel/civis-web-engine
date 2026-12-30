@@ -1,3 +1,4 @@
+import {blockLink,moveLinks,destinations} from './links.js';
 import {blockTools,galleryTools,uploadImages} from './pictures.js';
 import {defaults,preparePhoto} from './hero.js';
 import {sample,block,themes,validate} from './site.js';
@@ -71,24 +72,28 @@ export function builder(save,notice,hydrate){
   function inputs(){
     showPhoto();
     s.gallery??=[];s.galleryTitle??='Galéria';
+    s.galleryMenu??=s.galleryTitle.length>20?'Galéria':s.galleryTitle;
+    destinations(s);
     galleryTools(s,redraw);
-    for(const el of form.querySelectorAll('[name]'))el.value=s[el.name];
+    for(const el of form.querySelectorAll('[name]'))el.value=s[el.name]??'';
     $('removeLogo').hidden=!s.logo;
     const list=$('blocks');list.replaceChildren();
     s.blocks.forEach((b,i)=>{
       const box=document.createElement('fieldset');
       box.innerHTML='<legend>Blokk '+(i+1)+'</legend><label>Menüpont<input maxlength="40" required></label><label>Cím<input maxlength="120" required></label><label>Szöveg<textarea rows="4" maxlength="2000"></textarea></label>';
       box.querySelectorAll('input,textarea').forEach((el,j)=>{
-        const k=['menu','title','body'][j];el.value=b[k];el.oninput=()=>{b[k]=el.value};
+        const k=['menu','title','body'][j];el.value=b[k];el.oninput=()=>{b[k]=el.value;if(k==='menu')destinations(s)};
       });
+      blockLink(box,b);
       blockTools(box,b,upload,redraw);
       for(const [text,step] of [['Fel',-1],['Le',1],['Törlés',0]]){
         const btn=document.createElement('button');btn.type='button';btn.className='linkBtn';btn.textContent=text;
         btn.disabled=step? !s.blocks[i+step]:s.blocks.length===1;
         btn.onclick=()=>{
+          const previous=[...s.blocks];
           if(step)[s.blocks[i],s.blocks[i+step]]=[s.blocks[i+step],b];
           else if(confirm('Törlöd ezt a blokkot?'))s.blocks.splice(i,1);
-          inputs();change();
+          moveLinks(s,previous);inputs();change();
         };box.append(btn);
       }
       list.append(box);

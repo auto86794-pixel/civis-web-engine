@@ -1,3 +1,4 @@
+import {anchor,footer,linkStyle} from './links.js';
 import {sections,sectionFiles,sectionStyles,keys} from './sections.js';
 import {zipSync,strToU8} from 'fflate';
 import {validate} from './site.js';
@@ -43,13 +44,14 @@ export function files(s,seo,preview=false){
   .hero.cover small{color:${a?'#fff':'#ffe6b7'}}
   @media(max-width:700px){.split .photo{margin-top:30px;aspect-ratio:4/3;height:auto}.cover:after{background:rgba(3,14,24,.66)}.cover .wrap{padding-block:54px}}
   ${sectionStyles(a)}
+  ${linkStyle}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`;
   const title=seo?.title||s.brand+' – '+s.title,desc=seo?.description||s.intro;
   const html=`<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="${seo?.indexable?'index,follow':'noindex,nofollow'}"><link rel="stylesheet" href="style.css"></head><body id="top">
   <header><nav class="wrap"><a class="brand" href="#top">${s.logo?'<img alt="" src="'+esc(s.logo)+'">':''}${esc(s.brand||'Márkanév')}</a><div class="links">${s.blocks.map((b,i)=>`<a href="#b${i}">${esc(b.menu)}</a>`).join('')}${content.menu}<a href="#contact">${esc(s.contact)}</a></div></nav></header>
-  <div class="hero ${layout}"><div class="wrap"><div><small>${esc(s.label)}</small><h1>${esc(s.title)}</h1><p>${esc(s.intro)}</p><a class="cta" href="#b0">${esc(s.button)} ↘</a></div>${picture}</div></div>
+  <div class="hero ${layout}"><div class="wrap"><div><small>${esc(s.label)}</small><h1>${esc(s.title)}</h1><p>${esc(s.intro)}</p>${anchor(s,s.buttonUrl?.trim()||'#b0',s.button+' ↗','cta',preview,esc)}</div>${picture}</div></div>
   <main class="wrap">${content.blocks}</main>${content.album}
-  <footer id="contact"><div class="wrap"><div><h2>${esc(s.contact)}</h2><p>${esc(s.message)}</p>${s.email?`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:''}</div><a href="#top">↑ Vissza</a></div></footer>${preview?'':'<script src="site.js"></script>'}</body></html>`;
+  ${footer(s,preview,esc)}${preview?'':'<script src="site.js"></script>'}</body></html>`;
   return {'index.html':html,'style.css':css,'site.js':"document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{document.querySelectorAll('nav a').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','location')});"+keys};
 }
 export function archive(s,seo){

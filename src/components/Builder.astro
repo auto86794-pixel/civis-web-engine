@@ -39,21 +39,35 @@
         <label>Felirat<input name="label" maxlength="90"/></label>
         <label>Főcím<textarea name="title" rows="2" required maxlength="180"></textarea></label>
         <label>Bevezető<textarea name="intro" rows="4" maxlength="1200"></textarea></label>
-        <label>Gomb az első blokkhoz<input name="button" maxlength="60" required/></label>
+        <label>Gombfelirat<input name="button" maxlength="60" required/></label>
+        <label>Gomb célja<input name="buttonUrl" list="destinations" maxlength="600" placeholder="Alapértelmezés · első blokk"/></label>
+        <datalist id="destinations"></datalist>
+        <small>Válassz szakaszt, vagy írj be https://, tel: vagy mailto: kezdetű címet. A külső linkek az exportban működnek.</small>
       </details>
       <details><summary>Menü és tartalmi blokkok</summary><div id="blocks"></div>
         <button class="outline" id="addBlock" type="button">+ Új blokk</button>
       </details>
       <details id="galleryPanel"><summary>Galéria <span id="galleryCount"></span></summary>
-        <label>Menüpont és cím<input name="galleryTitle" maxlength="60" placeholder="Galéria"/></label>
+        <label>Rövid menüfelirat<input name="galleryMenu" maxlength="40" placeholder="Galéria"/></label>
+        <label>Galéria címe<input name="galleryTitle"  maxlength="60" placeholder="Galéria"/></label>
         <label>Fotók hozzáadása<input id="galleryUpload" type="file" accept="image/png,image/jpeg,image/webp" multiple/></label>
         <small>JPG, PNG vagy WebP · képenként legfeljebb 12 MB. Több képet is kijelölhetsz.</small>
         <div id="galleryList"></div>
       </details>
-      <details><summary>Kapcsolat</summary>
+      <details><summary>Kapcsolat és lábléc</summary>
         <label>Menüpont és cím<input name="contact" maxlength="50" required/></label>
         <label>Szöveg<textarea name="message" maxlength="600"></textarea></label>
         <label>Nyilvános e-mail<input name="email" type="email" maxlength="200"/></label>
+        <label>Nyilvános telefon<input name="phone" type="tel" maxlength="32" placeholder="+36 30 123 4567"/></label>
+        <label>Cím<input name="address" maxlength="240"/></label>
+        <label>Lábléc szövege<input name="footnote" maxlength="300"/></label>
+        <label>Szerzői jogi sor<input name="copyright" maxlength="140" placeholder="© 2026 Márkanév"/></label>
+        <label>Adatkezelés<input name="privacy" maxlength="600" placeholder="https://…"/></label>
+        <label>Impresszum<input name="imprint" maxlength="600" placeholder="https://…"/></label>
+      </details>
+      <details id="networks"><summary>Közösségi média</summary>
+        <small>Csak a kitöltött profilok jelennek meg. A teljes https:// címet másold ide.</small>
+        {['Facebook','Instagram','LinkedIn','YouTube','TikTok'].map(label=><label>{label}<input name={label.toLowerCase()} maxlength="600" placeholder="https://…"/></label>)}
       </details>
     </form>
     <div id="stage" class="box">

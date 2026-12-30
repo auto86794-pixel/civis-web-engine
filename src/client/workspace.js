@@ -315,7 +315,7 @@ export function workspace(initial,request,signedOut) {
   $('export').onclick=()=>run(async()=>{
     await reload();
     for(const project of state.projects)await hydrate(project);
-    const data={version:'1.5.0',savedAt:new Date().toISOString(),projects:state.projects,pages:state.pages};
+    const data={version:'1.6.0',savedAt:new Date().toISOString(),projects:state.projects,pages:state.pages};
     const link=document.createElement('a');
     const name='civis-engine-'+data.savedAt.slice(0,10);
     const blob=new Blob([JSON.stringify(data)],{type:'application/json'});

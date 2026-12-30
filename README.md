@@ -1,3 +1,36 @@
+# Cívis Web Engine 1.6.0 • Gombok, közösségi média és lábléc
+
+## Frissítés 1.5.0-ról
+
+A legfrissebb mentés betöltéséhez frissítsd az adminlapot. Az Adatmentés menüpontból készíts privát mentést. Másold a ZIP tartalmát a projekt gyökerébe, őrizd meg a .git mappát és a helyi beállításokat. Új SQL és Vercel-változó nem szükséges.
+
+```cmd
+cd /d F:\Civis-web-engine
+npm ci && npm test && npm run build
+```
+
+Sikeres ellenőrzés után:
+
+```cmd
+git add README.md package.json package-lock.json src tests
+git commit -m "Civis Web Engine 1.6.0 - Gombok es lablec"
+git push origin main
+```
+
+A telepítés után minden nyitott adminlapot frissíts. A korábbi szerkesztővel ne ments rá az új tervre. Mentett projekt esetén közvetlenül a projektet nyisd meg, a mintabetöltés lecseréli az aktuális tervet.
+
+## Használat
+
+- Nyitóképernyő → Gomb célja. Üresen az első blokkhoz görget. A #contact a kapcsolathoz, a #galeria a feltöltött galériához, a #top a lap tetejére, a #b0 az első, a #b1 a második blokkhoz visz. A mező felajánlja a szakaszokat.
+- Menü és tartalmi blokkok → Gomb és hivatkozás. Blokkonként egy opcionális gombot adhatsz hozzá. Add meg a feliratot és a célt is. Törölt cél esetén javítsd a hivatkozást, vagy ürítsd a gomb mindkét mezőjét.
+- A gomboknál teljes https:// cím, tel:+36301234567 vagy mailto:hello@example.org is megadható. A külső webcímek a kicsomagolt weboldalon új lapon nyílnak meg. Az előnézetben csak az oldalon belüli linkek aktívak.
+- Galéria → Rövid menüfelirat és Galéria címe külön szerkeszthető.
+- Kapcsolat és lábléc → telefon, nyilvános e-mail, cím, szöveg, szerzői jogi sor, adatkezelés és impresszum. A két utolsó mező már elkészült oldalak teljes HTTPS-címét várja.
+- Közösségi média → Facebook, Instagram, LinkedIn, YouTube, TikTok. A kitöltött HTTPS-címek jelennek meg. A szerkesztő a formátumot ellenőrzi, a céloldal tartalmát és működését közzététel előtt próbáld ki.
+- A Terv mentése a projektet frissíti. A Weboldal ZIP az aktuális tervet tartalmazza. A kicsomagolt index.html mellett hagyd meg a CSS-, JS- és képfájlokat.
+
+## Korábbi kiadások
+
 # Cívis Web Engine 1.5.0 • Galéria és képes tartalmi blokkok
 
 ## Frissítés 1.4.0-ról

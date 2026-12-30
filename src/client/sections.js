@@ -1,3 +1,4 @@
+import {anchor} from './links.js';
 const path=(kind,i)=>'images/'+kind+'-'+(i+1)+'.jpg';
 export function sectionFiles(s,put){
   s.blocks.forEach((b,i)=>{if(b.image)put(path('blokk',i),b.image.src)});
@@ -9,7 +10,7 @@ export function sections(s,preview,esc){
   const caption=x=>x.caption?`<figcaption>${esc(x.caption)}</figcaption>`:'';
   let count=0;
   const blocks=s.blocks.map((b,i)=>{
-    const text=`<small>0${i+1} / ${esc(b.menu)}</small><h2>${esc(b.title)}</h2><p>${esc(b.body)}</p>`;
+    const text=`<small>0${i+1} / ${esc(b.menu)}</small><h2>${esc(b.title)}</h2><p>${esc(b.body)}</p>${b.cta?anchor(s,b.url,b.cta,'cta',preview,esc):''}`;
     if(!b.image)return `<article id="b${i}">${text}</article>`;
     const auto=count++%2?'right':'left';
     const side=b.image.side==='auto'?auto:b.image.side;
@@ -24,7 +25,7 @@ export function sections(s,preview,esc){
     ${img(x,'galeria',i)}
     <div class="slideTools">${gallery.length===1?'':`<a href="#nagy-${(i+gallery.length-1)%gallery.length}" aria-label="Előző kép">←</a>`}<span>${esc(x.caption)}</span>${gallery.length===1?'':`<a href="#nagy-${(i+1)%gallery.length}" aria-label="Következő kép">→</a>`}</div></div>`).join('');
   const title=esc(s.galleryTitle);
-  return {blocks,menu:`<a href="#galeria">${title}</a>`,album:`<section class="album wrap" id="galeria"><h2>${title}</h2><div class="tiles">${cards}</div></section>${slides}`};
+  return {blocks,menu:`<a href="#galeria">${esc(s.galleryMenu?.trim()||(s.galleryTitle.length>20?'Galéria':s.galleryTitle))}</a>`,album:`<section class="album wrap" id="galeria"><h2>${title}</h2><div class="tiles">${cards}</div></section>${slides}`};
 }
 export function sectionStyles(a){
   return `
