@@ -1,3 +1,4 @@
+import {validateInbox} from './inquiries.js';
 import {checkLinks} from './links.js';
 import {defaults,heroData} from './hero.js';
 export const themes={A:{ink:'#102e52',accent:'#1661d6',paper:'#eef5ff',font:'sans'},B:{ink:'#103d34',accent:'#ebc487',paper:'#faf5eb',font:'serif'}};
@@ -44,5 +45,6 @@ export function validate(s){
     out.galleryTitle=read(s,'galleryTitle',60,out.gallery.length>0);
   }
   checkLinks(s,out);
+  if(s.inbox!==undefined)out.inbox=validateInbox(s);
   return out;
 }

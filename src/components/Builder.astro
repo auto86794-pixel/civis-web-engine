@@ -65,6 +65,19 @@
         <label>Adatkezelés<input name="privacy" maxlength="600" placeholder="https://…"/></label>
         <label>Impresszum<input name="imprint" maxlength="600" placeholder="https://…"/></label>
       </details>
+      <details id="requests"><summary>Érdeklődés és hívás</summary>
+        <label class="switch"><input type="checkbox" data-mode="call"/>Lebegő hívógomb</label>
+        <label class="switch"><input type="checkbox" data-mode="message"/>Kapcsolatfelvétel</label>
+        <label class="switch"><input type="checkbox" data-mode="callback"/>Visszahíváskérés</label>
+        <label class="switch"><input type="checkbox" data-mode="meeting"/>Időpontkérés</label>
+        <label>Szakasz címe<input id="inboxTitle" maxlength="100" required/></label>
+        <small>A híváshoz telefonszám, az űrlapokhoz adatkezelési link kell a Kapcsolat és lábléc résznél. A beküldéshez állítsd be a szervert az exportált BEALLITAS.txt szerint. Az előnézet nem küld e-mailt.</small>
+      </details>
+      <details id="faqPanel"><summary>Gyakori kérdések</summary>
+        <div id="questions"></div>
+        <button id="questionAdd" type="button" class="outline">+ Új kérdés</button>
+        <small>Legfeljebb 12 kérdés és válasz. Ha üres a lista, a szakasz és menüpontja rejtve marad.</small>
+      </details>
       <details id="networks"><summary>Közösségi média</summary>
         <small>Csak a kitöltött profilok jelennek meg. A teljes https:// címet másold ide.</small>
         {['Facebook','Instagram','LinkedIn','YouTube','TikTok'].map(label=><label>{label}<input name={label.toLowerCase()} maxlength="600" placeholder="https://…"/></label>)}

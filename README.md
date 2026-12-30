@@ -1,3 +1,46 @@
+# Cívis Web Engine 1.7.0 • Kapcsolat, időpontkérés és GYIK
+
+## Frissítés 1.6.0-ról
+
+Készíts privát mentést. A csomag tartalmát másold a régi projekt gyökerébe, őrizd meg a .git mappát és a helyi beállításokat. A szerkesztőhöz nem kell új SQL vagy környezeti változó.
+
+```cmd
+cd /d F:\Civis-web-engine
+npm ci && npm test && npm run build
+```
+
+Sikeres ellenőrzés után:
+
+```cmd
+git add README.md package.json package-lock.json src tests
+git commit -m "Civis Web Engine 1.7.0 - Urlapok es GYIK"
+git push origin main
+```
+
+Telepítés után minden adminlapot frissíts. A régi verzióban megnyitott szerkesztővel ne ments rá az új tervre. Nyisd meg a mentett projektet, a mintát csak új tervhez használd.
+
+## Beállítások az Építőben
+
+- A Kapcsolat és lábléc alatt állítsd be a nyilvános telefonszámot és az ügyfél adatkezelési tájékoztatójának teljes HTTPS-címét.
+- Az Érdeklődés és hívás alatt külön választható a hívógomb, az üzenetküldés, a visszahívás és az időpontkérés. Ezek induláskor kikapcsoltak. Telefon csak a lebegő gombhoz szükséges a szerkesztőben. A tájékoztató az űrlapokhoz szükséges.
+- A látogató az üzenethez nevet, e-mailt és üzenetet, a visszahíváshoz nevet és telefonszámot, időpontkéréshez nevet, telefonszámot, e-mailt és jövőbeli magyarországi időpontot ad meg. Minden űrlap külön, alapból üres hozzájárulási mezőt tartalmaz. Az időpont javaslat, nincs naptárfoglalás. A szolgáltató külön erősíti meg.
+- A Gyakori kérdések alatt 12 rendezhető kérdés és válasz rögzíthető. Üresen a menüpont is eltűnik.
+- Gombcélok: #keres, #message, #callback, #meeting, #gyik. Kikapcsoláskor igazítsd hozzá a hivatkozásokat is.
+- Az előnézetben nincs adatküldés. Az exportált weboldal élesítéséhez ellenőrizd a nyilvános tartalmat, a tájékoztatót, a hozzájárulási szöveget és a SEO-beállításokat.
+
+## Az ügyféloldal saját kiszolgálója
+
+Az űrlapok nélküli export statikus marad. Bekapcsolt űrlapoknál a Weboldal ZIP tartalmaz egy Node.js-kiszolgálót, az api/contact.js végpontot és a BEALLITAS.txt útmutatót. A négy változó az ügyféloldal szerverére kerül. Ne írd őket a szerkesztőbe vagy a nyilvános fájlokba.
+
+- SITE_ORIGIN – például https://www.pelda.hu (a pontos eredet záró perjel nélkül)
+- CONTACT_FROM – a Brevóban hitelesített e-mail-cím
+- CONTACT_TO – a megkereséseket fogadó cím
+- BREVO_API_KEY – a küldő fiók titkos API-kulcsa
+
+Az értesítés a szerveren rögzített címzettnek megy. A beküldés akkor sikeres, ha a Brevo üzenetazonosítóval elfogadta a kérést. Ez nem igazolja a postaládába érkezést. A szerkesztő Neon adatbázisába a látogató üzenete nem kerül. A küldő nem kap automatikus válaszlevelet. Saját tárhelyen Node.js 22+ és HTTPS proxy, illetve külön Vercel-projekt használható. Az index.html helyi megnyitása és az önmagában statikus kiszolgálás nem biztosít levélküldést.
+
+## Korábbi kiadások
+
 # Cívis Web Engine 1.6.0 • Gombok, közösségi média és lábléc
 
 ## Frissítés 1.5.0-ról

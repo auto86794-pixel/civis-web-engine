@@ -1,3 +1,4 @@
+import {editInbox} from './inquiries.js';
 import {blockLink,moveLinks,destinations} from './links.js';
 import {blockTools,galleryTools,uploadImages} from './pictures.js';
 import {defaults,preparePhoto} from './hero.js';
@@ -73,6 +74,7 @@ export function builder(save,notice,hydrate){
     showPhoto();
     s.gallery??=[];s.galleryTitle??='Galéria';
     s.galleryMenu??=s.galleryTitle.length>20?'Galéria':s.galleryTitle;
+    editInbox(s,redraw,change);
     destinations(s);
     galleryTools(s,redraw);
     for(const el of form.querySelectorAll('[name]'))el.value=s[el.name]??'';
