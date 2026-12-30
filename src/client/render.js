@@ -1,3 +1,4 @@
+import {routes,navPages,pageView,pageCSS} from './pages.js';
 import {metadata,info,deliver} from './publish.js';
 import {inquiries,active,formStyle,formClient} from './inquiries.js';
 import {backend,server,setup} from './handler.js';
@@ -10,7 +11,7 @@ function contrast(hex){
   const rgb=hex.slice(1).match(/../g).map(c=>parseInt(c,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
   return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.179?'#071421':'#fff';
 }
-export function files(s,seo,preview=false){
+export function files(s,seo,preview=false,route=''){
   if(!preview)s=validate(s);
   const a=s.theme==='A',bg=a?s.paper:s.ink;
   const font={sans:'Arial,sans-serif',serif:'Georgia,serif',human:'Trebuchet MS,sans-serif'}[s.font];
@@ -23,7 +24,10 @@ export function files(s,seo,preview=false){
   const layout=s.photo?s.layout:'graphic';
   const picture=layout==='graphic'?art:`<img class="photo" fetchpriority="high" src="${preview?esc(s.photo):'images/nyitokep.jpg'}" alt="${layout==='split'?esc(s.alt):''}">`;
   const extra=inquiries(s,preview,esc);
-  const content=sections(s,preview,esc);
+  const list=routes(s),sub=list.find(p=>p.slug===route);
+  const content=sub?sections(sub,preview,esc,sub.slug+'-'):sections(s,preview,esc);
+  const oldNav=s.blocks.map((b,i)=>`<a href="#b${i}">${esc(b.menu)}</a>`).join('')+content.menu+extra.menu;
+  const navigation=list.length?navPages(s,route,esc)+(sub?'':'<details class="submenu"><summary>Főoldali részek</summary><div>'+oldNav+'</div></details>'):oldNav;
   const css=`*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding:22px}body{margin:0;color:${s.ink};background:${a?'#fff':s.paper};font:16px/1.6 Arial,sans-serif;overflow-wrap:anywhere}
   header,footer{background:${s.ink};color:${contrast(s.ink)}}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
   .wrap{width:min(1120px,88%);margin:auto}nav,footer .wrap,.links,.brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -49,13 +53,16 @@ export function files(s,seo,preview=false){
   @media(max-width:700px){.split .photo{margin-top:30px;aspect-ratio:4/3;height:auto}.cover:after{background:rgba(3,14,24,.66)}.cover .wrap{padding-block:54px}}
   ${sectionStyles(a)}
   ${linkStyle}
+  ${pageCSS}
+  .chapter{background:${s.paper};color:${s.ink}}
   ${formStyle}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`;
-  const {title,desc,live}=info(s,seo);
-  const html=`<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="${!preview&&live?'index,follow':'noindex,nofollow'}">${preview?'':metadata(s,seo,esc)}<link rel="stylesheet" href="style.css"></head><body id="top">
-  <header><nav class="wrap"><a class="brand" href="#top">${s.logo?'<img alt="" src="'+esc(s.logo)+'">':''}${esc(s.brand||'Márkanév')}</a><div class="links">${s.blocks.map((b,i)=>`<a href="#b${i}">${esc(b.menu)}</a>`).join('')}${content.menu}${extra.menu}<a href="#contact">${esc(s.contact)}</a></div></nav></header>
-  <div class="hero ${layout}"><div class="wrap"><div><small>${esc(s.label)}</small><h1>${esc(s.title)}</h1><p>${esc(s.intro)}</p>${anchor(s,s.buttonUrl?.trim()||'#b0',s.button+' ↗','cta',preview,esc)}</div>${picture}</div></div>
-  <main class="wrap">${content.blocks}</main>${content.album}${extra.body}
+  const root=info(s,seo);
+  const title=sub?(sub.seoTitle||sub.title):root.title,desc=sub?(sub.description||sub.intro):root.desc,live=root.live&&(!sub||sub.indexable);
+  const html=`<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="${!preview&&live?'index,follow':'noindex,nofollow'}">${preview?'':metadata(s,seo,esc,sub)}<link rel="stylesheet" href="style.css"></head><body id="top">
+  <header><nav class="wrap"><a class="brand" ${sub?'data-route="" href="index.html"':'href="#top"'}>${s.logo?'<img alt="" src="'+esc(s.logo)+'">':''}${esc(s.brand||'Márkanév')}</a><div class="links">${navigation}<a href="#contact">${esc(s.contact)}</a></div></nav></header>
+  ${sub?pageView(s,sub,list,content,esc):`<div class="hero ${layout}"><div class="wrap"><div><small>${esc(s.label)}</small><h1>${esc(s.title)}</h1><p>${esc(s.intro)}</p>${anchor(s,s.buttonUrl?.trim()||'#b0',s.button+' ↗','cta',preview,esc)}</div>${picture}</div></div>
+  <main class="wrap">${content.blocks}</main>${content.album}${extra.body}`}
   ${footer(s,preview,esc)}${preview?'':'<script src="site.js"></script>'}</body></html>`;
   return {'index.html':html,'style.css':css,'site.js':"document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{document.querySelectorAll('nav a').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','location')});"+keys+(active(s).length?formClient:"")};
 }
@@ -65,6 +72,10 @@ export function archive(s,seo){
     data['images/nyitokep.jpg']=Uint8Array.from(atob(s.photo.split(',')[1]),x=>x.charCodeAt(0));
   }
   sectionFiles(s,(path,src)=>{data[path]=Uint8Array.from(atob(src.split(',')[1]),x=>x.charCodeAt(0))});
+  for(const page of routes(s)){
+    data[page.slug+'.html']=strToU8(files(s,seo,false,page.slug)['index.html']);
+    sectionFiles(page,(path,src)=>{data[path]=Uint8Array.from(atob(src.split(',')[1]),x=>x.charCodeAt(0))},page.slug+'-');
+  }
   deliver(s,seo,(name,text)=>{data[name]=strToU8(text)});
   for(const [key,name] of [['share','megosztas.jpg'],['favicon','favicon.png']])
     if(s[key])data[name]=Uint8Array.from(atob(s[key].split(',')[1]),x=>x.charCodeAt(0));

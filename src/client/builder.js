@@ -1,3 +1,4 @@
+import {pageEditor} from './pageEditor.js';
 import {versionsPanel} from './versions.js';
 import {makeAsset,report} from './preflight.js';
 import {info} from './publish.js';
@@ -11,9 +12,13 @@ const $=id=>document.getElementById(id);
 export function builder(save,notice,hydrate,manage,copied){
   const form=$('design'), frame=$('canvas'), picker=$('chooseSite');
   let s,p,seo,url,timer,dirty=false,projects,pages,loading=false;
-  let processing=false,serial=0;
+  let processing=false,serial=0,route='',resetScroll=false;
+  function selectPage(key,edited=false){
+    resetScroll=route!==key;route=key;inputs();
+    if(edited)change();else preview();
+  }
   versionsPanel(()=>p,manage,()=>!processing&&!loading&&!!s&&!dirty,(plan,rev)=>{
-    s={...defaults,...structuredClone(plan)};
+    route='';s={...defaults,...structuredClone(plan)};
     seo.approved=false;inputs();preview();change();
     $('draft').textContent='Betöltve · '+s.theme+' / v'+rev+' · mentésre vár';
   },copied);
@@ -82,11 +87,18 @@ export function builder(save,notice,hydrate,manage,copied){
   const warn=()=>!processing&&(!dirty||confirm('Elveted a weboldal nem mentett módosításait?'));
   function preview(){
     clearTimeout(timer);
-    const f=files(s,seo,true);
+    const f=files(s,seo,true,route);
+    $('pageSize').textContent=(new TextEncoder().encode(JSON.stringify(s)).length/1048576).toFixed(2)+' / 3 MB · teljes terv';
     if(url)URL.revokeObjectURL(url);
     url=URL.createObjectURL(new Blob([f['style.css']],{type:'text/css'}));
-    const scroll=frame.contentWindow?.scrollY||0;
-    frame.onload=()=>frame.contentWindow?.scrollTo(0,scroll);
+    const scroll=resetScroll?0:frame.contentWindow?.scrollY||0;resetScroll=false;
+    frame.onload=()=>{
+      frame.contentWindow?.scrollTo(0,scroll);
+      frame.contentDocument?.addEventListener('click',e=>{
+        const link=e.target.closest('a[data-route]');
+        if(link){e.preventDefault();if(!processing&&!loading)selectPage(link.dataset.route)}
+      });
+    };
     frame.srcdoc=f['index.html'].replace('href="style.css"','href="'+url+'"');
     report(s,seo);
   }
@@ -95,6 +107,7 @@ export function builder(save,notice,hydrate,manage,copied){
     clearTimeout(timer);timer=setTimeout(preview,160);
   }
   function inputs(){
+    pageEditor(s,route,selectPage,redraw,upload,pages.filter(x=>x.project===p.id));
     showPhoto();
     s.gallery??=[];s.galleryTitle??='Galéria';
     s.galleryMenu??=s.galleryTitle.length>20?'Galéria':s.galleryTitle;
@@ -127,7 +140,7 @@ export function builder(save,notice,hydrate,manage,copied){
     $('addBlock').disabled=s.blocks.length>=9;
   }
   async function open(id){
-    p=projects.find(x=>x.id===id)||projects[0];picker.value=p.id;
+    route='';p=projects.find(x=>x.id===id)||projects[0];picker.value=p.id;
     seo={...pages.find(x=>x.project===p.id&&x.path==='/'),domain:p.domain,approved:false};
     clearTimeout(timer);
     const seq=++serial;
@@ -146,7 +159,7 @@ export function builder(save,notice,hydrate,manage,copied){
   }
   picker.onchange=()=>{if(warn())open(picker.value);else picker.value=p.id};
   form.oninput=e=>{
-    if(e.target.type==='file'||e.target.id==='approveSite')return;
+    if(e.target.type==='file'||['approveSite','pageChoice'].includes(e.target.id))return;
     const k=e.target.name;
     if(k==='theme'){s.theme=e.target.value;Object.assign(s,themes[s.theme]);inputs()}
     else if(k)s[k]=e.target.value;
@@ -155,7 +168,7 @@ export function builder(save,notice,hydrate,manage,copied){
   };
   $('demo').onclick=()=>{
     if(!confirm('A PénzRadar minta lecseréli az aktuális tervet a szerkesztőben. Folytatod?'))return;
-    s=sample(true);inputs();change();
+    route='';s=sample(true);inputs();change();
   };
   $('addBlock').onclick=()=>{if(s.blocks.length<9){s.blocks.push(block());inputs();change();$('blocks').lastChild.querySelector('input').focus()}};
   $('removeLogo').onclick=()=>{s.logo='';inputs();change()};
@@ -173,7 +186,7 @@ export function builder(save,notice,hydrate,manage,copied){
   };
   $('viewMode').onchange=e=>frame.className=e.target.value;
   $('expand').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else $('stage').requestFullscreen?.()};
-  form.addEventListener('invalid',e=>{const d=e.target.closest('details');if(d)d.open=true},true);
+  form.addEventListener('invalid',e=>{if(e.target.closest('#homeFields')){$('homeFields').hidden=false;route='';$('pageChoice').value='';$('pageFields').replaceChildren()}const d=e.target.closest('details');if(d)d.open=true},true);
   form.onsubmit=e=>{
     e.preventDefault();
     try{

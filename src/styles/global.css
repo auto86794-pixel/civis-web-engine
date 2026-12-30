@@ -322,3 +322,10 @@ dialog form{padding:26px 30px}
 #versionsDlg summary{font-weight:bold;cursor:pointer}
 #versionsDlg label{margin:12px 0}
 #versionsDlg .vSecret{background:#edf5ee;padding:16px;border-radius:12px}
+#pageDesk{background:#f3f6f1;border:1px solid #d6e3da;border-radius:12px;padding:12px;min-width:0}
+#pageDesk label{margin:8px 0}
+#pageDesk .pageActions{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#pageDesk .outline{font-size:13px;padding:9px}
+#pageFields p,#pageSize{font-size:12px;line-height:1.55;color:#425d50}
+#pageFields fieldset{background:white}
+#homeFields:not([hidden]){display:grid;min-width:0;gap:16px}

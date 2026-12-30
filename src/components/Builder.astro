@@ -26,6 +26,13 @@
         <label>Logó (max. 4 MB)<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp"/></label>
         <button id="removeLogo" type="button" class="linkBtn">Logó eltávolítása</button>
       </details>
+      <section id="pageDesk">
+        <label>Oldalak és tudástár<select id="pageChoice"></select></label>
+        <div class="pageActions"><button type="button" class="outline" id="plusPage">+ Aloldal</button><button type="button" class="outline" id="plusPost">+ Cikk</button></div>
+        <div id="pageFields"></div>
+        <small id="pageSize"></small>
+      </section>
+      <div id="homeFields">
       <details open><summary>Nyitóképernyő</summary>
         <label>Elrendezés<select name="layout">
           <option value="graphic">A · Grafika</option>
@@ -60,6 +67,7 @@
         <small>JPG, PNG vagy WebP · képenként legfeljebb 12 MB. Több képet is kijelölhetsz.</small>
         <div id="galleryList"></div>
       </details>
+      </div>
       <details><summary>Kapcsolat és lábléc</summary>
         <label>Menüpont és cím<input name="contact" maxlength="50" required/></label>
         <label>Szöveg<textarea name="message" maxlength="600"></textarea></label>
@@ -85,7 +93,7 @@
         <small>Legfeljebb 12 kérdés és válasz. Ha üres a lista, a szakasz és menüpontja rejtve marad.</small>
       </details>
       <details id="releasePanel"><summary>Kiadás és SEO</summary>
-        <small>A cím és leírás a SEO-oldalak / bejegyzéséből érkezik. A domain a projekt adatlapján módosítható.</small>
+        <small>A főoldal adatai a SEO-oldalak / bejegyzéséből érkeznek. Az aloldalak SEO-mezőit az Oldalak és tudástár résznél találod. A domain a projekt adatlapján módosítható.</small>
         <label>Facebook-megosztási kép<input type="file" id="shareFile" accept="image/png,image/jpeg,image/webp"/></label>
         <small>1200 × 630 px, középre vágva. Saját kép nélkül a látható nyitófotót használjuk.</small>
         <button type="button" class="linkBtn" id="clearShare" hidden>Saját kép törlése</button>

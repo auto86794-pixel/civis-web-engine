@@ -1,3 +1,4 @@
+import {pageData} from './pages.js';
 import {assets} from './publish.js';
 import {validateInbox} from './inquiries.js';
 import {checkLinks} from './links.js';
@@ -48,5 +49,7 @@ export function validate(s){
   assets(s,out);
   checkLinks(s,out);
   if(s.inbox!==undefined)out.inbox=validateInbox(s);
+  if(s.subpages!==undefined)out.subpages=pageData(s.subpages,read,picture,check);
+  if(new TextEncoder().encode(JSON.stringify(out)).length>3*1024*1024-1024)throw Error('A terv túl nagy a 3 MB-os mentéshez. Csökkentsd a képek számát.');
   return out;
 }

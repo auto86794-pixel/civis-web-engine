@@ -1,3 +1,4 @@
+import {routes} from './pages.js';
 import {active} from './inquiries.js';
 
 export function assets(s,out){
@@ -27,6 +28,7 @@ export function checks(s,seo){
   const {ready,live,base,image}=info(s,seo);
   const pictures=[...s.blocks.map(b=>b.image).filter(Boolean),...s.gallery||[]];
   if(s.layout==='split'&&s.photo)pictures.push(s);
+  for(const p of s.subpages||[])for(const b of p.blocks)if(b.image)pictures.push(b.image);
   const missing=pictures.filter(x=>!x.alt?.trim()).length;
   const items=[
     [!!base,'Domain',base||'Ellenőrizd a projekt domainjét.'],
@@ -39,18 +41,27 @@ export function checks(s,seo){
     [!!(s.email||s.phone),'Kapcsolat',s.email||s.phone||'Adj meg nyilvános elérhetőséget.'],
     [!s.blocks.some(b=>/Mutass be egy|Mutasd be a|Hogyan indult a vállalkozás/.test(b.body))&&!/Mutasd be röviden/.test(s.intro),'Mintaszöveg','Ellenőrizd a végleges szöveget.']
   ];
+  if(s.subpages?.length){
+    const noindex=s.subpages.filter(p=>!p.indexable).length;
+    items.push([!noindex,'Aloldalak',s.subpages.length+' oldal és cikk · '+noindex+' külön noindex']);
+    if(s.subpages.some(p=>p.blocks.some(b=>b.body==='Ide írd a tartalmat.')))items.push([false,'Mintatartalom','Aloldalon maradt alapértelmezett szöveg.']);
+  }
   if(active(s).length)items.push([false,'Űrlapok','A fogadó szervert és a levélküldést élesben is próbáld ki.']);
   return items;
 }
-export function metadata(s,seo,esc){
-  const {base,title,desc,image}=info(s,seo);
-  const faq=s.inbox?.faq||[];
-  const graph=[{'@type':'WebSite',name:s.brand,inLanguage:'hu-HU',...(base?{url:base}:{})}];
+export function metadata(s,seo,esc,sub){
+  const root=info(s,seo);
+  const base=root.base&&sub?root.base+sub.slug+'.html':root.base;
+  const title=sub?.seoTitle||sub?.title||root.title,desc=sub?(sub.description||sub.intro):root.desc,image=root.image;
+  const faq=sub?[]:s.inbox?.faq||[];
+  const graph=[{'@type':'WebSite',name:s.brand,inLanguage:'hu-HU',...(root.base?{url:root.base}:{})}];
   const page={'@type':faq.length?'FAQPage':'WebPage',name:title,description:desc,inLanguage:'hu-HU',...(base?{url:base}:{})};
   if(faq.length)page.mainEntity=faq.map(({q,a})=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}));
+  if(sub?.kind==='post')Object.assign(page,{'@type':'Article',headline:sub.title});
+  if(sub?.kind==='blog')page['@type']='CollectionPage';
   graph.push(page);
   const data=JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c');
-  const tags={'og:type':'website','og:locale':'hu_HU','og:site_name':s.brand,'og:title':title,'og:description':desc};
+  const tags={'og:type':sub?.kind==='post'?'article':'website','og:locale':'hu_HU','og:site_name':s.brand,'og:title':title,'og:description':desc};
   if(base)tags['og:url']=base;
   if(base&&image)tags['og:image']=base+image;
   if(base&&s.share)Object.assign(tags,{'og:image:width':'1200','og:image:height':'630'});
@@ -62,12 +73,14 @@ export function metadata(s,seo,esc){
 export function deliver(s,seo,put){
   const {base,live}=info(s,seo);
   put('robots.txt','User-agent: *\nAllow: /\n'+(live?'Sitemap: '+base+'sitemap.xml\n':''));
-  if(live)put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+base+'</loc></url></urlset>');
+  if(live)put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+base+'</loc></url>'+routes(s).filter(p=>p.indexable).map(p=>'<url><loc>'+base+p.slug+'.html</loc></url>').join('')+'</urlset>');
   put('ATADAS.txt',[
     s.brand+' • Ügyféloldal',base,
     live?'Nyilvános export • indexelés engedélyezve':'TERVEZET • noindex • nem hozzáférés-védelem',
     'Az útmutatót tartsd meg külön, ne másold nyilvános mappába.',
     '1. Mentsd a korábbi weboldalt, majd a megfelelő domain gyökerébe telepítsd az index.html, style.css, site.js és robots.txt fájlokat.',
+    ...routes(s).map(p=>'• '+p.slug+'.html – '+p.title+(p.indexable&&live?'':' (noindex)')),
+    'Az összes felsorolt HTML-fájlt az index.html mellé másold. Töröld a használaton kívüli régi aloldalakat a tárhelyről.',
     '2. A mellékelt képfájlok és az images mappa neve maradjon változatlan. Az oldal HTTPS-címét ellenőrizd.',
     active(s).length?'3. Az űrlapokhoz a BEALLITAS.txt alapján telepítsd az api/contact.js végpontot. Saját Node-kiszolgáló esetén a server.cjs is kell. Titkos kulcsot ne tölts fel publikus fájlban.':'3. Az oldal statikus tárhelyen futtatható.',
     live?'4. Töltsd fel a sitemap.xml fájlt is. A Search Console-ban a '+base+'sitemap.xml címet használd.':'4. Ne maradjon korábbi sitemap.xml ezen a tárhelyen. Bizalmas tervezethez használj hozzáférés-védelmet. Közzétételhez kérj új, nyilvános exportot.',

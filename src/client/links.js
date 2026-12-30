@@ -1,3 +1,7 @@
+import {routes,routeOk} from './pages.js';
+function localPage(url,s){
+  return routes(s).find(p=>(routeOk(p.slug)||p.slug==='tudastar')&&url===p.slug+'.html');
+}
 import {active,modes} from './inquiries.js';
 export const socials={facebook:'Facebook',instagram:'Instagram',linkedin:'LinkedIn',youtube:'YouTube',tiktok:'TikTok'};
 export const legal={privacy:'Adatkezelés',imprint:'Impresszum'};
@@ -17,7 +21,7 @@ function web(url){
 function validPhone(v){return /^\+?[\d ().-]+$/.test(v)&&/^\d{5,15}$/.test(v.replace(/\D/g,''))}
 export function validTarget(url,s){
   if(typeof url!=='string'||/[\x00-\x1f\x7f]/.test(url))return false;
-  return (url==='#gyik'&&!!s.inbox?.faq?.length)||(url==='#keres'&&active(s).length>0)||active(s).some(k=>url==='#'+k)||web(url)||['#top','#contact'].includes(url)||(url==='#galeria'&&!!s.gallery?.length)||
+  return !!localPage(url,s)||(url==='#gyik'&&!!s.inbox?.faq?.length)||(url==='#keres'&&active(s).length>0)||active(s).some(k=>url==='#'+k)||web(url)||['#top','#contact'].includes(url)||(url==='#galeria'&&!!s.gallery?.length)||
     (/^#b[0-8]$/.test(url)&&!!s.blocks[Number(url[2])])||
     /^mailto:[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(url)||(url.startsWith('tel:')&&validPhone(url.slice(4)));
 }
@@ -51,6 +55,7 @@ export function destinations(site){
   const list=document.getElementById('destinations');
   list.replaceChildren(new Option('Kapcsolat','#contact'),new Option('Lap teteje','#top'));
   site.blocks.forEach((b,i)=>list.append(new Option((i+1)+'. '+b.menu,'#b'+i)));
+  for(const p of routes(site))list.append(new Option(p.menu,p.slug+'.html'));
   if(site.inbox?.faq?.length)list.append(new Option('GYIK','#gyik'));
   if(active(site).length)list.append(new Option('Érdeklődés','#keres'));
   for(const key of active(site))list.append(new Option(modes[key],'#'+key));
@@ -68,6 +73,8 @@ export function blockLink(box,b){
 export function anchor(s,url,label,css,preview,esc){
   url=url?.trim();
   if(!validTarget(url,s))return '<span class="'+css+'">'+esc(label)+'</span>';
+  const local=localPage(url,s);
+  if(local)return '<a class="'+css+'" data-route="'+esc(local.slug)+'" href="'+esc(url)+'">'+esc(label)+'</a>';
   const outside=!url.startsWith('#');
   const attr=preview&&outside?'title="Az exportált oldalon nyitható meg" aria-disabled="true"':
     'href="'+esc(url)+'"'+(web(url)?' target="_blank" rel="noopener noreferrer"':'');

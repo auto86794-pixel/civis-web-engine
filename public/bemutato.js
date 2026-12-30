@@ -20,11 +20,11 @@ async function request(args){
   return data;
 }
 function label(v){return v.theme+' terv · v'+v.rev}
-async function show(target){
+async function show(target,route=''){
   if(busy)return;
   busy=true;document.body.inert=true;statusText('Betöltés…');
   try{
-    const data=await request({version:target});
+    const data=await request({version:target,route});
     if(!password)return;
     version=data.selected;
     const selected=data.versions.find(v=>v.id===version);
@@ -37,6 +37,10 @@ async function show(target){
     }
     if(sheet)URL.revokeObjectURL(sheet);
     sheet=URL.createObjectURL(new Blob([data.css],{type:'text/css'}));
+    $('preview').onload=()=>$('preview').contentDocument?.addEventListener('click',e=>{
+      const a=e.target.closest('a[data-route]');
+      if(a){e.preventDefault();show(version,a.dataset.route)}
+    });
     $('preview').srcdoc=data.html.replace('href="style.css"','href="'+sheet+'"');
     $('gate').hidden=true;$('leave').hidden=false;$('review').hidden=false;
     $('active').textContent=$('selection').textContent=label(selected);

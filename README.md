@@ -1,3 +1,45 @@
+# Cívis Web Engine 2.0.0 • Többoldalas weboldalépítő
+
+## Telepítés
+
+Az eredeti civis-web-engine Neon adatbázison a 003-as bővítés már lefutott. Ezen a projekten nincs további SQL vagy új környezeti változó. Másik 1.8-as adatbázison telepítés előtt alkalmazd a sql/003_reviews.sql fájlt. Új adatbázishoz az npm run db:setup mindhárom lépést végrehajtja.
+
+Töltsd le a jelenlegi adatmentést, majd másold a csomag tartalmát a projekt gyökerébe. Tartsd meg a .git mappát és a helyi változókat.
+
+```cmd
+cd /d F:\Civis-web-engine
+npm ci && npm test && npm run build
+```
+
+Sikeres build után futtasd a következő parancsokat.
+
+```cmd
+git add README.md package.json package-lock.json public server src tests
+git commit -m "Civis Web Engine 2.0.0 - Tobboldalas weboldalepito"
+git push origin main
+```
+
+A telepítés után minden adminlapot frissíts. A régi verzióban ne ments rá a tervre. A tesztcsomag helyi, memóriában futó PostgreSQL-t használ.
+
+## Az első többoldalas terv
+
+1. Az Építőben válaszd ki a mentett projektet. Próbához a Változatok és ügyfélbemutató panel Projekt másolása pontjában készíts másolatot külön névvel és tesztdomainnel. A meglévő tervhez nincs szükség a minta újratöltésére.
+2. Az Oldalak és tudástár résznél kattints a **+ Aloldal** gombra. Adj meg egy címet és egy rövid, ékezet nélküli útvonalat. A `rolunk` útvonalból `rolunk.html` lesz. Használj kisbetűket, számokat és kötőjelet. A Fel és Le gombokkal rendezd a listát. Almenühöz válassz szülőoldalt. Egy almenüszint érhető el.
+3. Írd meg a bevezetőt és a képes szövegblokkokat. Az oldalak a fejlécet, a láblécet és a sablon arculatát közösen használják. A galéria és a kapcsolatfelvételi űrlap a főoldalon marad.
+4. A **+ Cikk** gombbal készíts egy bejegyzést. Az első cikk után automatikusan elkészül a Tudástár listája (`tudastar.html`). A főoldal eredeti szakaszai a Főoldali részek menüben érhetők el.
+5. Kattints a **Terv mentése** gombra. Frissítés után ellenőrizd a menüt és a képeket. Az aloldalak és a cikkek az A/B terv részei. Korábban megosztott bemutató helyett az új mentéshez készíts új bemutatót.
+6. Töltsd le a **Weboldal ZIP** csomagot, bontsd ki, majd nyisd meg az `index.html` fájlt. Tárhelyre a teljes kibontott tartalmat együtt töltsd fel.
+
+A főoldalon felül tervenként összesen 24 aloldal és cikk készülhet. Mindegyikhez 1–9 blokk tartozhat. A teljes tervre képekkel együtt a meglévő 3 MB-os korlát vonatkozik. Figyeld a méretjelzőt.
+
+## SEO és kiadás
+
+A főoldal adatai a SEO-oldalak `/` bejegyzéséből érkeznek. A többi oldal címét, leírását és indexelését az Építőben, az adott oldal SEO-beállításainál add meg. Egyező útvonalnál az **SEO-adatok átvétele** gombbal másolhatod át a meglévő adatokat. Egy SEO-bejegyzés önmagában nem hoz létre HTML-oldalt.
+
+Az új aloldalak alapból noindex jelölést kapnak. Nyilvános kiadáshoz engedélyezd a főoldal és a kész aloldalak indexelését, majd a Kiadás és SEO panelen jelöld be a **Nyilvános, indexelhető ZIP** lehetőséget és erősítsd meg az exportot. A webhelytérképbe csak az engedélyezett oldalak kerülnek. A Tudástár listájához legalább egy indexelhető cikk szükséges. A noindex oldalak is bekerülnek a ZIP-be, így bizalmas anyagot ne tölts fel velük.
+
+Az alábbi korábbi kiadások leírásai az adott verzióra vonatkoznak. Frissítéskor csak a fenti telepítési lépéseket kövesd.
+
 # Cívis Web Engine 1.9.0 • Ügyfélbemutató és verziókezelés
 
 ## Telepítés

@@ -1,16 +1,16 @@
 import {anchor} from './links.js';
 const path=(kind,i)=>'images/'+kind+'-'+(i+1)+'.jpg';
-export function sectionFiles(s,put){
-  s.blocks.forEach((b,i)=>{if(b.image)put(path('blokk',i),b.image.src)});
+export function sectionFiles(s,put,prefix=''){
+  s.blocks.forEach((b,i)=>{if(b.image)put(path(prefix+'blokk',i),b.image.src)});
   s.gallery?.forEach((image,i)=>put(path('galeria',i),image.src));
 }
-export function sections(s,preview,esc){
+export function sections(s,preview,esc,prefix=''){
   const gallery=s.gallery||[];
-  const img=(x,k,i)=>`<img src="${preview?esc(x.src):path(k,i)}" alt="${esc(x.alt)}" loading="lazy" decoding="async">`;
+  const img=(x,k,i)=>`<img src="${preview?esc(x.src):path(prefix+k,i)}" alt="${esc(x.alt)}" loading="lazy" decoding="async">`;
   const caption=x=>x.caption?`<figcaption>${esc(x.caption)}</figcaption>`:'';
   let count=0;
   const blocks=s.blocks.map((b,i)=>{
-    const text=`<small>0${i+1} / ${esc(b.menu)}</small><h2>${esc(b.title)}</h2><p>${esc(b.body)}</p>${b.cta?anchor(s,b.url,b.cta,'cta',preview,esc):''}`;
+    const text=`<small>${prefix?'0'+(i+1):'0'+(i+1)+' / '+esc(b.menu)}</small><h2>${esc(b.title)}</h2><p>${esc(b.body)}</p>${b.cta?anchor(s,b.url,b.cta,'cta',preview,esc):''}`;
     if(!b.image)return `<article id="b${i}">${text}</article>`;
     const auto=count++%2?'right':'left';
     const side=b.image.side==='auto'?auto:b.image.side;
