@@ -1,3 +1,13 @@
+import { validate } from '../src/client/site.js';
+function checkedSite(site){
+  try {return validate(site)} catch {fail('Hibás weboldalterv.')}
+}
+export async function saveSite(data){
+  const site=checkedSite(data?.site);
+  return changed(await db().query(
+    "UPDATE cwe.projects SET details=jsonb_set(details,'{site}',$1::jsonb),revision=revision+1,updated_at=now() WHERE id=$2 AND revision=$3 RETURNING id",
+    [JSON.stringify(site),uuid(data.id),revision(data.revision)]));
+}
 import { randomUUID } from 'node:crypto';
 import { domainToASCII } from 'node:url';
 import { db, transaction } from './database.mjs';
@@ -57,6 +67,7 @@ export function projectDetails(input = {}) {
     if(v && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || !Number.isFinite(Date.parse(v)) || new Date(v).toISOString().slice(0,10)!==v)) fail('Érvénytelen dátum.');
   }
   if(result.startDate && result.dueDate && result.startDate>result.dueDate) fail('Az átadás nem előzheti meg az indulást.');
+  if(input.site!==undefined)result.site=checkedSite(input.site);
   return result;
 }
 export function projectData(item) {
@@ -90,7 +101,7 @@ export async function saveProject(data) {
   if (!data.id) return changed(await db().query(
     'INSERT INTO cwe.projects(name,domain,version,status,details) VALUES ($1,$2,$3,$4,$5::jsonb) RETURNING id', args));
   return changed(await db().query(
-    'UPDATE cwe.projects SET name=$1, domain=$2, version=$3, status=$4, details=$5::jsonb, revision=revision+1, updated_at=now() WHERE id=$6 AND revision=$7 RETURNING id',
+    "UPDATE cwe.projects SET name=$1, domain=$2, version=$3, status=$4, details=($5::jsonb - 'site') || (CASE WHEN details ? 'site' THEN jsonb_build_object('site',details->'site') ELSE '{}'::jsonb END), revision=revision+1, updated_at=now() WHERE id=$6 AND revision=$7 RETURNING id",
     [...args, uuid(data.id), revision(data.revision)]));
 }
 export async function savePage(data) {

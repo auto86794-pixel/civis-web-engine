@@ -271,3 +271,24 @@ dialog form{padding:26px 30px}
 @media (min-width:801px) and (max-aspect-ratio: 1/1){.city{bottom:11%}.coverCopy{margin-top:19vh}}
 
 .projectDetails {display:grid;gap:12px;margin-top:12px;} #projectDialog {max-height:90vh;overflow:auto;} #projectForm summary {cursor:pointer;font-weight:600;}
+.buildBar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:15px}
+.buildBar select{width:auto;max-width:100%;min-width:0}
+#draft,#robots{font-size:12px;color:#496252;margin-right:auto}
+#editor{display:grid;grid-template-columns:310px minmax(0,1fr);align-items:start;gap:16px;margin-top:16px}
+#design{display:grid;padding:18px;gap:16px;min-width:0}
+#design details{border-top:1px solid #dae2da;padding-top:13px;min-width:0}
+#design summary{font-weight:750;font-size:14px;cursor:pointer}
+#design label{margin-top:10px}
+#design fieldset{margin:18px 0;min-width:0;border:1px solid #d5ded5;border-radius:12px}
+#design .linkBtn{padding:10px 6px}
+.swatches{display:flex;justify-content:space-between}
+.swatches input{height:42px;width:68px;padding:3px}
+#stage{min-width:0;position:sticky;top:10px;background:white}
+#stage:fullscreen{position:fixed;overflow:auto}
+.viewport{overflow:auto;background:#e6ebe7}
+#canvas{display:block;width:100%;height:68vh;border:0;margin:auto;background:white}
+#canvas.mobile{width:390px}#canvas.desktop{width:1280px}
+#stage:fullscreen iframe{height:82vh}
+#robots{padding:12px 16px}
+@media(max-width:1050px){#editor{grid-template-columns:100%}#stage{position:static;grid-row:1}#canvas{height:48vh}}
+@media(max-width:800px){.sidebar nav{grid-template-columns:repeat(5,1fr)}.sidebar nav button{flex-direction:column;font-size:clamp(9px,2.4vw,12px)}}

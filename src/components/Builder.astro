@@ -1,0 +1,44 @@
+<section id="builderPanel" hidden>
+  <div class="buildBar box">
+    <select id="chooseSite" aria-label="Projekt"></select>
+    <span id="draft" role="status"></span>
+    <button class="mainBtn" form="design" type="submit">Terv mentése</button>
+    <button class="outline" id="downloadSite" form="design" type="submit">Weboldal ZIP</button>
+  </div>
+  <div id="editor">
+    <form class="box" id="design">
+      <label>Sablon<select name="theme"><option value="A">A · Modern</option><option value="B">B · Prémium</option></select></label>
+      <button id="demo" class="outline" type="button">PénzRadar minta betöltése</button>
+      <label>Nyilvános márkanév<input name="brand" maxlength="80" required placeholder="Az oldalon megjelenő név"/></label>
+      <details><summary>Színek, betűtípus és logó</summary>
+        <div class="swatches">
+          <label>Alapszín<input type="color" name="ink"/></label>
+          <label>Kiemelés<input type="color" name="accent"/></label>
+          <label>Háttér<input type="color" name="paper"/></label>
+        </div>
+        <label>Címbetű<select name="font"><option value="sans">Arial</option><option value="serif">Georgia</option><option value="human">Trebuchet MS</option></select></label>
+        <label>Logó (max. 4 MB)<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp"/></label>
+        <button id="removeLogo" type="button" class="linkBtn">Logó eltávolítása</button>
+      </details>
+      <details open><summary>Nyitóképernyő</summary>
+        <label>Felirat<input name="label" maxlength="90"/></label>
+        <label>Főcím<textarea name="title" rows="2" required maxlength="180"></textarea></label>
+        <label>Bevezető<textarea name="intro" rows="4" maxlength="1200"></textarea></label>
+        <label>Gomb az első blokkhoz<input name="button" maxlength="60" required/></label>
+      </details>
+      <details><summary>Menü és tartalmi blokkok</summary><div id="blocks"></div>
+        <button class="outline" id="addBlock" type="button">+ Új blokk</button>
+      </details>
+      <details><summary>Kapcsolat</summary>
+        <label>Menüpont és cím<input name="contact" maxlength="50" required/></label>
+        <label>Szöveg<textarea name="message" maxlength="600"></textarea></label>
+        <label>Nyilvános e-mail<input name="email" type="email" maxlength="200"/></label>
+      </details>
+    </form>
+    <div id="stage" class="box">
+      <div class="buildBar"><strong>Élő előnézet</strong><select id="viewMode" aria-label="Nézet"><option value="">Rugalmas</option><option value="mobile">Mobil · 390 px</option><option value="desktop">Asztali · 1280 px</option></select><button class="linkBtn" id="expand">Teljes képernyő</button></div>
+      <div class="viewport"><iframe id="canvas" title="Weboldal előnézete" sandbox="allow-same-origin"></iframe></div>
+      <p id="robots"></p>
+    </div>
+  </div>
+</section>

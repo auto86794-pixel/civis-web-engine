@@ -1,3 +1,26 @@
+# Cívis Web Engine 1.3.0 • Weboldalépítő
+
+## Frissítés 1.2.0-ról
+
+Készíts JSON-mentést az Adatmentés menüben. A ZIP tartalmát másold a meglévő projekt gyökerébe. Tartsd meg a .git mappát és a helyi környezeti változókat. A 1.2.0-s details oszlop elegendő. Nincs új SQL vagy jelszó. A korábbi változat szerkesztőjében nyitva maradt lapokat telepítés után frissítsd. Az 1.2.0-s alkalmazás nem ismeri a terveket, így azzal ne ments rájuk.
+
+```cmd
+npm ci && npm test && npm run build
+git add README.md package.json package-lock.json vercel.json src api server tests
+git commit -m "Civis Web Engine 1.3.0 - Weboldalepito"
+git push origin main
+```
+
+## Első weboldal
+
+Az Építő menüben válassz projektet. A PénzRadar minta a szerkesztő aktuális tartalmát cseréli le, mentésig az adatbázis változatlan. Projektenként egy terv van. A sablonváltás a színeket és a betűtípust alaphelyzetbe állítja, a tartalmat és a logót megtartja. A blokkok sorrendje a menü sorrendje. Csak nyilvános adatot írj be. A logót az építő legfeljebb 180 × 120 képpontra méretezi. A színkontrasztot egyedi palettánál ellenőrizd.
+
+A Terv mentése a Neonba ír. A Weboldal ZIP az éppen látható, akár még nem mentett változatot tölti le. Az A és B fájlt külön mappába bontsd. A három fájlt együtt másold a tárhely webes gyökerébe. Az index.html helyben is megnyitható. A kapcsolat e-mail hivatkozás, nincs szerveroldali űrlap.
+
+Az export egyetlen oldal. A / útvonal SEO-címe, leírása és indexelése kerül bele. Ellenőrizd, hogy a SEO-szövegek is az új márkát használják. Alapértelmezésben noindex, a közzétételhez ellenőrizd a / beállításait és exportálj újra. A projekt domainje nem kerül automatikusan a fájlokba. A JSON-mentés privát ügyféladatokat és terveket is tartalmaz, az import korlátja 3 MB. A mintaszöveg nem ügyfél által jóváhagyott tartalom.
+
+## Korábbi telepítési jegyzetek
+
 # 1.2.0 – Projekt részletek
 
 Telepítés előtt futtasd a saját Neon adatbázis SQL Editorában a `sql/002_project_details.sql` fájlt. A migráció nem töröl adatot. A projekt szerkesztőben ügyféladatok, tárhely, arculat, igények, dátumok és átadási megjegyzések menthetők. A JSON-mentés ezeket is tartalmazza. Önálló ügyféltörzs és weboldal-generálás még nincs.

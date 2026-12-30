@@ -1,8 +1,9 @@
 ---
+import Builder from './Builder.astro';
 import Icon from './Icon.astro';
 const navigation = [
  ['overview','LayoutDashboard','Áttekintés'], ['projects','Folders','Projektek'],
- ['seo','ScanSearch','SEO-oldalak'], ['backup','DatabaseBackup','Adatmentés']
+ ['builder','Globe2','Építő'], ['seo','ScanSearch','SEO-oldalak'], ['backup','DatabaseBackup','Adatmentés']
 ];
 const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
 ---
@@ -47,6 +48,7 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
       </div>
       <div id="projectList"></div>
     </section>
+    <Builder/>
     <section id="seoPanel" hidden>
       <div class="box">
         <div class="boxTop"><h2>Oldalak</h2><select id="projectSelect" aria-label="Projekt kiválasztása"></select></div>
@@ -59,7 +61,7 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
         <article class="box">
           <div class="key"><Icon name="Download" size={23}/></div>
           <h2>JSON-mentés</h2>
-          <p>Letöltheted az összes projektet a hozzájuk tartozó SEO-adatokkal.</p>
+          <p>Letöltheted az összes projektet a weboldaltervekkel és a SEO-adatokkal.</p>
           <button class="mainBtn" id="export"><Icon name="Download" size={17}/>Mentés letöltése</button>
         </article>
         <article class="box">
@@ -75,7 +77,7 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
       </div>
       <p class="note"><Icon name="Info" size={17}/>A fájl ügyféladatokat tartalmazhat. Tárold biztonságos helyen. Egy import legfeljebb 3 MB lehet.</p>
     </section>
-    <footer class="panelFooter"><span>Cívis Web Engine · v1.2.0</span><span id="sessionInfo"></span></footer>
+    <footer class="panelFooter"><span>Cívis Web Engine · v1.3.0</span><span id="sessionInfo"></span></footer>
   </div>
 </main>
 <dialog id="projectDialog" aria-labelledby="projectHeading">

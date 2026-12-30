@@ -1,0 +1,95 @@
+import {sample,block,themes,validate} from './site.js';
+import {archive,files} from './render.js';
+const $=id=>document.getElementById(id);
+export function builder(save,notice){
+  const form=$('design'), frame=$('canvas'), picker=$('chooseSite');
+  let s,p,seo,url,timer,dirty=false,projects,pages,loading=false;
+  const warn=()=>!dirty||confirm('Elveted a weboldal nem mentett módosításait?');
+  function preview(){
+    clearTimeout(timer);
+    const f=files(s,seo,true);
+    if(url)URL.revokeObjectURL(url);
+    url=URL.createObjectURL(new Blob([f['style.css']],{type:'text/css'}));
+    frame.srcdoc=f['index.html'].replace('href="style.css"','href="'+url+'"');
+    $('robots').textContent=seo?.indexable?'A főoldal indexelhető.':'Noindex · Az indexeléshez állíts be indexelhető / oldalt a SEO-oldalaknál.';
+  }
+  function change(){
+    dirty=true;$('draft').textContent='Nem mentett módosítások';
+    clearTimeout(timer);timer=setTimeout(preview,160);
+  }
+  function inputs(){
+    for(const el of form.querySelectorAll('[name]'))el.value=s[el.name];
+    $('removeLogo').hidden=!s.logo;
+    const list=$('blocks');list.replaceChildren();
+    s.blocks.forEach((b,i)=>{
+      const box=document.createElement('fieldset');
+      box.innerHTML='<legend>Blokk '+(i+1)+'</legend><label>Menüpont<input maxlength="40" required></label><label>Cím<input maxlength="120" required></label><label>Szöveg<textarea rows="4" maxlength="2000"></textarea></label>';
+      box.querySelectorAll('input,textarea').forEach((el,j)=>{
+        const k=['menu','title','body'][j];el.value=b[k];el.oninput=()=>{b[k]=el.value};
+      });
+      for(const [text,step] of [['Fel',-1],['Le',1],['Törlés',0]]){
+        const btn=document.createElement('button');btn.type='button';btn.className='linkBtn';btn.textContent=text;
+        btn.disabled=step? !s.blocks[i+step]:s.blocks.length===1;
+        btn.onclick=()=>{
+          if(step)[s.blocks[i],s.blocks[i+step]]=[s.blocks[i+step],b];
+          else if(confirm('Törlöd ezt a blokkot?'))s.blocks.splice(i,1);
+          inputs();change();
+        };box.append(btn);
+      }
+      list.append(box);
+    });
+    $('addBlock').disabled=s.blocks.length>=9;
+  }
+  function open(id){
+    p=projects.find(x=>x.id===id)||projects[0];picker.value=p.id;
+    seo=pages.find(x=>x.project===p.id&&x.path==='/');
+    s=structuredClone(p.details?.site||sample());
+    dirty=false;$('draft').textContent=p.details?.site?'Mentett terv':'Új terv';
+    inputs();preview();
+  }
+  picker.onchange=()=>{if(warn())open(picker.value);else picker.value=p.id};
+  form.oninput=e=>{
+    const k=e.target.name;
+    if(k==='theme'){s.theme=e.target.value;Object.assign(s,themes[s.theme]);inputs()}
+    else if(k)s[k]=e.target.value;
+    change();
+  };
+  $('demo').onclick=()=>{
+    if(!confirm('A PénzRadar minta lecseréli az aktuális tervet a szerkesztőben. Folytatod?'))return;
+    s=sample(true);inputs();change();
+  };
+  $('addBlock').onclick=()=>{if(s.blocks.length<9){s.blocks.push(block());inputs();change();$('blocks').lastChild.querySelector('input').focus()}};
+  $('removeLogo').onclick=()=>{s.logo='';inputs();change()};
+  $('logoFile').onchange=async e=>{
+    const file=e.target.files[0],target=s;e.target.value='';
+    if(!file)return;
+    try{
+      if(file.size>4000000)throw Error();
+      const img=await createImageBitmap(file);
+      const canvas=document.createElement('canvas'),scale=Math.min(1,180/img.width,120/img.height);
+      canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);img.close();
+      if(s===target){s.logo=canvas.toDataURL();inputs();change()}
+    }catch{alert('Válassz legfeljebb 4 MB-os PNG-, JPG- vagy WebP-képet.')}
+  };
+  $('viewMode').onchange=e=>frame.className=e.target.value;
+  $('expand').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else $('stage').requestFullscreen?.()};
+  form.addEventListener('invalid',e=>{const d=e.target.closest('details');if(d)d.open=true},true);
+  form.onsubmit=e=>{
+    e.preventDefault();
+    try{
+      const site=validate(s);
+      if(e.submitter?.id==='downloadSite'){
+        const link=document.createElement('a');
+        link.href=URL.createObjectURL(new Blob([archive(site,seo)],{type:'application/zip'}));
+        link.download='weboldal-'+s.theme+'.zip';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),4000);
+      }else if(!loading)save({id:p.id,revision:p.revision,site});
+    }catch(err){alert(err.message)}
+  };
+  return {warn,lock(v){loading=v;$('editor').inert=v;picker.disabled=v},
+    render(state,id){
+      projects=state.projects;pages=state.pages;
+      picker.replaceChildren(...projects.map(x=>new Option(x.name+' · '+x.domain,x.id)));
+      open(id);
+    },get id(){return p?.id},get dirty(){return dirty},discard(){dirty=false;clearTimeout(timer);if(url)URL.revokeObjectURL(url);frame.removeAttribute('srcdoc')}};
+}

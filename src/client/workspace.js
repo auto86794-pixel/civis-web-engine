@@ -1,3 +1,4 @@
+import {builder} from './builder.js';
 const $ = id=> document.getElementById(id);
 const tag=(name,text='',cls='')=>{
   const node=document.createElement(name);
@@ -31,6 +32,7 @@ const phases=['Tervezés','Fejlesztés','Tesztelés','Átadva'];
 const screens={
   overview:['Áttekintés','Az ügyfélprojektek és a hozzájuk tartozó oldalak állapota.'],
   projects:['Projektek','Itt kezelheted a domaineket, a verziókat és a fejlesztés állapotát.'],
+  builder:['Weboldalépítő','Egyoldalas weboldal készítése saját tárhelyre. A ZIP az aktuális tervet tartalmazza.'],
   seo:['SEO-oldalak','Válassz projektet a keresési megjelenés szerkesztéséhez.'],
   backup:['Adatmentés','A projektek és az oldalak átvitele JSON-fájlban.']
 };
@@ -67,7 +69,28 @@ export function workspace(initial,request,signedOut) {
     $('online').classList.toggle('offline',!ok);
     $('online').querySelector('span').textContent=ok?'Felhőmentés aktív':'Kapcsolati hiba';
   }
+  const studio=builder(data=>run(async()=>{
+    studio.lock(true);
+    try{
+      await request('site',data);
+      if(!current())return;
+      projectID=data.id;
+      const saved=state.projects.find(x=>x.id===data.id);
+      saved.details={...saved.details,site:data.site};saved.revision++;
+      studio.render(state,projectID);
+      notice('A weboldaltervet elmentettük.');
+    } finally {studio.lock(false)}
+  }),notice);
+  function leave(){
+    if(screen!=='builder')return true;
+    if(!studio.warn())return false;
+    projectID=studio.id||projectID;studio.discard();return true;
+  }
+  window.addEventListener('beforeunload',e=>{
+    if(current()&&studio.dirty){e.preventDefault();e.returnValue=true}
+  });
   function navigate(to) {
+    if(!leave())return;
     screen=to;notice();
     $('search').value='';$('phase').value='';
     render();
@@ -87,7 +110,11 @@ export function workspace(initial,request,signedOut) {
     $('summary').hidden=screen!=='overview';
     $('projectPanel').hidden=!['overview','projects'].includes(screen);
     $('seoPanel').hidden=screen!=='seo';$('backupPanel').hidden=screen!=='backup';
-    $('newProject').hidden=screen==='backup'||(screen==='seo' && state.projects.length>0);
+        const building=screen==='builder'&&state.projects.length>0;
+    $('builderPanel').hidden=!building;
+    if(building)studio.render(state,projectID);
+    if(screen==='builder'&&!building)$('projectPanel').hidden=false;
+    $('newProject').hidden=building||screen==='backup'||(screen==='seo' && state.projects.length>0);
     $('newPage').hidden=screen!=='seo'||!state.projects.length;
     $('totalProjects').textContent=state.projects.length;
     $('totalPages').textContent=state.pages.length;
@@ -96,7 +123,7 @@ export function workspace(initial,request,signedOut) {
     $('fromBrowser').hidden=!localBackup();
     $('export').disabled=!state.projects.length;
     if(screen==='seo')renderSEO();
-    else if(screen!=='backup')renderProjects();
+    else if(!building&&screen!=='backup')renderProjects();
   }
   const emptyProjects=()=>empty('FolderOpen','Hozd létre az első projektedet',
     'Add meg a nevet és a domaint, vagy töltsd be a korábbi mentésedet.',
@@ -242,8 +269,8 @@ export function workspace(initial,request,signedOut) {
   root.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>navigate(b.dataset.nav));
   root.querySelectorAll('.close').forEach(button=>button.onclick=()=>button.closest('dialog').close());
   root.querySelectorAll('dialog').forEach(d=>d.oncancel=e=>{if(busy)e.preventDefault();});
-  $('logout').onclick=()=>run(async()=>{ await request('logout'); signedOut(); });
-  $('refresh').onclick=()=>run(async()=>{await reload();notice('A lista frissült.');});
+  $('logout').onclick=()=>run(async()=>{ if(!studio.warn())return; await request('logout'); signedOut(); });
+  $('refresh').onclick=()=>run(async()=>{if(!studio.warn())return; projectID=studio.id||projectID;await reload();notice('A lista frissült.');});
   $('allProjects').onclick=()=>navigate('projects');
   $('search').oninput=renderProjects;
   $('phase').onchange=renderProjects;
@@ -281,7 +308,7 @@ export function workspace(initial,request,signedOut) {
   };
   $('export').onclick=()=>run(async()=>{
     await reload();
-    const data={version:'1.2.0',savedAt:new Date().toISOString(),projects:state.projects,pages:state.pages};
+    const data={version:'1.3.0',savedAt:new Date().toISOString(),projects:state.projects,pages:state.pages};
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
     link.download='civis-engine-'+data.savedAt.slice(0,10)+'.json';
