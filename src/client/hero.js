@@ -13,21 +13,21 @@ export function heroData(site){
   return h;
 }
 
-export async function preparePhoto(file){
+export async function preparePhoto(file,compact=false){
   if(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>12*1024*1024)
     throw Error('JPG-, PNG- vagy WebP-képet válassz, legfeljebb 12 MB méretben.');
   const picture=await createImageBitmap(file);
   try{
     const c=document.createElement('canvas');
     const ctx=c.getContext('2d',{alpha:false});
-    for(const edge of [1920,1600,1280,960,720]){
+    for(const edge of (compact?[1280,1024,840,720,560,420,320]:[1920,1600,1280,960,720])){
       const scale=Math.min(1,edge/Math.max(picture.width,picture.height));
       c.width=Math.max(1,Math.round(picture.width*scale));c.height=Math.max(1,Math.round(picture.height*scale));
       ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.imageSmoothingQuality='high';
       ctx.drawImage(picture,0,0,c.width,c.height);
       for(const q of [.86,.76,.64]){
         const data=c.toDataURL('image/jpeg',q);
-        if(data.length<=maxPhoto&&data.startsWith('data:image/jpeg;base64,'))return data;
+        if(data.length<=(compact?106000:maxPhoto)&&data.startsWith('data:image/jpeg;base64,'))return data;
       }
     }
     throw Error('Próbáld meg kisebb képpel.');

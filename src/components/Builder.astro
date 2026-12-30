@@ -44,6 +44,12 @@
       <details><summary>Menü és tartalmi blokkok</summary><div id="blocks"></div>
         <button class="outline" id="addBlock" type="button">+ Új blokk</button>
       </details>
+      <details id="galleryPanel"><summary>Galéria <span id="galleryCount"></span></summary>
+        <label>Menüpont és cím<input name="galleryTitle" maxlength="60" placeholder="Galéria"/></label>
+        <label>Fotók hozzáadása<input id="galleryUpload" type="file" accept="image/png,image/jpeg,image/webp" multiple/></label>
+        <small>JPG, PNG vagy WebP · képenként legfeljebb 12 MB. Több képet is kijelölhetsz.</small>
+        <div id="galleryList"></div>
+      </details>
       <details><summary>Kapcsolat</summary>
         <label>Menüpont és cím<input name="contact" maxlength="50" required/></label>
         <label>Szöveg<textarea name="message" maxlength="600"></textarea></label>

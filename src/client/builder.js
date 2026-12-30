@@ -1,3 +1,4 @@
+import {blockTools,galleryTools,uploadImages} from './pictures.js';
 import {defaults,preparePhoto} from './hero.js';
 import {sample,block,themes,validate} from './site.js';
 import {archive,files} from './render.js';
@@ -6,6 +7,24 @@ export function builder(save,notice,hydrate){
   const form=$('design'), frame=$('canvas'), picker=$('chooseSite');
   let s,p,seo,url,timer,dirty=false,projects,pages,loading=false;
   let processing=false,serial=0;
+  async function upload(files,block){
+    if(processing||!files.length)return;
+    const target=s;
+    processing=true;
+    const editor=$('editor');
+    editor.inert=true;picker.disabled=true;
+    try{
+      await uploadImages(files,target,block,text=>$('draft').textContent=text);
+      if(form.isConnected&&s===target){inputs();change()}
+    }catch(error){
+      if(form.isConnected){
+        $('draft').textContent=dirty?'Nem mentett módosítások':'A képek nem változtak';
+        alert(error instanceof DOMException?'Nem olvasható kép. Válassz másik fájlt.':error.message);
+      }
+    }finally{processing=false;editor.inert=false;picker.disabled=false}
+  }
+  $('galleryUpload').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';upload(files)};
+  const redraw=()=>{inputs();change()};
   function showPhoto(){
     const exists=!!s.photo;
     $('photoOptions').hidden=!exists;
@@ -40,6 +59,8 @@ export function builder(save,notice,hydrate){
     const f=files(s,seo,true);
     if(url)URL.revokeObjectURL(url);
     url=URL.createObjectURL(new Blob([f['style.css']],{type:'text/css'}));
+    const scroll=frame.contentWindow?.scrollY||0;
+    frame.onload=()=>frame.contentWindow?.scrollTo(0,scroll);
     frame.srcdoc=f['index.html'].replace('href="style.css"','href="'+url+'"');
     $('robots').textContent=seo?.indexable?'A főoldal indexelhető.':'Noindex · Az indexeléshez állíts be indexelhető / oldalt a SEO-oldalaknál.';
   }
@@ -49,6 +70,8 @@ export function builder(save,notice,hydrate){
   }
   function inputs(){
     showPhoto();
+    s.gallery??=[];s.galleryTitle??='Galéria';
+    galleryTools(s,redraw);
     for(const el of form.querySelectorAll('[name]'))el.value=s[el.name];
     $('removeLogo').hidden=!s.logo;
     const list=$('blocks');list.replaceChildren();
@@ -58,6 +81,7 @@ export function builder(save,notice,hydrate){
       box.querySelectorAll('input,textarea').forEach((el,j)=>{
         const k=['menu','title','body'][j];el.value=b[k];el.oninput=()=>{b[k]=el.value};
       });
+      blockTools(box,b,upload,redraw);
       for(const [text,step] of [['Fel',-1],['Le',1],['Törlés',0]]){
         const btn=document.createElement('button');btn.type='button';btn.className='linkBtn';btn.textContent=text;
         btn.disabled=step? !s.blocks[i+step]:s.blocks.length===1;
@@ -78,8 +102,8 @@ export function builder(save,notice,hydrate){
     const seq=++serial;
     dirty=false;s=null;
     frame.removeAttribute('srcdoc');
-    if(p.hasPhoto&&!p.details.site.photo){
-      $('editor').hidden=true;$('draft').textContent='Nyitókép betöltése…';
+    if(p.hasPhoto&&!p.details.site.blocks){
+      $('editor').hidden=true;$('draft').textContent='Terv betöltése…';
       try{await hydrate(p)}
       catch(err){if(seq===serial&&form.isConnected){notice(err.message,true);$('draft').textContent='Frissítsd az adatokat.'}return}
       if(seq!==serial||!form.isConnected)return;

@@ -1,3 +1,34 @@
+# Cívis Web Engine 1.5.0 • Galéria és képes tartalmi blokkok
+
+## Frissítés 1.4.0-ról
+
+Készíts privát mentést az Adatmentés menüpontban. A csomag tartalmát másold a régi projekt gyökerébe, a .git mappát és a helyi környezeti változókat hagyd meg. Új SQL és Vercel-változó nem szükséges.
+
+```cmd
+cd /d F:\Civis-web-engine
+npm ci && npm test && npm run build
+```
+
+Sikeres ellenőrzés után:
+
+```cmd
+git add README.md package.json package-lock.json src server tests
+git commit -m "Civis Web Engine 1.5.0 - Galeria es kepes blokkok"
+git push origin main
+```
+
+A telepítés után minden nyitott adminlapot frissíts. A régebbi szerkesztővel ne ments rá a képes tervre. A mentett projektet közvetlenül nyisd meg, a mintabetöltés a teljes szerkesztett tartalmat lecseréli.
+
+## Használat mindkét sablonban
+
+1. Építő → Menü és tartalmi blokkok. A Blokkkép hozzáadása mezővel blokkonként egy kép illeszthető be. A váltakozó elrendezés a képes blokkokat számolja, balról indul. Kézzel bal vagy jobb oldal is megadható. Mobilon a fotó a szöveg fölé kerül. A kép a blokk átrendezésekor vele mozog.
+2. Építő → Galéria. Legfeljebb kilenc képet választhatsz ki, akár egyszerre. A Fel és Le gombokkal rendezheted a sorrendet. A képleírás a képernyőolvasókat segíti, a képaláírás látható szöveg. A galéria a blokkok és a kapcsolat közé kerül. Az utolsó kép eltávolításával a menüpont is eltűnik.
+3. JPG-, PNG- és WebP-fájl használható, egyenként legfeljebb 12 MB méretben. A képekből a böngésző optimalizált JPEG-másolatot készít. A blokk- és galériaképek hosszabbik oldala legfeljebb 1280 pixel, fájlmérete kb. 78 KiB vagy kisebb. Az eredetit tartsd meg. Csak publikálható képeket tölts fel.
+4. Terv mentése után frissítsd az oldalt. A Weboldal ZIP az aktuális tervet exportálja. A teljes images mappát is másold a HTML, CSS és JS mellé. Nagyításhoz kattints a képre. Az exportált oldalon a nyílbillentyűkkel is lapozhatsz, az Esc bezárja a nagyítást.
+5. Az Adatmentés a képeket is tartalmazza. A 3 MB feletti összesített mentés projektenként külön JSON-t tartalmazó ZIP. A JSON-import határa fájlonként 3 MB.
+
+## Korábbi kiadások
+
 # Cívis Web Engine 1.4.0 • Fényképes nyitóképernyők
 
 ## Frissítés 1.3.0-ról

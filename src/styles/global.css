@@ -297,3 +297,9 @@ dialog form{padding:26px 30px}
 #photoThumb{width:100%;height:124px;object-fit:contain;background:#e6ede8;border-radius:8px}
 #heroFile{padding:7px;min-width:0;font-size:12px}
 #editor[hidden]{display:none}
+#design input[type=file]{min-width:0;width:100%;padding:7px;font-size:12px}
+#galleryPanel small{display:block;color:#426054;line-height:1.55;margin-top:8px}
+#galleryCount{color:#49745f}
+.picFields{margin-top:12px;padding:8px;border-radius:10px;background:#f3f6f2}
+.picFields img{display:block;width:100%;height:125px;object-fit:contain;background:#e4eae6;border-radius:7px}
+#design fieldset{margin-inline:0;padding:12px;max-width:100%}

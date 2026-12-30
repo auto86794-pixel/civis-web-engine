@@ -1,3 +1,4 @@
+import {sections,sectionFiles,sectionStyles,keys} from './sections.js';
 import {zipSync,strToU8} from 'fflate';
 import {validate} from './site.js';
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -17,6 +18,7 @@ export function files(s,seo,preview=false){
   </svg>`;
   const layout=s.photo?s.layout:'graphic';
   const picture=layout==='graphic'?art:`<img class="photo" fetchpriority="high" src="${preview?esc(s.photo):'images/nyitokep.jpg'}" alt="${layout==='split'?esc(s.alt):''}">`;
+  const content=sections(s,preview,esc);
   const css=`*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding:22px}body{margin:0;color:${s.ink};background:${a?'#fff':s.paper};font:16px/1.6 Arial,sans-serif;overflow-wrap:anywhere}
   header,footer{background:${s.ink};color:${contrast(s.ink)}}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
   .wrap{width:min(1120px,88%);margin:auto}nav,footer .wrap,.links,.brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -40,19 +42,21 @@ export function files(s,seo,preview=false){
   .cover:after{content:'';z-index:-1;background:linear-gradient(90deg,rgba(3,14,24,.88),rgba(3,14,24,.68) 53%,rgba(3,14,24,.24))}
   .hero.cover small{color:${a?'#fff':'#ffe6b7'}}
   @media(max-width:700px){.split .photo{margin-top:30px;aspect-ratio:4/3;height:auto}.cover:after{background:rgba(3,14,24,.66)}.cover .wrap{padding-block:54px}}
+  ${sectionStyles(a)}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`;
   const title=seo?.title||s.brand+' – '+s.title,desc=seo?.description||s.intro;
   const html=`<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="${seo?.indexable?'index,follow':'noindex,nofollow'}"><link rel="stylesheet" href="style.css"></head><body id="top">
-  <header><nav class="wrap"><a class="brand" href="#top">${s.logo?'<img alt="" src="'+esc(s.logo)+'">':''}${esc(s.brand||'Márkanév')}</a><div class="links">${s.blocks.map((b,i)=>`<a href="#b${i}">${esc(b.menu)}</a>`).join('')}<a href="#contact">${esc(s.contact)}</a></div></nav></header>
+  <header><nav class="wrap"><a class="brand" href="#top">${s.logo?'<img alt="" src="'+esc(s.logo)+'">':''}${esc(s.brand||'Márkanév')}</a><div class="links">${s.blocks.map((b,i)=>`<a href="#b${i}">${esc(b.menu)}</a>`).join('')}${content.menu}<a href="#contact">${esc(s.contact)}</a></div></nav></header>
   <div class="hero ${layout}"><div class="wrap"><div><small>${esc(s.label)}</small><h1>${esc(s.title)}</h1><p>${esc(s.intro)}</p><a class="cta" href="#b0">${esc(s.button)} ↘</a></div>${picture}</div></div>
-  <main class="wrap">${s.blocks.map((b,i)=>`<article id="b${i}"><small>0${i+1} / ${esc(b.menu)}</small><h2>${esc(b.title)}</h2><p>${esc(b.body)}</p></article>`).join('')}</main>
+  <main class="wrap">${content.blocks}</main>${content.album}
   <footer id="contact"><div class="wrap"><div><h2>${esc(s.contact)}</h2><p>${esc(s.message)}</p>${s.email?`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:''}</div><a href="#top">↑ Vissza</a></div></footer>${preview?'':'<script src="site.js"></script>'}</body></html>`;
-  return {'index.html':html,'style.css':css,'site.js':"document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{document.querySelectorAll('nav a').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','location')});"};
+  return {'index.html':html,'style.css':css,'site.js':"document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{document.querySelectorAll('nav a').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','location')});"+keys};
 }
 export function archive(s,seo){
   const data=Object.fromEntries(Object.entries(files(s,seo)).map(([k,v])=>[k,strToU8(v)]));
   if(s.photo&&s.layout&&s.layout!=='graphic'){
     data['images/nyitokep.jpg']=Uint8Array.from(atob(s.photo.split(',')[1]),x=>x.charCodeAt(0));
   }
+  sectionFiles(s,(path,src)=>{data[path]=Uint8Array.from(atob(src.split(',')[1]),x=>x.charCodeAt(0))});
   return zipSync(data);
 }

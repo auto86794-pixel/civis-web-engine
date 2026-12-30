@@ -26,5 +26,21 @@ export function validate(s){
   check(!s.email||/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(s.email));
   check(Array.isArray(s.blocks)&&s.blocks.length>0&&s.blocks.length<=9);
   out.blocks=s.blocks.map(b=>({menu:read(b,'menu',40,true),title:read(b,'title',120,true),body:read(b,'body',2000)}));
+  function picture(image){
+    const src=read(image,'src',106000,true);
+    if(!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(src)||(src.length-23)%4)throw Error('Érvénytelen kép.');
+    return {src,alt:read(image,'alt',180),caption:read(image,'caption',120)};
+  }
+  s.blocks.forEach((b,i)=>{
+    if(b.image!==undefined){
+      check(['auto','left','right'].includes(b.image.side));
+      out.blocks[i].image={...picture(b.image),side:b.image.side};
+    }
+  });
+  if(s.gallery!==undefined){
+    check(Array.isArray(s.gallery)&&s.gallery.length<=9);
+    out.gallery=s.gallery.map(picture);
+    out.galleryTitle=read(s,'galleryTitle',60,out.gallery.length>0);
+  }
   return out;
 }

@@ -82,17 +82,17 @@ export function pageData(item) {
 }
 
 export async function readPhoto(data){
-  const result=await db().query("SELECT details #>> '{site,photo}' AS photo FROM cwe.projects WHERE id=$1 AND revision=$2",
+  const result=await db().query("SELECT COALESCE(details #>> '{site,photo}','') AS photo, (details->'site') - 'photo' AS plan FROM cwe.projects WHERE id=$1 AND revision=$2",
     [uuid(data?.id),revision(data?.revision)]);
-  if(!result.rows[0]?.photo)throw new Problem(409,'A terv megváltozott. Frissítsd az adatokat.');
+  if(!result.rows[0]?.plan)throw new Problem(409,'A terv megváltozott. Frissítsd az adatokat.');
   return result.rows[0];
 }
 export async function readWorkspace() {
   // Egyetlen SQL-utasítás biztosít konzisztens pillanatképet a kis, egyszemélyes munkatérben.
   const result = await db().query(
     'SELECT COALESCE((SELECT json_agg(p ORDER BY p."updatedAt" DESC, p.id) FROM ' +
-    `(SELECT id, name, domain, version, status, details #- '{site,photo}' AS details,
-      COALESCE(length(details #>> '{site,photo}'),0)>0 AS "hasPhoto", revision, updated_at AS "updatedAt" FROM cwe.projects) p)` + ', \'[]\') AS projects, ' +
+    `(SELECT id, name, domain, version, status, details #- '{site,photo}' #- '{site,blocks}' #- '{site,gallery}' #- '{site,logo}' AS details,
+      (details ? 'site') AS "hasPhoto", revision, updated_at AS "updatedAt" FROM cwe.projects) p)` + ', \'[]\') AS projects, ' +
     'COALESCE((SELECT json_agg(s ORDER BY s."updatedAt" DESC, s.id) FROM ' +
     '(SELECT id, project_id AS project, path, title, description, indexable, revision, updated_at AS "updatedAt" FROM cwe.pages) s), \'[]\') AS pages');
   return result.rows[0];
