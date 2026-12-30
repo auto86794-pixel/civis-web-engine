@@ -69,6 +69,12 @@ export function workspace(initial,request,signedOut) {
     $('online').classList.toggle('offline',!ok);
     $('online').querySelector('span').textContent=ok?'Felhőmentés aktív':'Kapcsolati hiba';
   }
+  async function hydrate(project){
+    if(project.hasPhoto&&!project.details.site.photo){
+      const {photo}=await request('photo',{id:project.id,revision:project.revision});
+      project.details.site.photo=photo;
+    }
+  }
   const studio=builder(data=>run(async()=>{
     studio.lock(true);
     try{
@@ -76,11 +82,11 @@ export function workspace(initial,request,signedOut) {
       if(!current())return;
       projectID=data.id;
       const saved=state.projects.find(x=>x.id===data.id);
-      saved.details={...saved.details,site:data.site};saved.revision++;
+      saved.details={...saved.details,site:data.site};saved.revision++;saved.hasPhoto=!!data.site.photo;
       studio.render(state,projectID);
       notice('A weboldaltervet elmentettük.');
     } finally {studio.lock(false)}
-  }),notice);
+  }),notice,hydrate);
   function leave(){
     if(screen!=='builder')return true;
     if(!studio.warn())return false;
@@ -308,12 +314,26 @@ export function workspace(initial,request,signedOut) {
   };
   $('export').onclick=()=>run(async()=>{
     await reload();
-    const data={version:'1.3.0',savedAt:new Date().toISOString(),projects:state.projects,pages:state.pages};
+    for(const project of state.projects)await hydrate(project);
+    const data={version:'1.4.0',savedAt:new Date().toISOString(),projects:state.projects,pages:state.pages};
     const link=document.createElement('a');
-    link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-    link.download='civis-engine-'+data.savedAt.slice(0,10)+'.json';
+    const name='civis-engine-'+data.savedAt.slice(0,10);
+    const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+    const split=blob.size>3*1024*1024;
+    if(split){
+      const {zipSync,strToU8}=await import('fflate');
+      const items={};
+      for(const [index,project] of data.projects.entries()){
+        const part={...data,projects:[project],pages:data.pages.filter(page=>page.project===project.id)};
+        const bytes=strToU8(JSON.stringify(part));
+        if(bytes.length>3*1024*1024)throw Error('Egy projekt meghaladja a 3 MB-os importhatárt.');
+        items['projekt-'+(index+1)+'.json']=bytes;
+      }
+      link.href=URL.createObjectURL(new Blob([zipSync(items,{level:0})],{type:'application/zip'}));
+    }else link.href=URL.createObjectURL(blob);
+    link.download=name+(split?'.zip':'.json');
     link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
-    notice('A JSON-mentés elkészült.');
+    notice(split?'A ZIP-ben projektenként külön JSON-fájlt találsz.':'A JSON-mentés elkészült.');
   });
   render();
 }

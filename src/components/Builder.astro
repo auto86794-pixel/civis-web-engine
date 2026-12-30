@@ -21,6 +21,21 @@
         <button id="removeLogo" type="button" class="linkBtn">Logó eltávolítása</button>
       </details>
       <details open><summary>Nyitóképernyő</summary>
+        <label>Elrendezés<select name="layout">
+          <option value="graphic">A · Grafika</option>
+          <option value="split">B · Kép a szöveg mellett</option>
+          <option value="cover">C · Teljes háttérkép</option>
+        </select></label>
+        <div id="photoTools">
+          <label class="photoPick">Nyitókép feltöltése<input id="heroFile" type="file" accept="image/jpeg,image/png,image/webp"/></label>
+          <small id="imageInfo" role="status"></small>
+          <div id="photoOptions" hidden>
+            <img id="photoThumb" alt="Feltöltött nyitókép"/>
+            <label>Kivágás fókusza<select name="focus"><option value="center">Közép</option><option value="left">Bal oldal</option><option value="right">Jobb oldal</option><option value="top">Fent</option><option value="bottom">Lent</option></select></label>
+            <label id="altField">Képleírás<input name="alt" maxlength="180" placeholder="Mi látható a képen?"/></label>
+            <button type="button" class="linkBtn" id="removePhoto">Kép eltávolítása</button>
+          </div>
+        </div>
         <label>Felirat<input name="label" maxlength="90"/></label>
         <label>Főcím<textarea name="title" rows="2" required maxlength="180"></textarea></label>
         <label>Bevezető<textarea name="intro" rows="4" maxlength="1200"></textarea></label>

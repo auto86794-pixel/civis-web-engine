@@ -1,7 +1,8 @@
+import {defaults,heroData} from './hero.js';
 export const themes={A:{ink:'#102e52',accent:'#1661d6',paper:'#eef5ff',font:'sans'},B:{ink:'#103d34',accent:'#ebc487',paper:'#faf5eb',font:'serif'}};
 export const block=()=>({menu:'Új rész',title:'Új fejezet',body:''});
 export function sample(demo=false){
-  return {theme:'A',...themes.A,logo:'',brand:demo?'PénzRadar':'',email:'',
+  return {...defaults,theme:'A',...themes.A,logo:'',brand:demo?'PénzRadar':'',email:'',
     label:demo?'Pénzügyi iránytű':'Bemutatkozás',title:demo?'Láss tisztábban a pénzügyeidben!':'Miért érdemes minket választanod?',
     intro:demo?'Hová tűnik a fizetésed hónap végére? Nézzük meg együtt, hogyan követheted a kiadásaidat, és hogyan tervezhetsz a következő hónapra.':'Mutasd be röviden, kinek és miben segítesz.',
     button:demo?'Megnézem a tippeket':'Tovább', contact:'Kapcsolat',message:demo?'Melyik témáról olvasnál szívesen?':'Írj nekünk, ha kérdésed van!',
@@ -17,7 +18,7 @@ export function validate(s){
     const v=o?.[key];check(typeof v==='string'&&v.length<=n&&(!required||v.trim())&&!v.includes('\0'));return v;
   }
   check(['A','B'].includes(s?.theme)&&['sans','serif','human'].includes(s.font));
-  const out={theme:s.theme,font:s.font};
+  const out={...heroData(s),theme:s.theme,font:s.font};
   for(const k of ['ink','accent','paper']){check(/^#[a-f0-9]{6}$/i.test(read(s,k,7)));out[k]=s[k]}
   for(const [k,n] of Object.entries({brand:80,label:90,title:180,intro:1200,button:60,email:200,contact:50,message:600,logo:140000}))
     out[k]=read(s,k,n,['brand','title','button','contact'].includes(k));

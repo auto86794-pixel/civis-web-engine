@@ -1,6 +1,6 @@
 import { validHash } from '../server/password.mjs';
 import { readToken, setCookie, login, authorize, logout } from '../server/session.mjs';
-import { Problem, saveSite, readWorkspace, savePage, saveProject, importData } from '../server/records.mjs';
+import { Problem, readPhoto, saveSite, readWorkspace, savePage, saveProject, importData } from '../server/records.mjs';
 
 const maxBody = 3 * 1024 * 1024;
 const badJSON = () => new Problem(400, 'Érvénytelen JSON-adat.');
@@ -74,6 +74,7 @@ export default async function engine(req, res) {
     switch (action) {
       case 'session':
       case 'read': return send(200, { ...await readWorkspace(), expiresAt, serverTime: Date.now() });
+      case 'photo': return send(200, await readPhoto(data));
       case 'site': return send(200, await saveSite(data));
       case 'project': return send(200, await saveProject(data));
       case 'page': return send(200, await savePage(data));

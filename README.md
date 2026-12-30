@@ -1,3 +1,30 @@
+# Cívis Web Engine 1.4.0 • Fényképes nyitóképernyők
+
+## Frissítés 1.3.0-ról
+
+Készíts mentést az Adatmentés menüpontban. A ZIP tartalmát a projekt gyökerébe másold. Őrizd meg a .git mappát és a környezeti változókat. Új SQL vagy jelszó nem szükséges.
+
+```cmd
+cd /d F:\Civis-web-engine
+npm ci && npm test && npm run build
+git add README.md package.json package-lock.json api server src tests
+git commit -m "Civis Web Engine 1.4.0 - Fenykepes nyitokepernyok"
+git push origin main
+```
+
+A Git-parancsokat sikeres teszt és build után futtasd. Telepítéskor frissítsd az összes nyitott adminlapot. A régebbi szerkesztővel ne ments rá a fényképes tervekre.
+
+## Használat
+
+1. Az Építő menüben válassz projektet. A Sablon a teljes oldal arculatát vezérli. A Nyitóképernyő alatt az Elrendezés külön állítható. A korábbi terv grafikus marad.
+2. Az A elrendezés a sablon saját grafikája. A B fotója asztali nézetben a szöveg mellett, mobilon alatta látható. A C teljes hátteret használ sötétítéssel, világos szöveggel. Ellenőrizd az olvashatóságot és a kivágást mindkét nézetben.
+3. Saját JPG-, PNG- vagy WebP-képet válassz, legfeljebb 12 MB méretben. A szerkesztő egy optimalizált JPEG-et készít legfeljebb 1920 pixeles hosszabb oldallal. Az eredetit őrizd meg. Grafikus nézetben feltöltéskor B-re vált. A kivágás fókuszával állítsd be, mi maradjon látható. A B képleírását a kép tartalmának megfelelően töltsd ki. A C háttérképe dekoráció.
+4. A Terv mentése a kiválasztott elrendezést és a képet egyetlen közös tervként tárolja. A grafikus elrendezésre visszaváltva a kép a privát tervben megmarad, de nem kerül a weboldal ZIP-jébe. Törléshez válaszd a Kép eltávolítása gombot és ments.
+5. A két fotós változatban a ZIP az images/nyitokep.jpg fájlt is tartalmazza. A teljes kicsomagolt mappaszerkezetet töltsd a tárhelyre. Újabb export előtt mentsd külön a korábbi ZIP-et, ha mindkettőt megtartanád.
+6. Az Adatmentés a fotókat is tartalmazza. A 3 MB feletti összesített mentést a program ZIP-be teszi, benne projektenként külön importálható JSON-fájlokkal. Az egyedi projekt importhatára továbbra is 3 MB.
+
+## Korábbi verziók leírása
+
 # Cívis Web Engine 1.3.0 • Weboldalépítő
 
 ## Frissítés 1.2.0-ról

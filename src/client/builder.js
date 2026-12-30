@@ -1,10 +1,40 @@
+import {defaults,preparePhoto} from './hero.js';
 import {sample,block,themes,validate} from './site.js';
 import {archive,files} from './render.js';
 const $=id=>document.getElementById(id);
-export function builder(save,notice){
+export function builder(save,notice,hydrate){
   const form=$('design'), frame=$('canvas'), picker=$('chooseSite');
   let s,p,seo,url,timer,dirty=false,projects,pages,loading=false;
-  const warn=()=>!dirty||confirm('Elveted a weboldal nem mentett módosításait?');
+  let processing=false,serial=0;
+  function showPhoto(){
+    const exists=!!s.photo;
+    $('photoOptions').hidden=!exists;
+    $('altField').hidden=s.layout!=='split';
+    if(exists)$('photoThumb').src=s.photo;
+    else $('photoThumb').removeAttribute('src');
+    $('imageInfo').textContent=exists?
+      Math.round(s.photo.length*.75/1024)+' KB · '+(s.layout==='graphic'?'Mentve a tervvel, a ZIP-ben kimarad.':'Optimalizált JPEG'):
+      (s.layout==='graphic'?'JPG, PNG, WebP · legfeljebb 12 MB':'Tölts fel képet a grafika helyére.');
+  }
+  $('heroFile').onchange=async e=>{
+    const file=e.target.files[0],target=s;
+    e.target.value='';
+    if(!file)return;
+    processing=true;
+    $('imageInfo').textContent='Kép optimalizálása…';
+    $('editor').inert=true;picker.disabled=true;
+    try{
+      const data=await preparePhoto(file);
+      if(target!==s||!form.isConnected)return;
+      s.photo=data;s.alt='';
+      if(s.layout==='graphic')s.layout='split';
+      inputs();change();
+    }catch(error){
+      if(form.isConnected)$('imageInfo').textContent=error instanceof DOMException?'Nem olvasható kép. Válassz másik fájlt.':error.message;
+    }finally{processing=false;form.closest('#editor').inert=false;picker.disabled=false}
+  };
+  $('removePhoto').onclick=()=>{Object.assign(s,defaults);inputs();change()};
+  const warn=()=>!processing&&(!dirty||confirm('Elveted a weboldal nem mentett módosításait?'));
   function preview(){
     clearTimeout(timer);
     const f=files(s,seo,true);
@@ -18,6 +48,7 @@ export function builder(save,notice){
     clearTimeout(timer);timer=setTimeout(preview,160);
   }
   function inputs(){
+    showPhoto();
     for(const el of form.querySelectorAll('[name]'))el.value=s[el.name];
     $('removeLogo').hidden=!s.logo;
     const list=$('blocks');list.replaceChildren();
@@ -40,18 +71,31 @@ export function builder(save,notice){
     });
     $('addBlock').disabled=s.blocks.length>=9;
   }
-  function open(id){
+  async function open(id){
     p=projects.find(x=>x.id===id)||projects[0];picker.value=p.id;
     seo=pages.find(x=>x.project===p.id&&x.path==='/');
-    s=structuredClone(p.details?.site||sample());
+    clearTimeout(timer);
+    const seq=++serial;
+    dirty=false;s=null;
+    frame.removeAttribute('srcdoc');
+    if(p.hasPhoto&&!p.details.site.photo){
+      $('editor').hidden=true;$('draft').textContent='Nyitókép betöltése…';
+      try{await hydrate(p)}
+      catch(err){if(seq===serial&&form.isConnected){notice(err.message,true);$('draft').textContent='Frissítsd az adatokat.'}return}
+      if(seq!==serial||!form.isConnected)return;
+    }
+    $('editor').hidden=false;
+    s={...defaults,...structuredClone(p.details?.site||sample())};
     dirty=false;$('draft').textContent=p.details?.site?'Mentett terv':'Új terv';
     inputs();preview();
   }
   picker.onchange=()=>{if(warn())open(picker.value);else picker.value=p.id};
   form.oninput=e=>{
+    if(e.target.type==='file')return;
     const k=e.target.name;
     if(k==='theme'){s.theme=e.target.value;Object.assign(s,themes[s.theme]);inputs()}
     else if(k)s[k]=e.target.value;
+    if(k==='layout')showPhoto();
     change();
   };
   $('demo').onclick=()=>{
@@ -78,6 +122,7 @@ export function builder(save,notice){
   form.onsubmit=e=>{
     e.preventDefault();
     try{
+      if(processing||!s)throw Error('Várd meg a kép betöltését.');
       const site=validate(s);
       if(e.submitter?.id==='downloadSite'){
         const link=document.createElement('a');
@@ -91,5 +136,5 @@ export function builder(save,notice){
       projects=state.projects;pages=state.pages;
       picker.replaceChildren(...projects.map(x=>new Option(x.name+' · '+x.domain,x.id)));
       open(id);
-    },get id(){return p?.id},get dirty(){return dirty},discard(){dirty=false;clearTimeout(timer);if(url)URL.revokeObjectURL(url);frame.removeAttribute('srcdoc')}};
+    },get id(){return p?.id},get dirty(){return dirty},discard(){serial++;dirty=false;clearTimeout(timer);if(url)URL.revokeObjectURL(url);frame.removeAttribute('srcdoc')}};
 }
