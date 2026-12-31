@@ -1,3 +1,4 @@
+import {deliveryDesk} from './deliveryDesk.js';
 import {identityEditor} from './identityEditor.js';
 import {bindMenu} from './navigation.js';
 import {kitDesk,kitEditor} from './kitEditor.js';
@@ -25,6 +26,7 @@ export function builder(save,notice,hydrate,manage,copied){
     resetScroll=route!==key;route=key;inputs();
     if(edited)change();else preview();
   }
+  deliveryDesk(()=>({p,ready:!processing&&!loading&&!!s&&!dirty}),manage);
   versionsPanel(()=>p,manage,()=>!processing&&!loading&&!!s&&!dirty,(plan,rev)=>{
     route='';s={...defaults,...unpack(structuredClone(plan))};
     seo.approved=false;inputs();preview();change();

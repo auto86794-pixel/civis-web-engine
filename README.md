@@ -1,3 +1,37 @@
+# Cívis Web Engine 2.9.0 • Átadási központ
+
+## Telepítés 2.8.0-ról
+
+Készíts mentést az Adatmentés menüben. Zárd be a régi szerkesztőfüleket és másold felül a projekt fájljait a csomag tartalmával. Tartsd meg a .git mappát és a helyi változókat. Nincs új SQL, csomagfüggőség vagy Vercel-változó.
+
+```cmd
+cd /d F:\Civis-web-engine
+set ASTRO_TELEMETRY_DISABLED=1
+npm ci && npm test && npm run build
+```
+
+Sikeres build után
+
+```cmd
+git add README.md package.json package-lock.json server src tests
+git commit -m "Civis Web Engine 2.9.0 - Atadasi kozpont"
+git push origin main
+```
+
+## Átadás lépésről lépésre
+
+1. Nyisd meg az Építőben a megfelelő projektet. Mentsd a módosításaidat, majd kattints az Átadási központ gombra. A helyi ellenőrzés a felhőből lekért mentett tervet használja. Hiányos tervnél nyomtatható HTML-hibajegyzéket tölthetsz le.
+2. Ellenőrizd a végleges domaint. A .test cím belső bemutatóra való. A SEO-oldalaknál vedd fel a / útvonalat, adj meg címet és leírást, és csak nyilvános kiadásnál engedélyezd az indexelést. Az Építőben ellenőrizd az aloldalakat és cikkeket, a képleírásokat, a megadott elérhetőségeket és a szakaszok szövegét. A mintaszakaszoknál a tartalmi ellenőrzés után jelöld be az „Ellenőriztem a tartalmat” mezőt.
+3. A Változatok és ügyfélbemutató ablakban készíts védett bemutatót. A legutóbbi körben jóváhagyott terv kerül a végleges ZIP-be, akkor is, ha az Építőben másik változat van kiválasztva. A terv betűjelét és verzióját az átadási ablakban látod. A döntés a látványtervre vonatkozik. A domain és a főoldali SEO-adatok az átadáskori beállításokat követik. Új tervmentés vagy új bemutató után új jóváhagyás szükséges.
+4. A százalék a sikeres kötelező kategóriák aránya, mindegyik azonos súlyú. A kilenc kategória a döntés, domain, főoldali SEO, indexelés és sitemap, oldalcímek és leírások, belső linkek és fájlok, tartalmi képek leírásai, kapcsolat és felismert mintatartalom. A blokkoló hibák felül jelennek meg. A javaslatok, például a favicon, a megosztási kép vagy egy tudatosan kizárt aloldal külön látszanak.
+5. 100%-nál mentsd le az átadási dokumentációt. Böngészőből Ctrl+P-vel nyomtatható vagy PDF-be menthető. A dokumentáció tartalmazza a telepítési útmutatót, bekapcsolt űrlapok esetén a szerverbeállításokat is. Tartsd külön a nyilvános fájloktól.
+6. Ellenőrizd a domaint és a változatot, jelöld be az indexelhető export engedélyét, majd töltsd le a Végleges weboldal ZIP-et. A rendszer letöltés előtt újra lekéri és összeveti az adatokat. Eltérésnél nyisd újra az átadási ablakot, szükség esetén frissítsd a munkateret.
+7. A korábbi Weboldal ZIP most Kézi ZIP néven érhető el. Az aktuálisan szerkesztett változatot adja ki a Kiadás beállításai alapján, ügyféljóváhagyás ellenőrzése nélkül. A jóváhagyott ügyfélcsomaghoz mindig az Átadási központot használd.
+
+A 100% a helyi ellenőrzésekre vonatkozik. A domain tulajdonjogát, a DNS-t, a HTTPS-t, a külső webhelyeket, az e-mail-kézbesítést, a tényleges indexelést és a szövegek pontosságát külön ellenőrizd. Azonos eredetű URL-eket a csomag fájljaihoz mérünk, így a tárhely külön útvonalai hiányként jelenhetnek meg. Az export nem telepít, nem küld e-mailt és nem zárja le a projektet. Az átadás után kézzel rögzítsd az Átadva állapotot.
+
+A következő fejezetek a korábbi verziók leírásai.
+
 # Cívis Web Engine 2.8.0 • Ügyfélfolyamat
 
 ## Frissítés 2.7.0-ról

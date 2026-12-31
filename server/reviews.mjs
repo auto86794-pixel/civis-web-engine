@@ -26,8 +26,29 @@ async function trackingReady(c){
       AND attname IN ('open_count','first_opened_at','last_opened_at')`);
   return result.rows[0].ready;
 }
+// Read a single consistent snapshot without creating a design version.
+// The approved A/B alternative can differ from the open editor.
+async function delivery(id,rev){
+ const {rows:[row]}=await db().query(`SELECT p.domain,p.details->'site' AS draft,
+   r.id AS review,r.decision,r.decided_at,v.rev,v.theme,
+   CASE WHEN r.decision='approve' THEN v.plan END AS approved,
+   EXISTS(SELECT 1 FROM cwe.design_versions n WHERE n.project_id=p.id AND
+    (n.created_at>r.created_at OR (n.theme=v.theme AND n.rev>v.rev))) AS outdated,
+   s.title,s.description,s.path,s.indexable,s.revision AS seo_revision
+   FROM cwe.projects p
+   LEFT JOIN LATERAL (SELECT id,decision,decided_at,chosen,created_at,versions
+    FROM cwe.design_reviews WHERE project_id=p.id ORDER BY created_at DESC,id DESC LIMIT 1) r ON true
+   LEFT JOIN cwe.design_versions v ON v.project_id=p.id AND v.id=r.chosen AND v.id=ANY(r.versions)
+   LEFT JOIN cwe.pages s ON s.project_id=p.id AND s.path='/'
+   WHERE p.id=$1 AND p.revision=$2`,[id,revision(rev)]);
+ if(!row)stale();
+ const {draft,approved,domain,title,description,path,indexable,seo_revision,...review}=row;
+ const accepted=!!approved&&!row.outdated;
+ return {plan:accepted?approved:draft,accepted,review,seo:{domain,title,description,path,indexable,revision:seo_revision}};
+}
 export async function manage(data){
   const id=uuid(data?.id),cmd=data.cmd;
+  if(cmd==='delivery')return delivery(id,data.revision);
   return transaction(async c=>{
     const p=await locked(c,id,data.revision);
     const latest=await alternatives(c,id);

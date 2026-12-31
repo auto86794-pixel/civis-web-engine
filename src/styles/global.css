@@ -477,3 +477,29 @@ dialog form{padding:26px 30px}
 #flowList details{font-size:13px;width:100%;min-width:0}
 #flowList summary{cursor:pointer;color:#11503d;font-weight:650}
 #flowList details div{white-space:pre-wrap;padding:10px;background:#f5f6f2;border-radius:8px;margin-top:8px}
+
+#deliveryDialog{width:min(1020px,96vw);max-height:94dvh;padding:clamp(16px,2.4vw,32px);overflow:auto;background:#f8f8f4;overflow-wrap:anywhere}
+#deliveryDialog .vTop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#deliveryDialog h2,#deliveryDialog h3{margin:0}
+#deliveryStatus{padding:14px;background:#fff3dc;border-radius:10px}
+.deliveryHero{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:24px 28px;background:#103e34;color:white;border-radius:15px;margin:18px 0}
+.deliveryHero small{font-weight:750;color:#efd59f;font-size:11px;letter-spacing:.14em}
+.deliveryHero h3{font:32px Georgia;padding:8px 0;color:white}
+.deliveryHero strong{font-size:38px;display:block;color:#efd59f;text-align:right}
+.deliveryHero span{font-size:13px}
+.deliveryGrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
+.deliveryGrid section{background:white;border:1px solid #dfe5dd;border-radius:14px;padding:20px;font-size:14px;line-height:1.55}
+.deliveryGrid h3{font-size:17px}
+#deliveryChecks>div{border-top:1px solid #e6ebe7;margin-top:10px;padding-top:10px;font-size:13px}
+#deliveryChecks span{display:block;color:#52675e;padding-left:19px}
+.deliveryBad b{color:#a0401e}.deliveryGood b{color:#145541}
+.deliveryGrid details{padding:10px 0;border-block:1px solid #dee5dd}
+.deliveryGrid summary{cursor:pointer;font-weight:700}
+#deliveryTips:not(:empty){background:#fbf5e9;padding:14px;border-radius:10px;margin-top:16px;font-size:13px}
+#deliveryTips p{margin:6px 0 0}
+#deliveryConsent{display:flex;align-items:flex-start;gap:10px;font-size:13px;margin:16px 0 0}
+#deliveryAllow{flex:none;width:18px;height:18px;accent-color:#105342;margin-top:2px}
+#deliveryZip,#deliveryDoc{width:100%;margin-top:14px}
+#deliveryZip:disabled{opacity:.5;cursor:not-allowed}
+.deliveryGrid small{display:block;margin-top:12px;color:#597066}
+@media(max-width:740px){.deliveryGrid{grid-template-columns:minmax(0,1fr)}.deliveryHero{padding:16px}.deliveryHero strong{text-align:left}.deliveryGrid section{padding:15px}}

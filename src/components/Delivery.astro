@@ -1,0 +1,26 @@
+<dialog id="deliveryDialog" aria-labelledby="deliveryTitle">
+ <div class="vTop"><h2 id="deliveryTitle">Átadási központ</h2><button class="outline" type="button" id="deliveryClose">Bezárás</button></div>
+ <p id="deliveryStatus" role="status"></p>
+ <div id="deliveryBody" hidden>
+  <div class="deliveryHero">
+   <div><small>CÍVIS WEB STÚDIÓ / ÁTADÁS</small><h3 id="deliveryBrand"></h3><span id="deliveryPlan"></span></div>
+   <div><strong id="deliveryScore"></strong><span id="deliveryTotal"></span></div>
+  </div>
+  <div class="deliveryGrid">
+   <section>
+    <div class="vTop"><h3>Ellenőrzési lista</h3><button class="linkBtn" id="deliveryAgain" type="button">Újraellenőrzés</button></div>
+    <div id="deliveryChecks"></div>
+   </section>
+   <section>
+    <h3 id="deliveryVerdict"></h3>
+    <p id="deliveryDetail"></p>
+    <details><summary id="deliveryPages"></summary><ul id="deliveryMap"></ul></details>
+    <div id="deliveryTips"></div>
+    <button class="outline" id="deliveryDoc" type="button">Dokumentáció letöltése</button>
+    <label id="deliveryConsent"><input type="checkbox" id="deliveryAllow"/> Ellenőriztem a tervváltozatot és a domaint. Engedélyezem az indexelhető exportot.</label>
+    <button class="mainBtn" id="deliveryZip" type="button" disabled>Végleges weboldal ZIP</button>
+    <small>A letöltés nem publikálja a weboldalt és nem módosítja a projekt állapotát.</small>
+   </section>
+  </div>
+ </div>
+</dialog>

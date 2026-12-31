@@ -84,7 +84,7 @@ const types={'/robots.txt':'text/plain','/sitemap.xml':'application/xml','/favic
 http.createServer(async(req,res)=>{
   const name=req.url.split('?')[0];
   if(name==='/api/contact')return contact(req,res);
-  const type=Object.hasOwn(types,name)?types[name]:/^\/[a-z0-9-]+\.html$/.test(name)?'text/html':/^\/images\/[a-z0-9-]+-blokk-[1-9]\.jpg$/.test(name)?'image/jpeg':/^\/images\/(nyitokep|blokk-[1-9]|galeria-[1-9])\.jpg$/.test(name)?'image/jpeg':null;
+  const type=Object.hasOwn(types,name)?types[name]:/^\/[a-z0-9-]+\.html$/.test(name)?'text/html':/^\/images\/(?:[a-z0-9-]+-)?csapat-[1-9]-[1-6]\.jpg$/.test(name)?'image/jpeg':/^\/images\/[a-z0-9-]+-blokk-[1-9]\.jpg$/.test(name)?'image/jpeg':/^\/images\/(nyitokep|blokk-[1-9]|galeria-[1-9])\.jpg$/.test(name)?'image/jpeg':null;
   if(!type||req.method!=='GET'){res.writeHead(404);res.end();return}
   fs.readFile(path.join(__dirname,name==='/'?'index.html':name.slice(1)),(err,data)=>{
     if(err){res.writeHead(404);res.end();return}

@@ -1,4 +1,5 @@
 ---
+import Delivery from './Delivery.astro';
 import Media from './Media.astro';
 ---
 <section id="builderPanel" hidden>
@@ -7,7 +8,8 @@ import Media from './Media.astro';
     <button id="versionsBtn" type="button" class="outline">Változatok és ügyfélbemutató</button>
     <span id="draft"  role="status"></span>
     <button class="mainBtn" form="design" type="submit">Terv mentése</button>
-    <button class="outline" id="downloadSite" form="design" type="submit">Weboldal ZIP</button>
+    <button class="outline" id="downloadSite" form="design" type="submit" title="Az aktuális szerkesztett terv, ügyféljóváhagyás ellenőrzése nélkül">Kézi ZIP</button>
+    <button id="deliveryOpen" type="button" class="mainBtn">Átadási központ</button>
   </div>
   <dialog id="versionsDlg" aria-labelledby="versionsTitle">
     <div class="vTop"><h2 id="versionsTitle">Ügyfélbemutató</h2><button class="outline" type="button" id="vClose">Bezárás</button></div>
@@ -15,6 +17,7 @@ import Media from './Media.astro';
     <div id="vBody"></div>
   </dialog>
   <Media/>
+  <Delivery/>
   <dialog id="kitDialog" aria-labelledby="kitTitle">
     <div class="vTop"><h2 id="kitTitle">Szakaszkönyvtár</h2><button class="outline" type="button" id="kitClose">Bezárás</button></div>
     <p id="kitInfo"></p><div id="kitGrid"></div>
