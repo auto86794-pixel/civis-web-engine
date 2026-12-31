@@ -1,6 +1,6 @@
 'use strict';
 const qs=new URLSearchParams(location.search),id=qs.get('p'),view=qs.get('view');
-const admin=view==='admin',team=view==='team',app=document.querySelector('#app'),statusBox=document.querySelector('#status');
+const admin=view==='admin',team=['manager','staff'].includes(view),app=document.querySelector('#app'),statusBox=document.querySelector('#status');
 const address=location.origin+'/foglalas.html?p='+encodeURIComponent(id);
 const labels={new:'Kiosztásra vár',assigned:'Kiosztva',confirmed:'Egyeztetve',done:'Lezárva',cancelled:'Lemondva'};
 const fmt=new Intl.DateTimeFormat('hu-HU',{timeZone:'Europe/Budapest',month:'long',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
@@ -14,7 +14,7 @@ const pass=input('Jelszó · legalább 15 karakter','password','password',128);
 let state,tab='leads',filter='open',selectedDay=day(Date.now()),busy=false;
 function status(text,bad=false){statusBox.textContent=text;statusBox.className=bad?'bad':''}
 async function request(cmd,fields={}){
- const response=await fetch('/api/engine',{method:'POST',headers:{'X-Civis':'1','Content-Type':'application/json'},body:JSON.stringify({action:admin?'provision':'booking',data:{...fields,id,cmd}})});
+ const response=await fetch('/api/engine',{method:'POST',headers:{'X-Civis':'1','Content-Type':'application/json'},body:JSON.stringify({action:admin?'provision':'booking',data:{...fields,id,cmd,role:team?view:undefined}})});
  const data=await response.json();
  if(response.status===503&&data.error?.includes('adatbázisséma'))throw Error(admin?'A foglalóhoz telepítsd az 005_booking.sql fájlt a Web Engine adatbázisában.':'A foglalás átmenetileg nem elérhető.');
  if(!response.ok){
@@ -22,6 +22,7 @@ async function request(cmd,fields={}){
    if(team)login();
    else if(admin)app.innerHTML='<a href="/">Jelentkezz be a Web Engine-be, majd nyisd meg újra a Foglalási központot.</a>';
   }
+  if(team&&cmd==='desk'&&response.status===401&&!state&&data.error==='Jelentkezz be.')return null;
   throw Error(data.error||'A kérés sikertelen.');
  }
  return data;
@@ -37,10 +38,21 @@ function heading(brand,role){
  document.querySelector('#who').textContent=role;
  document.title=brand+' · '+role;
 }
+function portalLinks(){
+ return [['manager','Vezetői belépés','A csapat időpontjai, az érdeklődők kiosztása és a teljesítmény áttekintése.','M4 20V10H8V20M10 20V4H14V20M16 20V7H20V20M2 20H22'],
+ ['staff','Munkatársi belépés','Saját érdeklődők, mai feladatok, visszahívások és a személyes naptár.','M4 5H20V21H4ZM8 3V7M16 3V7M4 10H20M8 15L11 18L16 13']].map(([key,title,desc,path])=>
+ '<a class="portal '+key+'" href="'+address+'&amp;view='+key+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg><h2>'+title+'</h2><p>'+desc+'</p><strong>Tovább →</strong></a>').join('');
+}
+function chooseRole(){
+ heading('Foglalási központ','Csapat');
+ status('');
+ app.innerHTML='<div class="chooser"><small>CSAPATBELÉPÉS</small><h1>Melyik felületet nyitod meg?</h1><div class="grid">'+portalLinks()+'</div><p class="hint">A fiókodhoz tartozó szerepkörrel tudsz belépni.</p></div>';
+}
 function login(){
- heading('Csapat','Munkatársi belépés');
+ const label=view==='manager'?'Vezetői belépés':'Munkatársi belépés';
+ heading('Foglalási központ',label);
  state=null;
- app.innerHTML='<section class="narrow"><h1>Bejelentkezés</h1><form data-cmd="login">'+input('E-mail','email','email',200)+pass.replace('new-password','current-password')+'<button>Belépek</button></form></section>';
+ app.innerHTML='<section class="narrow"><a href="'+address+'&amp;view=team">← Szerepkör választása</a><h1>'+label+'</h1><form data-cmd="login">'+input('E-mail','email','email',200)+pass.replace('new-password','current-password')+'<button>Belépek</button></form></section>';
 }
 function userForm(manager){
  return '<section><h2>Új '+(manager?'vezető':'munkatárs')+'</h2><form data-cmd="'+(manager?'manager':'member')+'">'+input('Név','name')+input('E-mail','email','email',200)+pass+'<p class="hint">A belépési adatokat külön, biztonságos csatornán add át. A kolléga a Fiók menüben cserélhet jelszót.</p><button>Fiók létrehozása</button></form></section>';
@@ -51,7 +63,7 @@ function teamList(){
 function adminPage(){
  const s=state.settings||{};
  heading(state.project,'Web Engine · Beállítások');
- app.innerHTML='<h1>Foglalási központ</h1><p>Először mentsd az adatokat kikapcsolt fogadással. Hozz létre egy vezetőt, majd a csapatoldalon nyiss időpontokat. Ezután engedélyezd a fogadást.</p><div class="grid"><div><section><form data-cmd="settings">'+input('Nyilvános márkanév','brand','text',80,s.brand)+input('Az ügyfél adatkezelési tájékoztatója (HTTPS)','privacy','url',600,s.privacy)+'<label class="line"><input type="checkbox" name="personal" '+(s.personal?'checked':'')+'>Saját naptárak a munkatársaknak</label><p class="hint">Alapból a vezető kezeli a közös naptárt. A váltás a meghirdetett sávokat megtartja. A felesleges sávokat külön vond vissza.</p><label class="line"><input type="checkbox" name="enabled" '+(s.enabled?'checked':'')+'>Nyilvános fogadás engedélyezése</label><button>Beállítások mentése</button></form></section><section><h2>Hivatkozások</h2><a href="'+address+'&amp;view=team" target="_blank" rel="noopener">Csapat belépése ↗</a><p>'+address+'&amp;view=team</p><a href="'+address+'" target="_blank" rel="noopener">Ügyfél foglalóoldala ↗</a><p>'+address+'</p></section></div><div>'+(state.settings?userForm(true)+teamList():'<section>A fiókok az első mentés után állíthatók be.</section>')+'</div></div>';
+ app.innerHTML='<h1>Foglalási központ</h1><p>Először mentsd az adatokat kikapcsolt fogadással. Hozz létre egy vezetőt, majd a csapatoldalon nyiss időpontokat. Ezután engedélyezd a fogadást.</p><div class="grid"><div><section><form data-cmd="settings">'+input('Nyilvános márkanév','brand','text',80,s.brand)+input('Az ügyfél adatkezelési tájékoztatója (HTTPS)','privacy','url',600,s.privacy)+'<label class="line"><input type="checkbox" name="personal" '+(s.personal?'checked':'')+'>Saját naptárak a munkatársaknak</label><p class="hint">Alapból a vezető kezeli a közös naptárt. A váltás a meghirdetett sávokat megtartja. A felesleges sávokat külön vond vissza.</p><label class="line"><input type="checkbox" name="enabled" '+(s.enabled?'checked':'')+'>Nyilvános fogadás engedélyezése</label><button>Beállítások mentése</button></form></section><section><h2>Hivatkozások</h2><a href="'+address+'&amp;view=team" target="_blank" rel="noopener">Belépés kiválasztása ↗</a><p>'+address+'&amp;view=team</p><a href="'+address+'&amp;view=manager" target="_blank" rel="noopener">Vezetői belépés ↗</a><p>'+address+'&amp;view=manager</p><a href="'+address+'&amp;view=staff" target="_blank" rel="noopener">Munkatársi belépés ↗</a><p>'+address+'&amp;view=staff</p><a href="'+address+'" target="_blank" rel="noopener">Ügyfél foglalóoldala ↗</a><p>'+address+'</p></section></div><div>'+(state.settings?userForm(true)+teamList():'<section>A fiókok az első mentés után állíthatók be.</section>')+'</div></div>';
 }
 function publicPage(){
  heading(state.brand,'Időpontfoglalás');
@@ -77,7 +89,7 @@ function lead(l){
 }
 function inbox(){
  const leads=state.leads.filter(l=>filter==='open'?!['done','cancelled'].includes(l.stage):filter==='all'||filter===l.stage);
- return '<label>Megjelenítés<select id="filter">'+Object.entries({open:'Nyitott ügyek',...labels,all:'Minden érdeklődő'}).map(([v,t])=>option(v,t,filter===v)).join('')+'</select></label><p class="hint">Az időpontváltozást és a lemondást külön jelezd az ügyfélnek. Automatikus üzenet nem megy ki.</p>'+(leads.map(lead).join('')||'<section>Nincs ilyen érdeklődő.</section>');
+ return '<label>Megjelenítés<select id="filter">'+Object.entries({open:'Nyitott ügyek',...labels,all:'Minden érdeklődő'}).filter(([k])=>state.user.manager||k!=='new').map(([v,t])=>option(v,t,filter===v)).join('')+'</select></label><p class="hint">Az időpontváltozást és a lemondást külön jelezd az ügyfélnek. Automatikus üzenet nem megy ki.</p>'+(leads.map(lead).join('')||'<section>Nincs ilyen érdeklődő.</section>');
 }
 function calendar(){
  const u=state.user;
@@ -87,17 +99,47 @@ function calendar(){
  const booked=state.leads.filter(x=>x.starts&&new Date(x.starts)>new Date()&&x.stage!=='cancelled').sort((a,b)=>a.starts.localeCompare(b.starts));
  return '<div class="grid"><div><section><h2>'+(state.personal?'Saját naptár':'Közös naptár')+'</h2><small>Budapesti idő · 30 perc · 90 nap</small>'+publish+'</section><section><h2>Foglalt időpontok</h2>'+booked.map(x=>'<p>'+time(x.starts)+' · '+esc(x.name)+' · '+esc(person(x.assigned)||'Kiosztásra vár')+'</p>').join('')+'</section></div><section><h2>Szabad sávok</h2>'+(state.slots.map(x=>'<div class="entry row"><span>'+time(x.starts)+'<br>'+esc(person(x.owner_id)||'Közös')+'</span>'+(u.manager||x.owner_id===u.id?btn('Visszavonás','remove','alt',x.id):'')+'</div>').join('')||'Nincs szabad időpont.')+'</section></div>';
 }
+const openCase=l=>!['done','cancelled'].includes(l.stage);
+const callback=l=>openCase(l)&&!l.starts;
+function summary(){
+ const counts=state.user.manager?['new','assigned','confirmed']:['assigned','confirmed','callbacks'];
+ return '<div class="stats">'+counts.map(k=>'<div><b>'+state.leads.filter(l=>k==='callbacks'?callback(l):l.stage===k).length+'</b>'+(labels[k]||'Ebből visszahívás')+'</div>').join('')+'</div>';
+}
+function tasks(){
+ const open=state.leads.filter(openCase),today=day(Date.now());
+ const calls=open.filter(callback).sort((a,b)=>a.created.localeCompare(b.created));
+ const list=rows=>rows.map(lead).join('')||'<p class="hint">Nincs ilyen feladat.</p>';
+ if(tab==='callbacks')return '<p>Időpont nélküli nyitott ügyek, a legrégebbivel kezdve.</p>'+list(calls);
+ const scheduled=open.filter(l=>l.starts).sort((a,b)=>a.starts.localeCompare(b.starts));
+ const late=scheduled.filter(l=>day(l.starts)<today);
+ return '<p>'+today+' · budapesti idő szerint</p><h2>Mai időpontok</h2>'+list(scheduled.filter(l=>day(l.starts)===today))+
+ (late.length?'<h2>Korábbi nyitott időpontok</h2>'+list(late):'')+'<h2>Visszahívandó</h2>'+list(calls);
+}
+function statistics(){
+ const manager=state.user.manager;
+ const groups=manager?[{name:'Összes ügy',id:'all'},...state.users,{id:null,name:'Felelős nélkül'}]:[state.user];
+ const lines=groups.map(u=>{
+  const rows=state.leads.filter(l=>u.id==='all'||l.assigned===u.id);
+  const closed=rows.filter(l=>l.stage==='done').length;
+  return '<article class="metric"><div class="row"><h2>'+esc(u.name)+(u.active===false?' · inaktív':'')+'</h2><span class="tag">'+rows.length+' ügy</span></div><dl>'+
+   [['Nyitott',rows.filter(openCase).length],['Ebből egyeztetve',rows.filter(l=>l.stage==='confirmed').length],['Ebből időpont nélkül',rows.filter(callback).length],['Lezárt',closed],['Lemondott',rows.filter(l=>l.stage==='cancelled').length]].map(([k,n])=>'<div><dt>'+k+'</dt><dd>'+n+'</dd></div>').join('')+'</dl></article>';
+ }).join('');
+ return '<p>Az összes eddigi ügy a jelenlegi állapot és felelős szerint. Átosztás után az ügy az új felelősnél szerepel.</p><div class="metrics">'+lines+'</div>';
+}
+
 function desk(){
  const u=state.user;
  heading(state.brand,u.name+' · '+(u.manager?'Vezető':'Munkatárs'));
- const tabs={leads:'Érdeklődők',calendar:'Időpontok',...(u.manager?{members:'Csapat'}:{}),account:'Fiók'};
+ const tabs=u.manager?{leads:'Összes érdeklődő',calendar:'Csapatnaptár',members:'Csapat',stats:'Teljesítmény',account:'Fiók'}:
+ {leads:'Saját érdeklődőim',calendar:'Saját naptáram',today:'Mai feladataim',callbacks:'Visszahívások',stats:'Saját statisztikáim',account:'Saját fiókom'};
  if(!tabs[tab])tab='leads';
- const content=tab==='leads'?inbox():tab==='calendar'?calendar():tab==='members'?'<div class="grid">'+userForm(false)+teamList()+'</div>':'<section class="narrow"><h2>Jelszócsere</h2><form data-cmd="password">'+pass+'<button>Mentés és kijelentkezés</button></form></section>';
- app.innerHTML='<div class="row"><h1>'+tabs[tab]+'</h1><div class="stack">'+btn('Frissítés','refresh')+btn('Kilépés','logout')+'</div></div>'+(!state.enabled?'<p>A nyilvános fogadás szünetel.</p>':'')+'<div class="stats">'+['new','assigned','confirmed'].map(k=>'<div><b>'+state.leads.filter(x=>x.stage===k).length+'</b>'+labels[k]+'</div>').join('')+'</div><nav>'+Object.entries(tabs).map(([k,v])=>btn(v,'tab',k===tab?'on':'',k)).join('')+'</nav>'+content;
+ const content=tab==='stats'?statistics():['today','callbacks'].includes(tab)?tasks():tab==='leads'?inbox():tab==='calendar'?calendar():tab==='members'?'<div class="grid">'+userForm(false)+teamList()+'</div>':'<section class="narrow"><h2>Jelszócsere</h2><form data-cmd="password">'+pass+'<button>Mentés és kijelentkezés</button></form></section>';
+ app.innerHTML='<div class="row"><small class="roleBadge">'+(u.manager?'Vezetői felület':'Munkatársi felület')+' · '+esc(u.name)+'</small><a href="'+address+'&amp;view=team" target="_blank" rel="noopener">Másik felület ↗</a></div><div class="row"><h1>'+tabs[tab]+'</h1><div class="stack">'+btn('Frissítés','refresh')+btn('Kilépés','logout')+'</div></div>'+(!state.enabled?'<p>A nyilvános fogadás szünetel.</p>':'')+summary()+'<nav>'+Object.entries(tabs).map(([k,v])=>btn(v,'tab',k===tab?'on':'',k)).join('')+'</nav>'+content;
  const select=document.querySelector('#filter');if(select)select.onchange=()=>{filter=select.value;desk()};
 }
 async function load(cmd=admin?'read':team?'desk':'slots',data={}){
  const result=await request(cmd,data);
+ if(result===null){status('');return}
  if(cmd==='login'){tab='leads';filter='open';return load()}
  if(cmd==='password'||cmd==='logout'){login();status('Kijelentkeztél.');return}
  if(cmd==='book'){
@@ -126,10 +168,12 @@ app.onsubmit=e=>{
 app.onclick=e=>{
  const b=e.target.closest('button[data-act]');if(!b)return;
  const {act,val}=b.dataset;
- if(act==='tab'){tab=val;desk();status('');return}
+ if(act==='tab'){tab=val;task(()=>load());return}
  if(act==='refresh'){task(()=>load());return}
  const data=act==='access'?{user:val,active:!state.users.find(x=>x.id===val).active}:act==='stage'?{stage:val}:act==='remove'?{slot:val}:{};
  change(act,data,b);
 };
 if(!id)status('A projekt hivatkozása hiányos.',true);
+else if(view==='team')chooseRole();
 else task(()=>load());
+if(team)window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});

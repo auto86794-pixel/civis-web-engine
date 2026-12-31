@@ -150,11 +150,15 @@ async function dashboard(c,id,d,cfg,u){
 export async function booking(d,req,res,local){
  const id=uuid(d?.id),cmd=d.cmd;
  check(JSON.stringify(d).length<=5000,'Túl hosszú kérés.',413);
- const key=local?'cwe_team':'__Host-cwe_team';
+ const role=d.role;
+ if(cmd!=='slots'&&cmd!=='book')check(role==='manager'||role==='staff','Válassz vezetői vagy munkatársi belépést. Frissítsd az oldalt.',401);
+ const manager=role==='manager';
+ const key=(local?'':'__Host-')+'cwe_'+role+'_'+id;
+ const digest=token=>hash(id+':'+role+':'+token);
  const cookie=String(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(key+'='))?.slice(key.length+1);
  const set=t=>res.setHeader('Set-Cookie',key+'='+t+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+(t?28800:0)+(local?'':'; Secure'));
  if(cmd==='logout'){
-  if(cookie)await db().query('DELETE FROM cwe.booking_sessions WHERE digest=$1',[hash(cookie)]);
+  if(cookie)await db().query('DELETE FROM cwe.booking_sessions WHERE digest=$1',[digest(cookie)]);
   set('');return {ok:true};
  }
  if(cmd==='login'||cmd==='book'){
@@ -170,18 +174,18 @@ export async function booking(d,req,res,local){
    check(cfg,'A foglaló nem elérhető.',404);
    if(cmd==='slots'||cmd==='book')return intake(c,id,d,cfg);
    if(cmd==='login'){
-    const {rows:[u]}=await c.query('SELECT id,passhash FROM cwe.booking_users WHERE project_id=$1 AND email=$2 AND active FOR SHARE',[id,email(d.email)]);
+    const {rows:[u]}=await c.query('SELECT id,manager,passhash FROM cwe.booking_users WHERE project_id=$1 AND email=$2 AND active FOR SHARE',[id,email(d.email)]);
     const ok=await verifyPassword(d.password,u?.passhash||process.env.CIVIS_ADMIN_HASH);
-    check(ok&&u,'Hibás belépési adatok.',401);
+    check(ok&&u&&u.manager===manager,'Ellenőrizd a belépési adatokat és a kiválasztott szerepkört.',401);
     const token=randomBytes(32).toString('hex');
-    await c.query('DELETE FROM cwe.booking_sessions WHERE expires<=now() OR digest=$1',[hash(cookie||'')]);
-    await c.query("INSERT INTO cwe.booking_sessions(digest,user_id,expires) VALUES($1,$2,now()+interval '8 hours')",[hash(token),u.id]);
+    await c.query('DELETE FROM cwe.booking_sessions WHERE expires<=now() OR digest=$1',[digest(cookie||'')]);
+    await c.query("INSERT INTO cwe.booking_sessions(digest,user_id,expires) VALUES($1,$2,now()+interval '8 hours')",[digest(token),u.id]);
     set(token);return {ok:true};
    }
    check(cookie,'Jelentkezz be.',401);
    const {rows:[u]}=await c.query(`SELECT u.id,u.name,u.manager FROM cwe.booking_users u JOIN cwe.booking_sessions s ON s.user_id=u.id
-    WHERE u.project_id=$1 AND u.active AND s.digest=$2 AND s.expires>now()`,[id,hash(cookie)]);
-   check(u,'Jelentkezz be újra.',401);
+    WHERE u.project_id=$1 AND u.active AND s.digest=$2 AND s.expires>now()`,[id,digest(cookie)]);
+   check(u&&u.manager===manager,'Jelentkezz be újra.',401);
    if(cmd==='password'){
     check(validPassword(d.password),'A jelszó 15–128 karakter legyen.',400);
     await c.query('UPDATE cwe.booking_users SET passhash=$1 WHERE id=$2',[await makeHash(d.password),u.id]);

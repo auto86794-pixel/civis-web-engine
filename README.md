@@ -1,4 +1,12 @@
-# Cívis Web Engine 3.2.0 Professional
+# Cívis Web Engine 3.2.1 Professional
+
+## Szerepkör szerinti belépés
+
+A működő 3.2.0 után nincs új SQL vagy szerverváltozó. A korábbi csapatlink szerepkörválasztót nyit. Újratelepítés után zárd be a régi füleket és lépj be újra. A Foglalási központban az admin mindkét közvetlen linket megtalálja. A fiókok, időpontok és kiosztások változatlanok maradnak.
+
+A vezető és egy munkatárs ugyanabban a böngészőben, két fülön dolgozhat. Azonos projekten belül egyszerre szerepkörönként egy fiók használható ugyanabban a böngészőprofilban. Két munkatárs egyidejű próbájához külön böngészőprofilt használj. Megosztott gépen mindkét felületről külön lépj ki.
+
+A statisztikák az ügyek jelenlegi állapotát és felelősét mutatják. A lezárt ügyek száma nem jelent értékesítést. Az időpont nélkül nyitott ügyek visszahívásként jelennek meg. A mai feladatokat budapesti idő szerint számítjuk.
 
 ## Foglalási központ
 
@@ -16,7 +24,7 @@ Az 005-ös táblák külön élnek a tervmentésektől. Gondoskodj külön adatb
 
 Az Építőben a márkanév alatt kapcsolható be. Az új kezelőszervek használatát a beépített kézikönyv 02. fejezete részletezi. A mintaprojekt mindkét tervét külön kell bekapcsolni és új változatként menteni. A korábbi változatokat a rendszer megőrzi. Az új tervek szerkesztéséhez legalább a 3.1.0 kiadást használd. A korábbi kód mentéskor elhagyhatja az új prémium mezőket.
 
-## Frissítés 3.1.0-ról
+## Frissítés 3.2.0-ról
 
 1. Mentsd kézzel a szerkesztett terveket, majd töltsd le az Adatmentés menüben a mentést. Az összes régi szerkesztőfület zárd be.
 2. Másold a teljes csomag tartalmát felülírással a projekt gyökerébe. Tartsd meg a .git mappát és a helyi változókat.
@@ -32,7 +40,7 @@ Sikeres ellenőrzés után
 
 ```cmd
 git add README.md package.json package-lock.json api public scripts server sql src tests
-git commit -m "Civis Web Engine 3.2.0 - Foglalasi kozpont"
+git commit -m "Civis Web Engine 3.2.1 - Vezetoi es munkatarsi felulet"
 git push origin main
 ```
 

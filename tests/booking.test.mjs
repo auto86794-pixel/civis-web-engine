@@ -43,12 +43,12 @@ test('Foglalási központ • jogosultság és ütközés',async t=>{
  const cfg={id,cmd:'settings',brand:'Példa',privacy:'https://example.org/doc',enabled:false,personal:false};
  const m={name:'Vezető',email:'m@example.org',password},w={...m,name:'Kolléga',email:'w@example.org'};
  const contact={privacy:cfg.privacy,name:'Ügyfél',email:'demo@example.org',phone:'+36 30 555 5555',consent:true};
- const browser=()=>{
+ const browser=role=>{
   const req={headers:{},socket:{remoteAddress:'local'}};
   const res={setHeader(k,v){if(k==='Set-Cookie')req.headers.cookie=v.split(';')[0]}};
-  return (cmd,data={})=>booking({id,cmd,...data},req,res,true);
+  return (cmd,data={})=>booking({id,cmd,role,...data},req,res,true);
  };
- const manager=browser(),staff=browser(),visitor=browser();
+ const manager=browser('manager'),staff=browser('staff'),visitor=browser();
  const day=new Date(Date.now()+3*86400000).toISOString().slice(0,10);
  await t.test('Csak az Engine adminisztrátora engedélyezhet fogadást',async()=>{
   const res={setHeader(){},end(){}};
@@ -60,9 +60,20 @@ test('Foglalási központ • jogosultság és ütközés',async t=>{
   await provision({id,cmd:'manager',...m});
   await provision({...cfg,enabled:true});
  });
+ await t.test('A szerepkör egyezése kötelező és a régi közös belépés nem fogad el jelszót',async()=>{
+  await assert.rejects(staff('login',m),{status:401});
+  await assert.rejects(visitor('login',m),{status:401});
+ });
  await manager('login',m);
  const desk=await manager('member',w),uid=desk.users.find(x=>!x.manager).id;
+ await assert.rejects(manager('login',w),{status:401});
  await staff('login',w);
+ await t.test('A két munkamenet nem cserélhető fel',async()=>{
+  assert.equal((await manager('desk')).user.manager,true);
+  assert.equal((await staff('desk')).user.manager,false);
+  await assert.rejects(staff('desk',{role:'manager'}),{status:401});
+  await assert.rejects(manager('desk',{role:'staff'}),{status:401});
+ });
  await t.test('Munkatárs nem hozhat létre fiókot és nem léphet át másik projektbe',async()=>{
   await assert.rejects(staff('member',m),{status:403});
   await assert.rejects(staff('desk',{id:other}),{status:401});
