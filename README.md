@@ -1,14 +1,26 @@
-# Cívis Web Engine 3.1.0 Professional
+# Cívis Web Engine 3.2.0 Professional
+
+## Foglalási központ
+
+A 3.2.0 telepítésére ez a fejezet és a lenti frissítési útmutató vonatkozik. A korábbi kiadások telepítési megjegyzései történeti leírások. A MySafeLife rendszeréhez nincs adatkapcsolat.
+
+Az Építő felső sorában nyisd meg a Foglalási központot. A beépített kézikönyv 02. része végigvezet a lépéseken. A saját projektben mentesz márkanevet, HTTPS adatkezelési címet, majd létrehozol egy vezetői fiókot. A vezető e-mail-címmel és külön jelszóval lép be. A munkamenet nyolcórás. A kezdeti jelszót a Fiók menüben lehet cserélni. A csapat és a nyilvános foglaló külön hivatkozást kap.
+
+A foglalások csak a nyilvános fogadás engedélyezése után indulnak. A saját naptárakat projekt szinten lehet bekapcsolni. Közzététel a következő 90 napra, budapesti idő szerint 9 és 17 óra között. A naptármód váltásakor a meglévő sávok megmaradnak. A még szabad, szükségtelen sávokat vond vissza. A weboldal exportálásakor a foglalógomb az éppen használt Web Engine domainre mutat, ezért a végleges éles felületről ments. A foglaló működéséhez a Web Engine-t és a saját adatbázisát üzemben kell tartani.
+
+A beépített foglalóban időpont és visszahívás is kérhető. A korábbi e-mailes űrlapok és mailto gombok továbbra is külön működnek. A rendszer nem küld automatikus értesítést. Az Érdeklődők lapon a Frissítés gombbal olvasható be a legújabb lista. Az ügyfelet közvetlenül értesítsd, ha visszaigazolod, módosítod vagy lemondod az időpontot.
+
+Az 005-ös táblák külön élnek a tervmentésektől. Gondoskodj külön adatbázis-mentésről. Az érdeklődők a kapcsolatfelvételhez megadott adatokat, a hozzájárulás időpontját és a tájékoztató hivatkozását hagyják a rendszerben. Az éles indulás előtt rendezd az adatkezelési tájékoztatást, a munkatársi hozzáféréseket és a megőrzési időt. A lezárás nem törli a rekordot. Automatikus törlés, önkiszolgáló lemondás és automatikus e-mail nincs ebben a kiadásban.
 
 ## Prémium látványtervező
 
 Az Építőben a márkanév alatt kapcsolható be. Az új kezelőszervek használatát a beépített kézikönyv 02. fejezete részletezi. A mintaprojekt mindkét tervét külön kell bekapcsolni és új változatként menteni. A korábbi változatokat a rendszer megőrzi. Az új tervek szerkesztéséhez legalább a 3.1.0 kiadást használd. A korábbi kód mentéskor elhagyhatja az új prémium mezőket.
 
-## Frissítés 3.0.0-ról
+## Frissítés 3.1.0-ról
 
 1. Mentsd kézzel a szerkesztett terveket, majd töltsd le az Adatmentés menüben a mentést. Az összes régi szerkesztőfület zárd be.
 2. Másold a teljes csomag tartalmát felülírással a projekt gyökerébe. Tartsd meg a .git mappát és a helyi változókat.
-3. Ha a 3.0.0 működik a 001–004 adatbázis-bővítésekkel, nincs új SQL vagy környezeti változó. A frissített db:setup parancs új telepítéskor már a 004-es bővítést is futtatja.
+3. A foglalási modulhoz a 001–004 bővítésekkel rendelkező Web Engine adatbázisán futtasd egyszer az sql/005_booking.sql fájlt, ha még nincs telepítve. Új telepítésnél az npm run db:setup mind az öt bővítést futtatja. Új Vercel-változó nem kell.
 
 ```cmd
 cd /d F:\Civis-web-engine
@@ -19,8 +31,8 @@ npm ci && npm test && npm run build
 Sikeres ellenőrzés után
 
 ```cmd
-git add README.md package.json package-lock.json api public scripts server src tests
-git commit -m "Civis Web Engine 3.1.0 - Premium latvanytervezo"
+git add README.md package.json package-lock.json api public scripts server sql src tests
+git commit -m "Civis Web Engine 3.2.0 - Foglalasi kozpont"
 git push origin main
 ```
 

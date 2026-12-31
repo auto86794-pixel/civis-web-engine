@@ -1,0 +1,29 @@
+*{box-sizing:border-box}body{margin:0;background:#f6f7f3;color:#193e35;font:15px/1.5 "Manrope Variable",Arial,sans-serif;overflow-wrap:anywhere}
+header{background:#103d34;color:white}header>div,main{max-width:1130px;margin:auto;padding:21px 5%}header>div,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header strong{font-size:21px}header strong:before{content:"◷";color:#ecc888;margin-right:10px}header span{font-size:14px;color:#fae3ba}
+main{padding-bottom:80px}h1{font-size:clamp(28px,4vw,42px);line-height:1.15;letter-spacing:-.04em;margin:12px 0 20px}
+h2{font-size:20px;margin:0 0 16px}h3{margin:6px 0;font-size:18px}p{margin:8px 0 14px}
+small,.hint{color:#50665d;font-size:13px}a{color:#08634e;text-underline-offset:3px}
+section,article,.card{padding:clamp(16px,3vw,26px);background:white;border-radius:17px;border:1px solid #dfe5dd;margin-top:16px;box-shadow:0 5px 16px #0f352c04;min-width:0}
+label{display:grid;gap:6px;margin:12px 0;font-size:14px;font-weight:650}
+input,select,textarea,button{font:inherit;border:1px solid #c3d1c9;border-radius:9px;padding:12px;background:white;color:inherit;width:100%;min-width:0}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;flex:none;accent-color:#105a48}
+button{color:white;background:#105a48;border:1px solid #105a48;cursor:pointer;font-weight:700;width:auto;padding:11px 17px}
+button.alt,nav button{background:white;color:#174e40;border-color:#acc4b9}button.danger{color:#963526;background:white;border-color:#dfb7aa}
+button:hover,nav button.on{background:#103d34;color:white}button:disabled{opacity:.55;cursor:wait}
+nav{justify-content:flex-start;border-bottom:1px solid #c7d4cb;padding:10px 0 18px;gap:7px}
+.line{display:flex;align-items:center;gap:9px;font-weight:500;min-width:0}
+.grid,.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.stats div{background:#e5eee8;padding:15px;border-radius:13px}.stats div:first-child{background:#f7e9cc}
+.stats b{display:block;font-size:26px}
+.times{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:7px;margin:12px 0}
+.times label{display:flex;justify-content:center;align-items:center;background:#f5f8f6;padding:10px 4px;gap:5px;border:1px solid #d5e0d9;border-radius:9px;margin:0;cursor:pointer}
+.times label:has(:checked){background:#dceee0;border-color:#23674d}
+.times input{margin:0;width:15px;height:15px}.tag{display:inline-block;background:#e8f2eb;padding:5px 11px;font-size:13px;font-weight:bold;border-radius:18px}
+.tag.new{background:#fbebc9}.stack{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}
+.stack select{flex:1 1 175px}.stack a{margin-right:12px}
+#status:not(:empty){position:sticky;top:10px;z-index:3;padding:13px;background:#d9ecde;border-radius:10px;box-shadow:0 2px 8px #0001}
+#status.bad{background:#ffe5d9;color:#7a311c}
+.narrow{max-width:490px;margin:45px auto}.entry{padding:14px 0;border-top:1px solid #e4e9e5}
+@media(max-width:680px){.grid{grid-template-columns:1fr;gap:0}.stats div{padding:9px;font-size:12px}nav button{font-size:13px;padding:10px 12px}.stack select{flex-basis:100%}input,select,textarea{font-size:16px}}

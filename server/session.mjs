@@ -16,7 +16,7 @@ export function setCookie(res, token, local) {
     (token ? lifetime : 0) + (local ? '' : '; Secure'));
 }
 
-async function reserve(bucket, max) {
+export async function reserve(bucket, max) {
   const { rows } = await db().query(
     "INSERT INTO cwe.login_limits AS l(bucket,expires_at) VALUES ($1,now()+interval '15 minutes') " +
     "ON CONFLICT (bucket) DO UPDATE SET attempts=CASE WHEN l.expires_at <= now() THEN 1 ELSE l.attempts+1 END, " +

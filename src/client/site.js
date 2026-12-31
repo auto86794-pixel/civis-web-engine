@@ -64,6 +64,10 @@ export function validate(s){
   }
   assets(s,out);
   checkLinks(s,out);
+  if(s.booking!==undefined){
+    check(typeof s.booking==='string'&&s.booking.length<400&&/^(?:https:\/\/[a-z\d.-]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?)\/foglalas\.html\?p=[a-f\d-]{36}$/i.test(s.booking));
+    out.booking=s.booking;
+  }
   if(s.inbox!==undefined)out.inbox=validateInbox(s);
   if(s.subpages!==undefined)out.subpages=pageData(s.subpages,read,picture,check);
   for(const page of [out,...out.subpages||[]]){

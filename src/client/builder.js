@@ -153,6 +153,13 @@ export function builder(save,notice,hydrate,manage,copied,request){
     $('centerHero').oninput=e=>{s.heroCenter=e.target.checked};
     s.gallery??=[];s.galleryTitle??='Galéria';
     s.galleryMenu??=s.galleryTitle.length>20?'Galéria':s.galleryTitle;
+    const url=location.origin+'/foglalas.html?p='+p.id;
+    if(s.booking&&s.booking!==url)delete s.booking;
+    $('bookPublic').href=url;
+    $('bookOn').checked=s.booking===url;
+    $('bookOn').oninput=e=>{
+      if(e.target.checked)s.booking=url;else delete s.booking;
+    };
     editInbox(s,redraw,change);
     destinations(s);
     galleryTools(s,redraw);
@@ -190,6 +197,7 @@ export function builder(save,notice,hydrate,manage,copied,request){
   async function open(id){
     draft?.close();recovery=null;$('workNotice').hidden=true;$('workError').hidden=true;$('editor').inert=false;
     route='';p=projects.find(x=>x.id===id)||projects[0];picker.value=p.id;
+    $('bookDesk').href='/foglalas.html?p='+p.id+'&view=admin';
     seo={...pages.find(x=>x.project===p.id&&x.path==='/'),domain:p.domain,approved:false};
     clearTimeout(timer);
     const seq=++serial;

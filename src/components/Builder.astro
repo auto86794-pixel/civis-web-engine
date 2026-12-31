@@ -5,6 +5,7 @@ import Media from './Media.astro';
 <section id="builderPanel" hidden>
   <div class="buildBar box">
     <select id="chooseSite" aria-label="Projekt"></select>
+    <a class="outline" id="bookDesk" target="_blank" rel="noopener">Foglalási központ</a>
     <button id="versionsBtn" type="button" class="outline">Változatok és ügyfélbemutató</button>
     <span id="draft"  role="status"></span>
     <button class="mainBtn" form="design" type="submit">Terv mentése</button>
@@ -133,6 +134,11 @@ import Media from './Media.astro';
         <label>Szerzői jogi sor<input name="copyright" maxlength="140" placeholder="© 2026 Márkanév"/></label>
         <label>Adatkezelés<input name="privacy" maxlength="600" placeholder="https://…"/></label>
         <label>Impresszum<input name="imprint" maxlength="600" placeholder="https://…"/></label>
+      </details>
+      <details id="bookingPanel"><summary>Időpontfoglalás és csapat</summary>
+      <label class="switch"><input id="bookOn" type="checkbox"/> Foglalási gomb az ügyféloldalon</label>
+      <small>A Foglalási központban állítsd be a csapatot, majd engedélyezd a fogadást. A gomb külön foglalóoldalt nyit. A korábbi e-mailes űrlapok külön működnek.</small>
+      <a id="bookPublic" class="linkBtn" target="_blank" rel="noopener">Foglaló megnyitása</a>
       </details>
       <details id="requests"><summary>Érdeklődés és hívás</summary>
         <label class="switch"><input type="checkbox" data-mode="call"/>Lebegő hívógomb</label>

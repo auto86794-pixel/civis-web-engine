@@ -37,6 +37,7 @@ export async function archiveProject(data){
 }
 export async function saveSite(data){
   const site=checkedSite(data?.site);
+  if(site.booking&&!site.booking.endsWith('?p='+uuid(data.id)))fail('Másik projekt foglalója. Kapcsold ki, majd be a foglalási gombot.');
   return transaction(async c=>{
     const p=await locked(c,data.id,data.revision);
     if((p.token||'')!==(data.token||''))throw new Problem(409,'A felhővázlat megváltozott. Frissítsd a projektet.');
@@ -191,6 +192,7 @@ export function prepareImport(input) {
   const ids = new Map(), domains = new Set(), paths = new Set();
   const projects = input.projects.map(item => {
     const data = projectData(item);
+    if(data.details.site)delete data.details.site.booking;
     if(item.details?.archivedAt)data.details.archivedAt=new Date().toISOString();
     delete data.details.sentReview;
     delete data.details.readyFor;

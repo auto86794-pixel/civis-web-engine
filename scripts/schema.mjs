@@ -14,6 +14,7 @@ try {
   await client.query(await readFile(new URL('../sql/002_project_details.sql', import.meta.url), 'utf8'));
   await client.query(await readFile(new URL('../sql/003_reviews.sql', import.meta.url), 'utf8'));
   await client.query(await readFile(new URL('../sql/004_review_opens.sql', import.meta.url), 'utf8'));
+  await client.query(await readFile(new URL('../sql/005_booking.sql', import.meta.url), 'utf8'));
   const { rows } = await client.query("SELECT tablename FROM pg_tables WHERE schemaname='cwe' ORDER BY tablename");
   console.log('A cwe séma elkészült. Táblák:', rows.map(r => r.tablename).join(', '));
 } catch (error) {
