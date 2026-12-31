@@ -11,6 +11,11 @@ import Media from './Media.astro';
     <button class="outline" id="downloadSite" form="design" type="submit" title="Az aktuális szerkesztett terv, ügyféljóváhagyás ellenőrzése nélkül">Kézi ZIP</button>
     <button id="deliveryOpen" type="button" class="mainBtn">Átadási központ</button>
   </div>
+  <div id="workNotice" hidden role="status"><div><strong>Felhővázlat érhető el</strong><span id="workTime"></span></div>
+    <button class="mainBtn" id="workRestore" type="button">Vázlat folytatása</button>
+    <button class="outline" id="workDrop" type="button">Vázlat elvetése</button>
+  </div>
+  <div id="workError" hidden role="alert"><span></span><button type="button" class="outline" id="workRetry">Újrapróbálás</button></div>
   <dialog id="versionsDlg" aria-labelledby="versionsTitle">
     <div class="vTop"><h2 id="versionsTitle">Ügyfélbemutató</h2><button class="outline" type="button" id="vClose">Bezárás</button></div>
     <p id="vProject"></p><p id="vMessage" role="status" hidden></p>

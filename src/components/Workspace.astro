@@ -10,7 +10,7 @@ const navigation = [
 const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
 ---
 <aside class="sidebar">
-  <div class="brand"><img src="/civis.svg" alt="" width="44" height="44"/><div>Cívis<span>Web Engine</span></div></div>
+  <div class="brand"><img src="/civis.svg" alt="" width="44" height="44"/><div>Cívis<span>Web Engine · Pro</span></div></div>
   <div class="sideLabel">Munkatér</div>
   <nav aria-label="Főmenü">
     {navigation.map(([id,icon,label])=><button data-nav={id}><Icon name={icon} size={19}/><span>{label}</span></button>)}
@@ -24,7 +24,7 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
 <main class="panel">
   <header class="top">
     <div class="crumb"><span>Cívis Web Stúdió</span><Icon name="ChevronRight" size={15}/> <b id="crumbLabel">Áttekintés</b></div>
-    <div class="topActions"><span class="online" id="online"><Icon name="CloudCheck" size={17}/><span>Felhőmentés aktív</span></span><button class="iconBtn" id="refresh" title="Adatok frissítése" aria-label="Adatok frissítése"><Icon name="RefreshCw" size={17}/></button></div>
+    <div class="topActions"><a class="guideLink" href="/kezikonyv.html" target="_blank" rel="noopener">Kézikönyv</a><span class="online" id="online"><Icon name="CloudCheck" size={17}/><span>Felhőmentés aktív</span></span><button class="iconBtn" id="refresh" title="Adatok frissítése" aria-label="Adatok frissítése"><Icon name="RefreshCw" size={17}/></button></div>
   </header>
   <div class="inside">
     <div id="notice" role="status" hidden></div>
@@ -34,6 +34,10 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
       <button class="mainBtn" id="newProject"><Icon name="Plus" size={19}/>Új projekt</button>
       <button class="mainBtn" id="newPage" hidden><Icon name="Plus" size={19}/>Új SEO-oldal</button>
     </div>
+    <section id="proBanner" hidden>
+      <div><small>CÍVIS WEB STÚDIÓ &nbsp; / &nbsp; PROFESSIONAL 3.0</small><h2 id="proGreeting">Munkatér</h2><p id="proText"></p></div>
+      <button type="button" class="outline" id="proResume">Projektek megnyitása</button>
+    </section>
     <section class="stats" id="summary" aria-label="Összesítés">
       {[
         ['totalProjects','Folders','Projektek','green'],
@@ -58,6 +62,10 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
       </div>
       <div id="projectList"></div>
     </section>
+    <section id="archives" class="box" hidden>
+      <div class="boxTop"><h2>Projektarchívum</h2><span id="archiveCount"></span></div>
+      <div id="archiveRows"></div>
+    </section>
     <Builder/>
     <section id="seoPanel" hidden>
       <div class="box">
@@ -71,7 +79,7 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
         <article class="box">
           <div class="key"><Icon name="Download" size={23}/></div>
           <h2>JSON-mentés</h2>
-          <p>A mentés projektenként az aktuális tervet és a SEO-adatokat tartalmazza. A többi verzió, a jegyzetek és a visszajelzések a Neonban maradnak.</p>
+          <p>A mentés az aktív és archivált projektek mentett tervét és SEO-adatait tartalmazza. A felhővázlatok, verzióelőzmények, jegyzetek és válaszok a Neonban maradnak.</p>
           <button class="mainBtn" id="export"><Icon name="Download" size={17}/>Mentés letöltése</button>
         </article>
         <article class="box">
@@ -87,7 +95,7 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
       </div>
       <p class="note"><Icon name="Info" size={17}/>A fájl ügyféladatokat tartalmazhat. Tárold biztonságos helyen. 3 MB felett a mentés ZIP-be kerül. A kicsomagolt JSON-fájlokat egyenként töltheted be.</p>
     </section>
-    <footer class="panelFooter"><span>Cívis Web Engine · v2.9.0</span><span id="sessionInfo"></span></footer>
+    <footer class="panelFooter"><span>Cívis Web Engine · v3.0.0 Professional</span><span id="sessionInfo"></span></footer>
   </div>
 </main>
 <Industries/>
@@ -106,7 +114,7 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
     <label id="flowSent" hidden><input type="checkbox" name="sentFlag"/> A legutóbbi bemutatót elküldtem</label>
 <details open><summary>Ügyfél és projekt részletei</summary><div class="projectDetails"><label>Ügyfél neve<input name="clientName" maxlength="150" type="text"/></label><label>Cégnév<input name="company" maxlength="150" type="text"/></label><label>E-mail<input name="email" maxlength="254" type="email"/></label><label>Telefon<input name="phone" maxlength="60" type="tel"/></label><label>Tárhelyszolgáltató<input name="hosting" maxlength="200" type="text"/></label><label>Arculat, színek, betűtípusok<textarea name="brand" maxlength="1000" rows="3"></textarea></label><label>Ügyféligények<textarea name="requirements" maxlength="4000" rows="3"></textarea></label><label>Projektindítás<input name="startDate" maxlength="10" type="date"/></label><label>Átadási határidő<input name="dueDate" maxlength="10" type="date"/></label><label>Átadási ellenőrzőlista és megjegyzések<textarea name="handover" maxlength="2000" rows="3"></textarea></label></div></details>
     <p class="error" role="alert" hidden></p>
-    <div class="dialogFoot"><button class="outline close" type="button">Mégse</button><button type="submit" class="mainBtn"><Icon name="Check" size={18}/>Projekt mentése</button></div>
+    <div class="dialogFoot"><button id="archiveProject" type="button" class="linkBtn">Archiválás</button><button class="outline close" type="button">Mégse</button><button type="submit" class="mainBtn"><Icon name="Check" size={18}/>Projekt mentése</button></div>
   </form>
 </dialog>
 <dialog id="pageDialog" aria-labelledby="seoHeading">

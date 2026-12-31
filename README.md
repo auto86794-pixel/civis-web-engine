@@ -1,3 +1,37 @@
+# Cívis Web Engine 3.0.0 Professional
+
+## Frissítés 2.9.0-ról
+
+1. Mentsd kézzel a szerkesztett terveket, majd töltsd le az Adatmentés menüben a mentést. Az összes régi szerkesztőfület zárd be.
+2. Másold a teljes csomag tartalmát felülírással a projekt gyökerébe. Tartsd meg a .git mappát és a helyi változókat.
+3. Ha a 2.9.0 működik a 001–004 adatbázis-bővítésekkel, nincs új SQL vagy környezeti változó. A frissített db:setup parancs új telepítéskor már a 004-es bővítést is futtatja.
+
+```cmd
+cd /d F:\Civis-web-engine
+set ASTRO_TELEMETRY_DISABLED=1
+npm ci && npm test && npm run build
+```
+
+Sikeres ellenőrzés után
+
+```cmd
+git add README.md package.json package-lock.json api public scripts server src tests
+git commit -m "Civis Web Engine 3.0.0 - Professional"
+git push origin main
+```
+
+## Első használat
+
+Frissítés után használd a Ctrl + F5 billentyűkombinációt. A fejléc Kézikönyv hivatkozása a /kezikonyv.html oldalt új fülön nyitja meg. Az útmutató nyilvánosan megnyitható, nem tartalmaz ügyféladatokat.
+
+- Az Építő két másodperc szerkesztési szünet után a szerveren külön vázlatot ment. Csak az időponttal visszaigazolt mentésre hagyatkozz. A hiányos tervet előbb javítani kell. Offline mentés nincs.
+- A vázlat nem kerül ügyféllinkbe, verzióelőzménybe vagy átadási csomagba. A Terv mentése új verziót rögzít és lezárja a vázlatot. A változatlanul hagyott, kézzel mentett tervet a vázlat folytatása vagy elvetése előtt is láthatod.
+- A Projektek ceruza ikonján keresztül archiválhatsz. A Projektarchívum a listát követi. Az archiválás szünetelteti a bemutatókat. Visszaállításkor a le nem járt, vissza nem vont linkek ismét használhatók.
+- A JSON-mentés tartalmazza az archív projekteket, de csak a kézzel mentett terveket, a projektadatokat és a SEO-oldalakat. A vázlatokat, megosztásokat, verzióelőzményeket és jegyzeteket a Neon tárolja.
+- A 3.0.0 a meglévő cwe.projects.details mezőben tartja a working és archivedAt adatokat. Régi kiadással ne szerkessz 3.0.0-s vázlatot vagy archivált projektet, mert a régebbi mentési logika ezeket a mezőket nem ismeri.
+
+A további fejezetek a korábbi verziók leírásai.
+
 # Cívis Web Engine 2.9.0 • Átadási központ
 
 ## Telepítés 2.8.0-ról

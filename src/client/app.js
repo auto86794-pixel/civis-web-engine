@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const field = $('password');
 const account = 'Cívis Web Engine';
 const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('cwe-admin') : null;
-let generation = 0, timer;
+let generation = 0, timer, dispose;
 function message(text='', ok=false) {
   const box = $('entryMessage');
   box.hidden = !text;
@@ -24,7 +24,7 @@ function togglePassword(show) {
 $('showPassword').onclick = () => togglePassword(field.type==='password');
 
 function lock(note='',ok=false) {
-  generation++;
+  generation++;dispose?.();dispose=null;
   clearTimeout(timer);
   document.querySelectorAll('dialog[open]').forEach(x=>x.close());
   $('mount').hidden=true;
@@ -67,7 +67,7 @@ async function openWorkspace(probe=false) {
   $('entry').hidden=true;
   $('mount').hidden=false;
   timer=setTimeout(()=>lock('A munkamenet lejárt. Jelentkezz be újra.'), Math.max(0, Date.parse(state.expiresAt)-state.serverTime));
-  workspace(state,request,()=>{lock('Sikeresen kijelentkeztél.',true);channel?.postMessage('logout');});
+  dispose=workspace(state,request,()=>{lock('Sikeresen kijelentkeztél.',true);channel?.postMessage('logout');});
 }
 if(channel)channel.onmessage=e=>{if(e.data==='logout')lock('Kijelentkeztél egy másik ablakban.');};
 window.addEventListener('pageshow', event=>{if(event.persisted) location.reload();});

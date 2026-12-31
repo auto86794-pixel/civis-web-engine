@@ -1,3 +1,4 @@
+import {draftSession} from './drafts.js';
 import {deliveryDesk} from './deliveryDesk.js';
 import {identityEditor} from './identityEditor.js';
 import {bindMenu} from './navigation.js';
@@ -17,17 +18,41 @@ import {defaults,preparePhoto} from './hero.js';
 import {sample,block,themes,validate} from './site.js';
 import {archive,files} from './render.js';
 const $=id=>document.getElementById(id);
-export function builder(save,notice,hydrate,manage,copied){
+export function builder(save,notice,hydrate,manage,copied,request){
   const form=$('design'), frame=$('canvas'), picker=$('chooseSite');
   $('quickCancel').onclick=()=>$('quickEdit').close();
   let s,p,seo,url,timer,dirty=false,projects,pages,loading=false;
+  let draft,recovery;
+  const showDraft=(msg,bad=false)=>{
+    if(!form.isConnected)return;
+    $('draft').textContent=bad?'Nincs mentve':msg;
+    $('workError').hidden=!bad;
+    $('workError').querySelector('span').textContent=bad?msg:'';
+  };
+  $('workRetry').onclick=()=>draft?.retry();
+  $('workRestore').onclick=()=>{
+    if(!recovery||processing)return;
+    s={...defaults,...unpack(structuredClone(recovery.plan))};
+    recovery=null;route='';dirty=true;seo.approved=false;
+    $('workNotice').hidden=true;$('editor').inert=false;
+    inputs();preview();draft.restored();
+  };
+  $('workDrop').onclick=async()=>{
+    if(!recovery||processing||!confirm('Végleg elveted ezt a felhővázlatot? A korábbi mentett terv megmarad.'))return;
+    processing=true;picker.disabled=true;
+    try{
+      await draft.drop();
+      if(form.isConnected){recovery=null;$('workNotice').hidden=true;$('editor').inert=false;showDraft(p.details?.site?'Mentett terv':'Új terv')}
+    }catch(e){notice(e.message,true)}
+    finally{processing=false;picker.disabled=false}
+  };
   let processing=false,serial=0,route='',resetScroll=false;
   function selectPage(key,edited=false){
     resetScroll=route!==key;route=key;inputs();
     if(edited)change();else preview();
   }
-  deliveryDesk(()=>({p,ready:!processing&&!loading&&!!s&&!dirty}),manage);
-  versionsPanel(()=>p,manage,()=>!processing&&!loading&&!!s&&!dirty,(plan,rev)=>{
+  deliveryDesk(()=>({p,ready:!recovery&&!processing&&!loading&&!!s&&!dirty}),manage);
+  versionsPanel(()=>p,manage,()=>!recovery&&!processing&&!loading&&!!s&&!dirty,(plan,rev)=>{
     route='';s={...defaults,...unpack(structuredClone(plan))};
     seo.approved=false;inputs();preview();change();
     $('draft').textContent='Betöltve · '+s.theme+' / v'+rev+' · mentésre vár';
@@ -94,7 +119,7 @@ export function builder(save,notice,hydrate,manage,copied){
     }finally{processing=false;form.closest('#editor').inert=false;picker.disabled=false}
   };
   $('removePhoto').onclick=()=>{Object.assign(s,defaults);inputs();change()};
-  const warn=()=>!processing&&(!dirty||confirm('Elveted a weboldal nem mentett módosításait?'));
+  const warn=()=>!processing&&!loading&&(!dirty||draft?.safe||confirm('Az utolsó módosítások mentése még nem igazolt. Biztosan kilépsz a szerkesztésből?'));
   function preview(){
     clearTimeout(timer);
     const f=files(s,seo,true,route);
@@ -117,7 +142,7 @@ export function builder(save,notice,hydrate,manage,copied){
     report(s,seo);
   }
   function change(){
-    dirty=true;$('draft').textContent='Nem mentett módosítások';
+    dirty=true;draft?.change();
     clearTimeout(timer);timer=setTimeout(preview,160);
   }
   function inputs(){
@@ -161,6 +186,7 @@ export function builder(save,notice,hydrate,manage,copied){
     mediaDesk(s,redraw,change);
   }
   async function open(id){
+    draft?.close();recovery=null;$('workNotice').hidden=true;$('workError').hidden=true;$('editor').inert=false;
     route='';p=projects.find(x=>x.id===id)||projects[0];picker.value=p.id;
     seo={...pages.find(x=>x.project===p.id&&x.path==='/'),domain:p.domain,approved:false};
     clearTimeout(timer);
@@ -173,10 +199,24 @@ export function builder(save,notice,hydrate,manage,copied){
       catch(err){if(seq===serial&&form.isConnected){notice(err.message,true);$('draft').textContent='Frissítsd az adatokat.'}return}
       if(seq!==serial||!form.isConnected)return;
     }
+    draft=draftSession(p,request,()=>s,showDraft);
+    if(p.hasDraft){
+      $('editor').hidden=true;$('draft').textContent='Vázlat keresése…';
+      try{
+        const found=await draft.read();
+        if(seq!==serial||!form.isConnected)return;
+        recovery=found;
+      }catch(e){if(seq===serial&&form.isConnected){notice(e.message,true);$('draft').textContent='Frissítsd az adatokat.'}return}
+    }
     $('editor').hidden=false;
     s={...defaults,...unpack(structuredClone(p.details?.site||sample()))};
     dirty=false;$('draft').textContent=p.details?.site?'Mentett terv':'Új terv';
     inputs();preview();
+    if(recovery){
+      $('editor').inert=true;$('workNotice').hidden=false;
+      $('workTime').textContent=new Date(recovery.savedAt).toLocaleString('hu-HU')+' · '+recovery.plan.brand;
+      showDraft('A mentett terv látható. Válassz a vázlat lehetőségei közül.');
+    }
   }
   picker.onchange=()=>{if(warn())open(picker.value);else picker.value=p.id};
   form.oninput=e=>{
@@ -213,6 +253,7 @@ export function builder(save,notice,hydrate,manage,copied){
   form.onsubmit=e=>{
     e.preventDefault();
     try{
+      if(recovery)throw Error('Előbb folytasd vagy vesd el a vázlatot.');
       if(processing||!s)throw Error('Várd meg a kép betöltését.');
       const site=validate(s);
       if(e.submitter?.id==='downloadSite'){
@@ -222,7 +263,7 @@ export function builder(save,notice,hydrate,manage,copied){
         link.href=URL.createObjectURL(new Blob([archive(site,seo)],{type:'application/zip'}));
         link.download='weboldal-'+s.theme+(live?'-nyilvanos':'-tervezet')+'.zip';
         seo.approved=false;report(s,seo);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),4000);
-      }else if(!loading)save({id:p.id,revision:p.revision,site});
+      }else if(!loading)save({id:p.id,revision:p.revision,site},draft);
     }catch(err){alert(err.message)}
   };
   return {warn,lock(v){loading=v;$('editor').inert=v;picker.disabled=v},
@@ -230,5 +271,5 @@ export function builder(save,notice,hydrate,manage,copied){
       projects=state.projects;pages=state.pages;
       picker.replaceChildren(...projects.map(x=>new Option(x.name+' · '+x.domain,x.id)));
       open(id);
-    },get id(){return p?.id},get dirty(){return dirty},discard(){serial++;dirty=false;clearTimeout(timer);if(url)URL.revokeObjectURL(url);frame.removeAttribute('srcdoc')}};
+    },get id(){return p?.id},get dirty(){return dirty},get unsafe(){return dirty&&!draft?.safe},discard(){draft?.close();serial++;dirty=false;clearTimeout(timer);if(url)URL.revokeObjectURL(url);frame.removeAttribute('srcdoc')}};
 }

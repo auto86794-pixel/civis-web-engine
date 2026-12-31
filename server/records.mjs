@@ -5,12 +5,43 @@ function checkedSite(site){
 }
 import {locked} from './reviews.mjs';
 export {field,uuid,revision};
+// A draft has its own optimistic token. It never advances the project's design revision.
+export async function workingCopy(data){
+ const id=uuid(data?.id),rev=revision(data.revision);
+ const filter="id=$1 AND revision=$2 AND NOT details ? 'archivedAt'";
+ if(data.cmd==='read'){
+   const {rows:[row]}=await db().query("SELECT details->'working' AS draft FROM cwe.projects WHERE "+filter,[id,rev]);
+   if(!row)throw new Problem(409,'A projekt megváltozott. Frissítsd a munkateret.');
+   return row;
+ }
+ const previous=data.token?uuid(data.token):'';
+ if(!['store','drop'].includes(data.cmd)||(!previous&&data.cmd==='drop'))fail('Érvénytelen vázlatművelet.');
+ const args=[id,rev,previous];
+ let value="details - 'working'";
+ const token=randomUUID();
+ if(data.cmd==='store'){
+   value="jsonb_set(details,'{working}',jsonb_build_object('token',$4::text,'savedAt',now(),'plan',$5::jsonb))";
+   args.push(token,JSON.stringify(checkedSite(data.site)));
+ }
+ const result=await db().query("UPDATE cwe.projects SET details="+value+" WHERE "+filter+
+   " AND coalesce(details#>>'{working,token}','')=$3 RETURNING details#>>'{working,savedAt}' AS stamp",args);
+ if(!result.rows.length)throw new Problem(409,'A vázlat vagy a projekt máshol megváltozott. A felhőpéldányt megőriztük.');
+ return {token:data.cmd==='store'?token:null,savedAt:result.rows[0].stamp};
+}
+export async function archiveProject(data){
+ if(typeof data?.archived!=='boolean')fail('Válassz archiválást vagy visszaállítást.');
+ return changed(await db().query(`UPDATE cwe.projects SET details=CASE WHEN $3::boolean THEN
+    jsonb_set(details,'{archivedAt}',to_jsonb(now())) ELSE details - 'archivedAt' END,
+    revision=revision+1,updated_at=now() WHERE id=$1 AND revision=$2 AND (details ? 'archivedAt')<>$3 RETURNING id`,
+    [uuid(data.id),revision(data.revision),data.archived]));
+}
 export async function saveSite(data){
   const site=checkedSite(data?.site);
   return transaction(async c=>{
     const p=await locked(c,data.id,data.revision);
+    if((p.token||'')!==(data.token||''))throw new Problem(409,'A felhővázlat megváltozott. Frissítsd a projektet.');
     const saved=changed(await c.query(
-      "UPDATE cwe.projects SET details=jsonb_set(details - 'pipeline' - 'readyFor','{site}',$1::jsonb),revision=revision+1,updated_at=now() WHERE id=$2 AND revision=$3 RETURNING id",
+      "UPDATE cwe.projects SET details=jsonb_set(details - 'working' - 'pipeline' - 'readyFor','{site}',$1::jsonb),revision=revision+1,updated_at=now() WHERE id=$2 AND revision=$3 RETURNING id",
       [JSON.stringify(site),p.id,p.revision]));
     await c.query("INSERT INTO cwe.design_versions(project_id,rev,theme,plan) SELECT id,revision,details#>>'{site,theme}',details->'site' FROM cwe.projects WHERE id=$1",[p.id]);
     return saved;
@@ -119,7 +150,7 @@ export async function readWorkspace() {
   // Egyetlen SQL-utasítás biztosít konzisztens pillanatképet a kis, egyszemélyes munkatérben.
   const result = await db().query(
     'SELECT COALESCE((SELECT json_agg(p ORDER BY p."updatedAt" DESC, p.id) FROM ' +
-    `(SELECT id, name, domain, version, status, details #- '{site,photo}' #- '{site,blocks}' #- '{site,gallery}' #- '{site,logo}' #- '{site,share}' #- '{site,favicon}' #- '{site,subpages}' #- '{site,pool}' #- '{site,media}' AS details,
+    `(SELECT id, name, domain, version, status, (details ? 'working') AS "hasDraft", (details - 'working') #- '{site,photo}' #- '{site,blocks}' #- '{site,gallery}' #- '{site,logo}' #- '{site,share}' #- '{site,favicon}' #- '{site,subpages}' #- '{site,pool}' #- '{site,media}' AS details,
       (details ? 'site') AS "hasPhoto", revision, updated_at AS "updatedAt" FROM cwe.projects) p)` + ', \'[]\') AS projects, ' +
     'COALESCE((SELECT json_agg(s ORDER BY s."updatedAt" DESC, s.id) FROM ' +
     '(SELECT id, project_id AS project, path, title, description, indexable, revision, updated_at AS "updatedAt" FROM cwe.pages) s), \'[]\') AS pages');
@@ -136,13 +167,15 @@ export async function saveProject(data) {
   if (!data.id) return changed(await db().query(
     'INSERT INTO cwe.projects(name,domain,version,status,details) VALUES ($1,$2,$3,$4,$5::jsonb) RETURNING id', args));
   return changed(await db().query(
-    "UPDATE cwe.projects SET name=$1, domain=$2, version=$3, status=$4, details=($5::jsonb - 'site') || (CASE WHEN details ? 'site' THEN jsonb_build_object('site',details->'site') ELSE '{}'::jsonb END), revision=revision+1, updated_at=now() WHERE id=$6 AND revision=$7 RETURNING id",
+    "UPDATE cwe.projects SET name=$1, domain=$2, version=$3, status=$4, details=($5::jsonb - 'site') || (CASE WHEN details ? 'working' THEN jsonb_build_object('working',details->'working') ELSE '{}'::jsonb END) || (CASE WHEN details ? 'site' THEN jsonb_build_object('site',details->'site') ELSE '{}'::jsonb END), revision=revision+1, updated_at=now() WHERE id=$6 AND revision=$7 AND NOT details ? 'archivedAt' RETURNING id",
     [...args, uuid(data.id), revision(data.revision)]));
 }
 export async function savePage(data) {
   const p = pageData(data);
   const args = [p.project,p.path,p.title,p.description,p.indexable];
   return transaction(async client => {
+    const active=await client.query("SELECT id FROM cwe.projects WHERE id=$1 AND NOT details ? 'archivedAt' FOR UPDATE",[p.project]);
+    if(!active.rows.length)throw new Problem(409,'A projekt nem aktív.');
     const saved = data.id
       ? changed(await client.query('UPDATE cwe.pages SET path=$2, title=$3, description=$4, indexable=$5, revision=revision+1, updated_at=now() WHERE project_id=$1 AND id=$6 AND revision=$7 RETURNING id',
           [...args, uuid(data.id), revision(data.revision)]))
@@ -158,6 +191,7 @@ export function prepareImport(input) {
   const ids = new Map(), domains = new Set(), paths = new Set();
   const projects = input.projects.map(item => {
     const data = projectData(item);
+    if(item.details?.archivedAt)data.details.archivedAt=new Date().toISOString();
     delete data.details.sentReview;
     delete data.details.readyFor;
     const old = uuid(item.id);
@@ -183,6 +217,6 @@ export async function importData(input) {
   return transaction(async client => {
     await client.query('INSERT INTO cwe.projects(id,name,domain,version,status,details) SELECT id,name,domain,version,status,details FROM jsonb_to_recordset($1::jsonb) AS p(id uuid,name text,domain text,version text,status text,details jsonb)', [JSON.stringify(data.projects)]);
     if (data.pages.length) await client.query('INSERT INTO cwe.pages(project_id,path,title,description,indexable) SELECT project,path,title,description,indexable FROM jsonb_to_recordset($1::jsonb) AS p(project uuid,path text,title text,description text,indexable boolean)', [JSON.stringify(data.pages)]);
-    return { addedProjects: data.projects.length, addedPages: data.pages.length, firstProjectId:data.projects[0].id };
+    return { addedProjects: data.projects.length, addedPages: data.pages.length, firstProjectId:(data.projects.find(p=>!p.details.archivedAt)||data.projects[0]).id };
   });
 }

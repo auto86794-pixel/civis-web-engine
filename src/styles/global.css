@@ -503,3 +503,69 @@ dialog form{padding:26px 30px}
 #deliveryZip:disabled{opacity:.5;cursor:not-allowed}
 .deliveryGrid small{display:block;margin-top:12px;color:#597066}
 @media(max-width:740px){.deliveryGrid{grid-template-columns:minmax(0,1fr)}.deliveryHero{padding:16px}.deliveryHero strong{text-align:left}.deliveryGrid section{padding:15px}}
+
+/* Professional workspace */
+.guideLink{font-size:13px;font-weight:750;color:#16553f;text-decoration:underline;text-underline-offset:4px}
+#proBanner{margin:0 0 20px;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(112deg,#0b352c,#155842);border-radius:18px;padding:26px 30px;display:flex;justify-content:space-between;align-items:center;gap:14px;color:#fff}
+#proBanner:before{content:'';position:absolute;inset:0;z-index:-1;background:url('/nagytemplom.svg') 72% 45%/auto 145% no-repeat;opacity:.29}
+#proBanner h2{color:#fff;font-size:clamp(23px,2.4vw,32px);letter-spacing:-.04em;margin:4px 0}
+#proBanner small{color:#edce9c;font-size:11px;letter-spacing:.15em;font-weight:800}
+#proBanner p{font-size:14px;color:#e3ede8;overflow-wrap:anywhere}
+#proBanner>div{min-width:0}
+#proResume{flex:none;background:#f2d69f;border-color:#f2d69f;color:#163328}
+#proResume:hover{background:#ffebc6}
+#archives{margin-top:20px}
+#archiveCount,.draftLabel{font-weight:750;color:#156247}
+#archiveRows>div,#workNotice,#workError{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 24px}
+#archiveRows>div{justify-content:space-between;border-top:1px solid var(--line)}
+#archiveRows p{color:#58685f;padding:18px 24px}
+#archiveRows div div,#workNotice>div,#workError>span{min-width:0;flex:1;overflow-wrap:anywhere}
+#archiveRows small,#workTime{display:block;color:#54685e}
+#workNotice,#workError{border-radius:14px;background:#fff7e6;border:1px solid #e8cf99;margin:14px 0}
+#workError{background:#fff0eb;color:#863c23;border-color:#e4bfb4}
+#archiveProject{color:#913c24;margin-right:auto}
+#editor[inert]{opacity:.64}
+#draft{overflow-wrap:anywhere}
+.buildBar{gap:9px}
+.buildBar button{font-size:13px}
+#deliveryOpen{background:#153e35;color:#f4d293}
+@media(min-width:801px) and (max-width:1180px){
+ .inside{padding-inline:22px}
+ .headline>div:first-child{flex-basis:100%}
+ #proBanner{padding:21px}
+ .buildBar #draft{order:6;flex-basis:100%}
+ #projectPanel .boxTop{flex-wrap:wrap}
+}
+@media(max-width:800px){
+ .topActions{width:100%;justify-content:space-between;gap:8px}
+ .guideLink{font-size:12px}
+ #proBanner{align-items:flex-start;flex-direction:column;padding:19px}
+ #proBanner:before{background-position:100% 80%;background-size:auto 90%}
+ #proBanner small{font-size:10px}
+ #workNotice,#workError{padding:14px}
+ #workNotice>div,#workError>span{flex-basis:100%}
+ #workNotice button,#workError button{font-size:13px;padding:10px}
+ #projectForm .dialogFoot{flex-wrap:wrap}
+ #projectPanel .boxTop{flex-wrap:wrap}
+ .buildBar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:8px}
+ .buildBar #chooseSite,.buildBar #draft,.buildBar #versionsBtn,.buildBar #deliveryOpen{grid-column:1/-1;width:100%;margin:0}
+ .buildBar button{white-space:normal;min-height:44px;padding:10px 7px}
+ #archiveRows>div{padding:14px}
+ #archiveRows>div>div{min-width:130px}
+ #proResume{max-width:100%}
+ .headline>div:first-child{flex-basis:100%}
+}
+@media(max-width:465px){
+ #projectForm .dialogFoot #archiveProject{width:100%;justify-content:flex-start}
+ .headline .outline,.headline .mainBtn{font-size:13px;padding:10px 12px}
+ .headline{gap:8px}
+ .topActions .online{font-size:11px}
+}
+@media(max-width:520px){
+ .headline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ .headline>div,#newProject,#newPage{grid-column:1/-1}
+ .headline button{width:100%;white-space:normal}
+ .top .crumb{display:none}
+ .topActions .online{font-size:12px}
+ #proBanner:before{opacity:.15}
+}

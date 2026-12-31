@@ -8,7 +8,7 @@ import {files} from '../src/client/render.js';
 const error=(msg,status=400)=>{throw new Problem(status,msg)};
 const stale=()=>error('A projekt másik ablakban változott. Frissítsd az adatokat.',409);
 export async function locked(c,id,rev){
-  const {rows:[p]}=await c.query("SELECT id,revision,details->'site' AS plan,updated_at FROM cwe.projects WHERE id=$1 AND revision=$2 FOR UPDATE",[uuid(id),revision(rev)]);
+  const {rows:[p]}=await c.query("SELECT id,revision,details->'site' AS plan,details#>>'{working,token}' AS token,updated_at FROM cwe.projects WHERE id=$1 AND revision=$2 AND NOT details ? 'archivedAt' FOR UPDATE",[uuid(id),revision(rev)]);
   if(!p)stale();
   if(p.plan)await c.query(`INSERT INTO cwe.design_versions(project_id,rev,theme,plan,created_at)
     SELECT id,revision,details#>>'{site,theme}',details->'site',updated_at FROM cwe.projects
@@ -40,7 +40,7 @@ async function delivery(id,rev){
     FROM cwe.design_reviews WHERE project_id=p.id ORDER BY created_at DESC,id DESC LIMIT 1) r ON true
    LEFT JOIN cwe.design_versions v ON v.project_id=p.id AND v.id=r.chosen AND v.id=ANY(r.versions)
    LEFT JOIN cwe.pages s ON s.project_id=p.id AND s.path='/'
-   WHERE p.id=$1 AND p.revision=$2`,[id,revision(rev)]);
+   WHERE p.id=$1 AND p.revision=$2 AND NOT p.details ? 'archivedAt'`,[id,revision(rev)]);
  if(!row)stale();
  const {draft,approved,domain,title,description,path,indexable,seo_revision,...review}=row;
  const accepted=!!approved&&!row.outdated;
@@ -90,7 +90,7 @@ export async function guest(data,ip){
   const id=uuid(data?.id);
   if(typeof data.password!=='string'||data.password.length>128)denied();
   const c=db();
-  const {rows:[r]}=await c.query('SELECT passhash FROM cwe.design_reviews WHERE id=$1 AND NOT revoked AND expires_at>now()',[id]);
+  const {rows:[r]}=await c.query("SELECT passhash FROM cwe.design_reviews WHERE id=$1 AND NOT revoked AND expires_at>now() AND project_id IN (SELECT id FROM cwe.projects WHERE NOT details ? 'archivedAt')",[id]);
   if(!r)denied();
   const bucket='review-'+createHash('sha256').update(id+'|'+ip).digest('hex');
   const attempt=await c.query(`INSERT INTO cwe.login_limits AS l(bucket,expires_at) VALUES($1,now()+interval '10 minutes')
@@ -103,7 +103,7 @@ export async function guest(data,ip){
   const {rows:versions}=await c.query(`SELECT v.id,v.theme,v.rev,r.decision,r.chosen,r.expires_at,r.decided_at,
     v.plan->>'brand' AS brand,v.plan->>'title' AS headline
     FROM cwe.design_reviews r JOIN cwe.design_versions v ON v.project_id=r.project_id AND v.id=ANY(r.versions)
-    WHERE r.id=$1 AND NOT r.revoked AND r.expires_at>now() ORDER BY v.theme`,[id]);
+    WHERE r.id=$1 AND r.project_id IN (SELECT id FROM cwe.projects WHERE NOT details ? 'archivedAt') AND NOT r.revoked AND r.expires_at>now() ORDER BY v.theme`,[id]);
   if(!versions.length)denied();
   const chosen=versions.find(v=>v.id===(data.version||versions[0].id));
   if(!chosen)denied();
@@ -111,12 +111,12 @@ export async function guest(data,ip){
     if(!data.version||!['approve','changes'].includes(data.decision))error('Válassz műveletet.');
     const text=data.decision==='changes'||data.feedback?.trim()?field(data.feedback,2000,'Visszajelzés',true):'';
     const result=await c.query(`UPDATE cwe.design_reviews SET decision=$2,chosen=$3,feedback=$4,decided_at=now()
-      WHERE id=$1 AND $3::uuid=ANY(versions) AND decision IS NULL AND expires_at>now() AND NOT revoked RETURNING id,decided_at`,[id,data.decision,chosen.id,text]);
+      WHERE id=$1 AND project_id IN (SELECT id FROM cwe.projects WHERE NOT details ? 'archivedAt') AND $3::uuid=ANY(versions) AND decision IS NULL AND expires_at>now() AND NOT revoked RETURNING id,decided_at`,[id,data.decision,chosen.id,text]);
     if(!result.rows.length)error('A link lejárt vagy már érkezett válasz.',409);
     return {ok:true,decided_at:result.rows[0].decided_at};
   }
   const {rows:[v]}=await c.query(`SELECT v.plan FROM cwe.design_versions v JOIN cwe.design_reviews r ON v.project_id=r.project_id
-    AND v.id=ANY(r.versions) WHERE r.id=$1 AND v.id=$2 AND NOT r.revoked AND r.expires_at>now()`,[id,chosen.id]);
+    AND v.id=ANY(r.versions) WHERE r.id=$1 AND r.project_id IN (SELECT id FROM cwe.projects WHERE NOT details ? 'archivedAt') AND v.id=$2 AND NOT r.revoked AND r.expires_at>now()`,[id,chosen.id]);
   if(!v)denied();
   const plan=unpack(v.plan);
   const page=files(plan,{},true,typeof data.route==='string'?data.route:'');

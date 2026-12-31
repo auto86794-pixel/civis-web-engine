@@ -56,7 +56,14 @@ function localBackup() {
 }
 
 export function workspace(initial,request,signedOut) {
-  let state=initial, screen='overview', projectID='', editProject, editPage, pending, toastTimer, busy=false;
+  let archives=[],archivedPages=[];
+  function partition(data){
+    archives=data.projects.filter(p=>p.details.archivedAt);
+    const ids=new Set(archives.map(p=>p.id));
+    archivedPages=data.pages.filter(p=>ids.has(p.project));
+    return {...data,projects:data.projects.filter(p=>!ids.has(p.id)),pages:data.pages.filter(p=>!ids.has(p.project))};
+  }
+  let state=partition(initial), screen='overview', projectID='', editProject, editPage, pending, toastTimer, busy=false;
   const root=$('mount'), marker=$('logout');
   const current=()=>marker.isConnected;
   const projectForm=$('projectForm'), pageForm=$('seoForm'), selector=$('projectSelect');
@@ -79,28 +86,30 @@ export function workspace(initial,request,signedOut) {
       project.details.site={...plan,photo};
     }
   }
-  const studio=builder(data=>run(async()=>{
+  const studio=builder((data,draft)=>run(async()=>{
     studio.lock(true);
     try{
+      data.token=await draft.beforeSave();
       data.site=pack(data.site);await request('site',data);
       if(!current())return;
       projectID=data.id;
       const saved=state.projects.find(x=>x.id===data.id);
-      saved.details={...saved.details,site:data.site};saved.revision++;saved.hasPhoto=!!data.site.photo;
+      saved.details={...saved.details,site:data.site};saved.revision++;saved.hasPhoto=true;saved.hasDraft=false;delete saved.details.pipeline;delete saved.details.readyFor;
       studio.render(state,projectID);
       notice('A weboldaltervet elmentettük.');
     } finally {studio.lock(false)}
   }),notice,hydrate,data=>request('manage',data),async id=>{
     projectID=id;await reload();notice('A másolat elkészült. Ellenőrizd a nyilvános tartalmat és a hivatkozásokat.');
-  });
+  },request);
   function leave(){
     if(screen!=='builder')return true;
     if(!studio.warn())return false;
     projectID=studio.id||projectID;studio.discard();return true;
   }
-  window.addEventListener('beforeunload',e=>{
-    if(current()&&studio.dirty){e.preventDefault();e.returnValue=true}
-  });
+  function beforeUnload(e){
+    if(current()&&studio.unsafe){e.preventDefault();e.returnValue=true}
+  }
+  window.addEventListener('beforeunload',beforeUnload);
   function navigate(to) {
     if(!leave())return;
     screen=to;notice();
@@ -164,6 +173,32 @@ export function workspace(initial,request,signedOut) {
       if(current()&&token===seq&&screen==='overview')flowTimer=setTimeout(syncFlow,60000);
     }
   }
+  function moveProject(p,archived){
+    const text=archived?'Archiválod a projektet? Az ügyféllinkek szünetelnek. A projekt és a mentett vázlat megmarad. Az űrlap nem mentett módosításai kimaradnak.':'Visszaállítod a projektet? A még érvényes, nem visszavont linkek újra elérhetőek lesznek.';
+    if(!confirm(p.name+' · '+text))return;
+    run(async()=>{
+      await request('archive',{id:p.id,revision:p.revision,archived});
+      if(!current())return;
+      $('projectDialog').close();
+      projectID=archived?'':p.id;
+      if(archived)screen='projects';
+      $('search').value='';$('phase').value='';
+      await reload();notice(archived?'A projekt az archívumba került.':'A projekt ismét aktív.');
+    },archived?projectForm:null);
+  }
+  $('archiveProject').onclick=()=>{if(editProject)moveProject(editProject,true)};
+  function renderArchives(){
+    $('archives').hidden=screen!=='projects';
+    if(screen!=='projects')return;
+    $('archiveCount').textContent=archives.length+' projekt';
+    const list=$('archiveRows');list.replaceChildren();
+    if(!archives.length)list.append(tag('p','Archiváláshoz nyisd meg a projektet a ceruza ikonnal, majd válaszd az Archiválás gombot.'));
+    for(const p of archives){
+      const row=tag('div'),desc=tag('div');
+      desc.append(tag('b',p.name),tag('small',p.domain+' · '+date(p.details.archivedAt)+(p.hasDraft?' · Felhővázlat':'')));
+      row.append(desc,action('Visszaállítás',()=>moveProject(p,false),null,'outline'));list.append(row);
+    }
+  }
   function render() {
     if(!current())return;
     const [title,sub]=screens[screen];
@@ -180,6 +215,13 @@ export function workspace(initial,request,signedOut) {
       $('flowCards').replaceChildren();$('flowList').replaceChildren();
       $('flowSync').textContent='Frissítés…';syncFlow();
     }
+    renderArchives();
+    $('proBanner').hidden=screen!=='overview';
+    const drafts=state.projects.filter(p=>p.hasDraft);
+    $('proGreeting').textContent=drafts.length?drafts.length+' folytatható vázlat':'Projektműhely';
+    $('proText').textContent=drafts.length?'Legutóbbi projekt vázlattal · '+drafts[0].name:'A weboldaltervek módosításait külön felhővázlatban őrizzük.';
+    $('proResume').textContent=drafts.length?'Vázlat megnyitása →':'Projektek megnyitása →';
+    $('proResume').onclick=()=>{if(drafts.length){projectID=drafts[0].id;navigate('builder')}else navigate('projects')};
     $('summary').hidden=screen!=='overview';
     $('projectPanel').hidden=!['overview','projects'].includes(screen);
     $('seoPanel').hidden=screen!=='seo';$('backupPanel').hidden=screen!=='backup';
@@ -195,7 +237,7 @@ export function workspace(initial,request,signedOut) {
     $('totalIndex').textContent=state.pages.filter(p=>p.indexable).length;
     $('sessionInfo').textContent='Munkamenet vége · '+shortTime(state.expiresAt);
     $('fromBrowser').hidden=!localBackup();
-    $('export').disabled=!state.projects.length;
+    $('export').disabled=!state.projects.length&&!archives.length;
     if(screen==='seo')renderSEO();
     else if(!building&&screen!=='backup')renderProjects();
   }
@@ -227,6 +269,7 @@ export function workspace(initial,request,signedOut) {
       const initials=p.name.trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toLocaleUpperCase('hu-HU');
       const info=tag('span');
       info.append(tag('b',p.name),tag('small',p.domain));
+      if(p.hasDraft)info.append(tag('small','Felhővázlat','draftLabel'));
       if(p.details?.clientName)info.append(tag('small',p.details.clientName));
       if(p.details?.dueDate)info.append(tag('small','Átadás: '+p.details.dueDate));
       identity.append(tag('i',initials),info);
@@ -261,7 +304,7 @@ export function workspace(initial,request,signedOut) {
   }
 
   function openProject(p){
-    editProject=p;
+    editProject=p;$('archiveProject').hidden=!p;
     projectForm.reset();dialogError(projectForm);
     $('projectHeading').textContent=p?'Projekt szerkesztése':'Új projekt';
     if(p)for(const k of ['name','domain','version','status'])projectForm.elements[k].value=p[k];
@@ -307,7 +350,7 @@ export function workspace(initial,request,signedOut) {
   async function reload() {
     const fresh=await request('read');
     if(!current())return;
-    state=fresh;status(true);render();
+    state=partition(fresh);status(true);render();
   }
   async function run(fn,form){
     if(busy)return;
@@ -413,12 +456,13 @@ export function workspace(initial,request,signedOut) {
   };
   $('export').onclick=()=>run(async()=>{
     await reload();
-    for(const project of state.projects)await hydrate(project);
-    const projects=state.projects.map(p=>{
+    const all=[...state.projects,...archives];
+    for(const project of all)await hydrate(project);
+    const projects=all.map(p=>{
       const {sentReview,readyFor,...details}=p.details;
-      return {...p,details};
+      const {hasDraft,...clean}=p;return {...clean,details};
     });
-    const data={version:'2.9.0',savedAt:new Date().toISOString(),projects,pages:state.pages};
+    const data={version:'3.0.0',savedAt:new Date().toISOString(),projects,pages:[...state.pages,...archivedPages]};
     const link=document.createElement('a');
     const name='civis-engine-'+data.savedAt.slice(0,10);
     const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
@@ -439,4 +483,5 @@ export function workspace(initial,request,signedOut) {
     notice(split?'A ZIP-ben projektenként külön JSON-fájlt találsz.':'A JSON-mentés elkészült.');
   });
   render();
+  return ()=>{clearTimeout(flowTimer);seq++;studio.discard();window.removeEventListener('beforeunload',beforeUnload)};
 }
