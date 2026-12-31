@@ -32,6 +32,22 @@ import Media from './Media.astro';
       <label>Sablon<select name="theme"><option value="A">A · Modern</option><option value="B">B · Prémium</option></select></label>
       <button id="demo" class="outline" type="button">PénzRadar minta betöltése</button>
       <label>Nyilvános márkanév<input name="brand" maxlength="80" required placeholder="Az oldalon megjelenő név"/></label>
+      <details id="premiumPanel">
+        <summary>Prémium látványtervező</summary>
+        <label class="switch"><input id="premiumSwitch" type="checkbox"/> Prémium megjelenés</label>
+        <small>Bekapcsoláskor az A sablon íves, a B teljes szélességű nyitóképet kap, ha már van fotó. Az elrendezést a Nyitóképernyőben módosíthatod.</small>
+        <div id="premiumOptions" hidden>
+          <label class="switch"><input id="pro-header" type="checkbox"/> Kiemelt fejléc és kapcsolatgomb</label>
+          <label>Gombfelirat<input id="pro-label" maxlength="40"/></label>
+          <label class="switch"><input id="pro-arch" type="checkbox"/> Íves kép osztott nézetben</label>
+          <label>Háttér<select id="pro-gradient"><option value="off">Sablon szerint</option><option value="soft">Finom színátmenet</option><option value="rings">Színátmenet és körívek osztott nézetben</option></select></label>
+          <label class="switch"><input id="pro-cards" type="checkbox"/> Főoldali szolgáltatáskártyák</label>
+          <small>A kártyák képét, szövegét és gombját a Menü és tartalmi blokkok részben állítsd be.</small>
+          <details><summary>Kártyák ikonjai</summary><div id="pro-icons"></div></details>
+          <label>E-mailes témaválasztó<textarea id="pro-topics" rows="5" placeholder="Egy téma soronként"></textarea></label>
+          <small>Legfeljebb 12 téma, soronként 70 karakter. Üresen kikapcsol. Szükséges a kapcsolati e-mail. A levél csak az exportban nyílik meg, küldés a látogató levelezőjéből.</small>
+        </div>
+      </details>
       <details id="identityPanel">
         <summary>Arculat és navigáció</summary>
         <small>Színpaletták</small>

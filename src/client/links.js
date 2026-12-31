@@ -81,14 +81,14 @@ export function anchor(s,url,label,css,preview,esc){
     'href="'+esc(url)+'"'+(web(url)?' target="_blank" rel="noopener noreferrer"':'');
   return '<a class="'+css+'" '+attr+'>'+esc(label)+'</a>';
 }
-export function footer(s,preview,esc){
+export function footer(s,preview,esc,topics=''){
   const links=group=>Object.entries(group).filter(([k])=>s[k]?.trim()).map(([k,label])=>anchor(s,s[k],label,'footLink',preview,esc)).join('');
   const social=links(socials),info=links(legal);
   const phone=validPhone(s.phone||'')?anchor(s,'tel:'+s.phone.replace(/[^+\d]/g,''),s.phone,'reach',preview,esc):'';
   const email=s.email?anchor(s,'mailto:'+s.email,s.email,'reach',preview,esc):'';
   return `<footer id="contact"><div class="wrap foot">
     <div><h2>${esc(s.contact)}</h2><p>${esc(s.message)}</p>${email}${phone}${s.address?`<p>${esc(s.address)}</p>`:''}</div>
-    <div class="footSide">${s.footnote?`<p>${esc(s.footnote)}</p>`:''}${social?`<div class="social">${social}</div>`:''}</div>
+    <div class="footSide">${topics}${s.footnote?`<p>${esc(s.footnote)}</p>`:''}${social?`<div class="social">${social}</div>`:''}</div>
     <div class="endline">${s.copyright?`<span>${esc(s.copyright)}</span>`:''}${info}<a href="#top">↑ Vissza</a></div>
   </div></footer>`;
 }

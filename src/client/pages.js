@@ -39,11 +39,11 @@ export function routes(s){
   if(!posts.length)return list;
   return [...list,{kind:'blog',slug:'tudastar',menu:'Tudástár',title:'Tudástár',intro:'',seoTitle:'Tudástár – '+s.brand,description:posts.map(p=>p.title).join(' · ').slice(0,250),indexable:posts.some(p=>p.indexable),blocks:[]}];
 }
-export function navPages(s,slug,esc){
+export function navPages(s,slug,esc,home=true){
   const list=routes(s);
   if(!list.length)return '';
   const link=(key,label)=>`<a data-route="${esc(key)}" href="${esc(key||'index')}.html"${key===slug?' aria-current="page"':''}>${esc(label)}</a>`;
-  return link('','Főoldal')+list.filter(p=>!p.parent&&p.kind!=='post').map(p=>{
+  return (home?link('','Főoldal'):'')+list.filter(p=>!p.parent&&p.kind!=='post').map(p=>{
     const children=list.filter(x=>x.parent&&x.parent===p.slug);
     if(!children.length)return link(p.slug,p.menu);
     return `<details class="submenu"><summary>${esc(p.menu)}</summary><div>${link(p.slug,p.menu)}${children.map(c=>link(c.slug,c.menu)).join('')}</div></details>`;

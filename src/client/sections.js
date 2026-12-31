@@ -1,3 +1,4 @@
+import {icon} from './premium.js';
 import {kitHTML} from './kits.js';
 import {anchor} from './links.js';
 const path=(kind,i)=>'images/'+kind+'-'+(i+1)+'.jpg';
@@ -17,7 +18,7 @@ export function sections(s,preview,esc,prefix=''){
   const blocks=s.blocks.map((b,i)=>{
     if(b.hidden)return '';
     number++;
-    const text=`<small>${prefix?'0'+number:'0'+number+' / '+esc(b.menu)}</small><h2>${esc(b.title)}</h2><p>${esc(b.body)}</p>${b.cta?anchor(s,b.url,b.cta,'cta',preview,esc):''}`;
+    const text=`${s.premium?.cards&&!b.kit?icon(b,i):''}<small>${prefix?'0'+number:'0'+number+' / '+esc(b.menu)}</small><h2>${esc(b.title)}</h2><p>${esc(b.body)}</p>${b.cta?anchor(s,b.url,b.cta,'cta',preview,esc):''}`;
     if(b.kit)return `<article id="b${i}" class="kit ${esc(b.kit.kind)}">${text}${kitHTML(b,esc,(photo,j)=>img(photo,'csapat-'+(i+1),j))}</article>`;
     if(!b.image)return `<article id="b${i}">${text}</article>`;
     const auto=count++%2?'right':'left';

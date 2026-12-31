@@ -1,4 +1,10 @@
 export function bindMenu(doc){
+ const select=doc?.getElementById('mailTopic'),draft=doc?.getElementById('mailDraft');
+ if(select&&draft?.hasAttribute('href')){
+   const address=draft.getAttribute('href').split('?')[0];
+   const update=()=>{draft.href=address+'?subject='+encodeURIComponent(select.value)+'&body='+encodeURIComponent('Üdvözlöm!\n\nÉrdeklődni szeretnék a következő témában – '+select.value+'.\n\nKöszönettel,\n')};
+   select.onchange=update;update();
+ }
  const bar=doc?.querySelector('header'),nav=bar?.querySelector('nav');
  if(!nav)return;
  const btn=nav.querySelector('.menuButton');

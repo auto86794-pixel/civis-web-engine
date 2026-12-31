@@ -1,3 +1,4 @@
+import {premiumData} from './premium.js';
 import {artKeys} from './industryArt.js';
 import {identityData} from './identity.js';
 import {kitData} from './kits.js';
@@ -37,6 +38,7 @@ export function validate(s){
   check(Array.isArray(s.blocks)&&s.blocks.length>0&&s.blocks.length<=9);
   out.blocks=s.blocks.map(b=>({menu:read(b,'menu',40,true),title:read(b,'title',120,true),body:read(b,'body',2000)}));
   layoutData(s,out);
+  premiumData(s,out);
   identityData(s,out);
   if(s.industry!==undefined){check(artKeys.includes(s.industry));out.industry=s.industry}
   if(s.heroCenter===true)out.heroCenter=true;

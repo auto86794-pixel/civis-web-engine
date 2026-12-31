@@ -1,3 +1,4 @@
+import {premiumEditor} from './premiumEditor.js';
 import {draftSession} from './drafts.js';
 import {deliveryDesk} from './deliveryDesk.js';
 import {identityEditor} from './identityEditor.js';
@@ -181,6 +182,7 @@ export function builder(save,notice,hydrate,manage,copied,request){
       list.append(box);
     });
     $('addBlock').disabled=s.blocks.length>=9;
+    premiumEditor(s,redraw);
     identityEditor(s,projects,p.id,redraw);
     kitDesk(s,route,redraw);
     mediaDesk(s,redraw,change);

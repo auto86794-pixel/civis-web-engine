@@ -1,10 +1,14 @@
-# Cívis Web Engine 3.0.0 Professional
+# Cívis Web Engine 3.1.0 Professional
 
-## Frissítés 2.9.0-ról
+## Prémium látványtervező
+
+Az Építőben a márkanév alatt kapcsolható be. Az új kezelőszervek használatát a beépített kézikönyv 02. fejezete részletezi. A mintaprojekt mindkét tervét külön kell bekapcsolni és új változatként menteni. A korábbi változatokat a rendszer megőrzi. Az új tervek szerkesztéséhez legalább a 3.1.0 kiadást használd. A korábbi kód mentéskor elhagyhatja az új prémium mezőket.
+
+## Frissítés 3.0.0-ról
 
 1. Mentsd kézzel a szerkesztett terveket, majd töltsd le az Adatmentés menüben a mentést. Az összes régi szerkesztőfület zárd be.
 2. Másold a teljes csomag tartalmát felülírással a projekt gyökerébe. Tartsd meg a .git mappát és a helyi változókat.
-3. Ha a 2.9.0 működik a 001–004 adatbázis-bővítésekkel, nincs új SQL vagy környezeti változó. A frissített db:setup parancs új telepítéskor már a 004-es bővítést is futtatja.
+3. Ha a 3.0.0 működik a 001–004 adatbázis-bővítésekkel, nincs új SQL vagy környezeti változó. A frissített db:setup parancs új telepítéskor már a 004-es bővítést is futtatja.
 
 ```cmd
 cd /d F:\Civis-web-engine
@@ -16,7 +20,7 @@ Sikeres ellenőrzés után
 
 ```cmd
 git add README.md package.json package-lock.json api public scripts server src tests
-git commit -m "Civis Web Engine 3.0.0 - Professional"
+git commit -m "Civis Web Engine 3.1.0 - Premium latvanytervezo"
 git push origin main
 ```
 
