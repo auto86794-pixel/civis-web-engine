@@ -1,3 +1,5 @@
+import {identityEditor} from './identityEditor.js';
+import {bindMenu} from './navigation.js';
 import {kitDesk,kitEditor} from './kitEditor.js';
 import {animateStats} from './kits.js';
 import {unpack} from './media.js';
@@ -100,6 +102,7 @@ export function builder(save,notice,hydrate,manage,copied){
     const scroll=resetScroll?0:frame.contentWindow?.scrollY||0;resetScroll=false;
     const activePage=route?s.subpages?.find(p=>p.slug===route):s;
     frame.onload=()=>{
+      bindMenu(frame.contentDocument);
       animateStats(frame.contentDocument);
       if(frame.contentDocument)bindPreview(frame.contentDocument,activePage,redraw);
       frame.contentWindow?.scrollTo(0,scroll);
@@ -151,6 +154,7 @@ export function builder(save,notice,hydrate,manage,copied){
       list.append(box);
     });
     $('addBlock').disabled=s.blocks.length>=9;
+    identityEditor(s,projects,p.id,redraw);
     kitDesk(s,route,redraw);
     mediaDesk(s,redraw,change);
   }
@@ -174,10 +178,12 @@ export function builder(save,notice,hydrate,manage,copied){
   }
   picker.onchange=()=>{if(warn())open(picker.value);else picker.value=p.id};
   form.oninput=e=>{
-    if(e.target.type==='file'||['approveSite','pageChoice'].includes(e.target.id))return;
+    if(e.target.closest('#lookLibrary')||e.target.type==='file'||['approveSite','pageChoice'].includes(e.target.id))return;
     const k=e.target.name;
     if(k==='theme'){s.theme=e.target.value;Object.assign(s,themes[s.theme]);inputs()}
     else if(k)s[k]=e.target.value;
+    if(['ink','accent','paper'].includes(k))for(const b of $('paletteGrid').children)b.setAttribute('aria-pressed','false');
+    if(k==='font'){s.look.pair='base';$('look-pair').value='base'}
     if(k==='layout'){s.heroCenter=false;$('centerHero').checked=false;showPhoto()}
     change();
   };

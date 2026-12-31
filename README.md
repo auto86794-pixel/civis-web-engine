@@ -1,3 +1,41 @@
+# Cívis Web Engine 2.4.0 • Arculat és navigáció
+
+## Frissítés 2.3.0-ról
+
+Készíts mentést az Adatmentés menüben, majd zárd be a régi szerkesztőfüleket. A ZIP tartalmát másold a projekt gyökerébe felülírással. A .git mappát és a helyi környezeti változókat tartsd meg. A meglévő adatbázishoz nincs új SQL és nincs szükség új Vercel-változóra.
+
+```cmd
+cd /d F:\Civis-web-engine
+set ASTRO_TELEMETRY_DISABLED=1
+npm ci && npm test && npm run build
+```
+
+Sikeres build után futtasd a feltöltést.
+
+```cmd
+git add README.md package.json package-lock.json public src tests
+git commit -m "Civis Web Engine 2.4.0 - Arculat es navigacio"
+git push origin main
+```
+
+A telepítés után frissíts Ctrl + F5-tel. A korábbi terveket az új szerkesztő megnyitja. Régi szerkesztőfülből ne ments rá új tervre.
+
+## Első próba
+
+1. Nyisd meg az Építőben a tesztprojektet, majd az **Arculat és navigáció** részt. A hat paletta a három arculati színt módosítja. A blokkok egyedileg beállított hátterei változatlanok maradnak.
+2. Válassz betűpárosítást, sarokformát, árnyékot, gombstílust, fejlécet és láblécet. Az eredeti címbetű módosítása visszakapcsolja az alap betűpárosítást. A sablon arculatának visszaállítása az A vagy B alapértékeit hozza vissza, a tartalmat és a tárolt arculatokat megtartja.
+3. A mobilmenü alapból aktív, 780 képpont szélességig jelenik meg. Az előnézet saját szélessége számít. Rögzített fejlécet külön kapcsolhatsz be. A szakaszmenüben ellenőrizd, hogy görgetés után látszik-e a cím. Az Escape bezárja az almenüt, majd a mobilmenüt.
+4. A **Saját arculatok** alatt adj meg egy nevet, válaszd a **Hozzáadás a listához**, majd a **Terv mentése** gombot. Azonos név esetén a rendszer megerősítést kér a frissítéshez.
+5. Nyiss meg egy másik projektet. A Saját arculatok listájából válaszd ki az előző projekt arculatát, majd kattints az **Alkalmazás** gombra. A sablon, logó, ügyféladatok, fotók és szövegek megmaradnak. A módosítások véglegesítéséhez mentsd a céltervet.
+
+Tervenként 12 névvel ellátott arculat tárolható. A lista a terv része, ezért az elérhető arculatok a projektek aktuális mentett állapotát követik. Ha külön példányt szeretnél, add hozzá a célterv listájához is. Az alkalmazott színek és beállítások később külön módosíthatók. A belső arculatnevek kimaradnak az ügyféloldalból.
+
+A Manrope latin és magyar ékezetes karaktereit a weboldal ZIP a CSS-be ágyazva tartalmazza. A hozzá tartozó Manrope-OFL.txt fájlt is add át. A Georgia, Palatino és Arial a készülék betűkészleteiből töltődik be, hiányuk esetén a böngésző helyettesítő betűtípust használ.
+
+## Korábbi verziók
+
+Az alábbi telepítési parancsok a korábbi kiadásokra vonatkoznak.
+
 # Cívis Web Engine 2.3.0 • Szakaszkönyvtár
 
 ## Frissítés 2.2.0-ról

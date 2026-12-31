@@ -1,3 +1,4 @@
+import {identityData} from './identity.js';
 import {kitData} from './kits.js';
 import {mediaData,pack,unpack,limit} from './media.js';
 import {layoutData} from './layout.js';
@@ -35,6 +36,7 @@ export function validate(s){
   check(Array.isArray(s.blocks)&&s.blocks.length>0&&s.blocks.length<=9);
   out.blocks=s.blocks.map(b=>({menu:read(b,'menu',40,true),title:read(b,'title',120,true),body:read(b,'body',2000)}));
   layoutData(s,out);
+  identityData(s,out);
   if(s.heroCenter===true)out.heroCenter=true;
   function picture(image){
     const src=read(image,'src',106000,true);

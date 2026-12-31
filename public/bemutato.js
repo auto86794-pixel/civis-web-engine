@@ -37,7 +37,7 @@ async function show(target,route=''){
     }
     if(sheet)URL.revokeObjectURL(sheet);
     sheet=URL.createObjectURL(new Blob([data.css],{type:'text/css'}));
-    $('preview').onload=()=>{animateStats($('preview').contentDocument);$('preview').contentDocument?.addEventListener('click',e=>{
+    $('preview').onload=()=>{window.civisMenu?.($('preview').contentDocument);animateStats($('preview').contentDocument);$('preview').contentDocument?.addEventListener('click',e=>{
       const a=e.target.closest('a[data-route]');
       if(a){e.preventDefault();show(version,a.dataset.route)}
     });};

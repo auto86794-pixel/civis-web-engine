@@ -50,8 +50,8 @@ export function sectionStyles(a){
   .thumb span{position:absolute;bottom:14px;right:14px;background:#10202acc;color:white;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font-size:21px}
   .thumb:hover span{background:#10202a}
   .slide{display:none;position:fixed;inset:0;z-index:5;background:#071219f7;color:white;padding:12px 4vw;overflow:auto}
-  .slide:target{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
-  body:has(.slide:target){overflow:hidden}
+  .slide.active,.slide:target{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
+  body:has(.slide.active,.slide:target){overflow:hidden}
   .slide img{width:100%;height:100%;min-height:0;object-fit:contain}
   .slideTools{display:flex;justify-content:space-between;align-items:center;gap:14px}
   .slideTools a{padding:10px 16px;flex-shrink:0;background:#ffffff1a;border-radius:6px}

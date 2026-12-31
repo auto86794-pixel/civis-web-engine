@@ -24,6 +24,24 @@ import Media from './Media.astro';
       <label>Sablon<select name="theme"><option value="A">A · Modern</option><option value="B">B · Prémium</option></select></label>
       <button id="demo" class="outline" type="button">PénzRadar minta betöltése</button>
       <label>Nyilvános márkanév<input name="brand" maxlength="80" required placeholder="Az oldalon megjelenő név"/></label>
+      <details id="identityPanel">
+        <summary>Arculat és navigáció</summary>
+        <small>Színpaletták</small>
+        <div id="paletteGrid"></div>
+        <div id="lookOptions"></div>
+        <button id="lookReset" type="button" class="linkBtn">Sablon arculatának visszaállítása</button>
+        <details id="lookLibrary">
+          <summary>Saját arculatok</summary>
+          <label>Arculat neve<input id="lookName" maxlength="60" placeholder="Például Balatoni nyár"/></label>
+          <button type="button" class="outline" id="keepLook">Hozzáadás a listához</button>
+          <label>Mentett arculatok<select id="savedLooks"></select></label>
+          <div id="savedPreview"></div>
+          <button type="button" class="mainBtn" id="useLook">Alkalmazás</button>
+          <button type="button" class="linkBtn" id="removeLook" hidden>Eltávolítás</button>
+          <small>A színek, betűk, stílusok és a navigáció beállításai kerülnek át. A tartalom és a logó megmarad.</small>
+        </details>
+        <small id="lookStatus" role="status"></small>
+      </details>
       <details><summary>Színek, betűtípus és logó</summary>
         <div class="swatches">
           <label>Alapszín<input type="color" name="ink"/></label>

@@ -371,3 +371,13 @@ dialog form{padding:26px 30px}
 .kitFields{margin-block:12px;padding:8px 10px;border-radius:10px;background:#f3f6f1}
 .kitFields .switch{font-size:13px}.kitRow{margin-top:12px}.kitRow summary{overflow-wrap:anywhere}
 .kitRow img{max-width:100%;max-height:160px;display:block;margin:auto}
+#paletteGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#paletteGrid .palette{display:grid;gap:6px;min-width:0;border:1px solid #d5dfd9;padding:8px;border-radius:10px;background:white;text-align:left;cursor:pointer;color:#143a2f;font-size:13px;font-weight:650}
+#paletteGrid .palette[aria-pressed=true],#paletteGrid .palette:hover{border-color:#10543e;box-shadow:inset 0 0 0 1px #10543e}
+#paletteGrid svg,#savedPreview svg{width:100%;height:auto;border-radius:5px;display:block}
+#lookLibrary button{margin-top:9px}
+#lookLibrary .outline{width:100%}
+#savedPreview svg{margin-top:12px;max-width:160px}
+#identityPanel .switch{font-size:13px}
+#identityPanel select{min-width:0}
+#identityPanel #lookStatus{font-weight:bold;overflow-wrap:anywhere}
