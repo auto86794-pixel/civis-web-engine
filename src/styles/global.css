@@ -381,3 +381,31 @@ dialog form{padding:26px 30px}
 #identityPanel .switch{font-size:13px}
 #identityPanel select{min-width:0}
 #identityPanel #lookStatus{font-weight:bold;overflow-wrap:anywhere}
+#industryDialog{width:min(1160px,96vw);max-height:93dvh;overflow:auto;background:#f8f8f4}
+#industryForm{gap:16px}
+#sectorBrowse p,#sectorDetail small{font-size:14px;line-height:1.55;color:#50645c}
+#sectorGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.sectorCard{display:block;text-align:left;background:#fff;border:1px solid #dfe4dd;border-radius:15px;overflow:hidden;padding:0;cursor:pointer;color:#143a2f}
+.sectorCard:hover,.sectorCard:focus-visible{box-shadow:0 6px 24px #102e261a;border-color:#1b684e}
+.sectorArt{display:flex;align-items:center;padding:18px;gap:8px;aspect-ratio:2.1;background:var(--dark);color:var(--glow)}
+.sectorArt b{font:normal clamp(21px,2.1vw,30px)/1.08 Georgia,serif;letter-spacing:-.03em;max-width:49%;overflow-wrap:break-word}
+.sectorArt svg{width:48%;margin-left:auto}
+.sectorCaption,.sectorBar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:13px;font-size:14px;font-weight:700}
+.sectorCard[data-key=estate]{--dark:#0d4035;--glow:#e7c181}
+.sectorCard[data-key=finance]{--dark:#112f50;--glow:#f3d9a6}
+.sectorCard[data-key=auto]{--dark:#222933;--glow:#b8c5d1}
+.sectorCard[data-key=build]{--dark:#242d32;--glow:#f48d39}
+.sectorCard[data-key=beauty]{--dark:#643d48;--glow:#eab5bc}
+.sectorCard[data-key=office]{--dark:#521c31;--glow:#eed3a5}
+#sectorDetail{display:grid;grid-template-columns:260px minmax(0,1fr);gap:22px}
+#sectorDetail[hidden]{display:none}
+#sectorDetail aside{display:grid;align-content:start;gap:13px;min-width:0}
+#sectorDetail aside .linkBtn{justify-self:start;padding:4px 0}
+#sectorDetail h3{margin:0}
+.sectorStage{min-width:0;background:#e6ebe6;border-radius:12px;overflow:hidden;border:1px solid #d9e2dd}
+.sectorBar{background:white}
+#sectorPreview{display:block;border:none;background:white;width:100%;height:clamp(470px,67dvh,740px);margin:auto}
+#sectorPreview.narrow{max-width:390px}
+.headline{flex-wrap:wrap;gap:12px}.headline>div:first-child{flex:1;min-width:min(100%,260px)}
+@media(max-width:930px){#sectorGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){#sectorDetail{grid-template-columns:minmax(0,1fr)}.sectorStage{grid-row:1}#sectorPreview{height:45dvh}#sectorGrid{grid-template-columns:1fr}.sectorArt{aspect-ratio:2.8}.sectorArt svg{max-height:100px}}

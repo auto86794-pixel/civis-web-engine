@@ -161,6 +161,6 @@ export async function importData(input) {
   return transaction(async client => {
     await client.query('INSERT INTO cwe.projects(id,name,domain,version,status,details) SELECT id,name,domain,version,status,details FROM jsonb_to_recordset($1::jsonb) AS p(id uuid,name text,domain text,version text,status text,details jsonb)', [JSON.stringify(data.projects)]);
     if (data.pages.length) await client.query('INSERT INTO cwe.pages(project_id,path,title,description,indexable) SELECT project,path,title,description,indexable FROM jsonb_to_recordset($1::jsonb) AS p(project uuid,path text,title text,description text,indexable boolean)', [JSON.stringify(data.pages)]);
-    return { addedProjects: data.projects.length, addedPages: data.pages.length };
+    return { addedProjects: data.projects.length, addedPages: data.pages.length, firstProjectId:data.projects[0].id };
   });
 }

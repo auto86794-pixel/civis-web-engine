@@ -1,3 +1,4 @@
+import {artKeys} from './industryArt.js';
 import {identityData} from './identity.js';
 import {kitData} from './kits.js';
 import {mediaData,pack,unpack,limit} from './media.js';
@@ -37,6 +38,7 @@ export function validate(s){
   out.blocks=s.blocks.map(b=>({menu:read(b,'menu',40,true),title:read(b,'title',120,true),body:read(b,'body',2000)}));
   layoutData(s,out);
   identityData(s,out);
+  if(s.industry!==undefined){check(artKeys.includes(s.industry));out.industry=s.industry}
   if(s.heroCenter===true)out.heroCenter=true;
   function picture(image){
     const src=read(image,'src',106000,true);

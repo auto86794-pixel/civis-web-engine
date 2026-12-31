@@ -1,4 +1,5 @@
 ---
+import Industries from './Industries.astro';
 import Builder from './Builder.astro';
 import Icon from './Icon.astro';
 const navigation = [
@@ -27,6 +28,7 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
   <div class="inside">
     <div id="notice" role="status" hidden></div>
     <div class="headline"><div><h1 id="pageTitle" tabindex="-1">Áttekintés</h1><p id="subtitle"></p></div>
+      <button class="outline" type="button" id="industryOpen">Iparági sablonok</button>
       <button class="mainBtn" id="newProject"><Icon name="Plus" size={19}/>Új projekt</button>
       <button class="mainBtn" id="newPage" hidden><Icon name="Plus" size={19}/>Új SEO-oldal</button>
     </div>
@@ -77,9 +79,10 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
       </div>
       <p class="note"><Icon name="Info" size={17}/>A fájl ügyféladatokat tartalmazhat. Tárold biztonságos helyen. 3 MB felett a mentés ZIP-be kerül. A kicsomagolt JSON-fájlokat egyenként töltheted be.</p>
     </section>
-    <footer class="panelFooter"><span>Cívis Web Engine · v2.4.0</span><span id="sessionInfo"></span></footer>
+    <footer class="panelFooter"><span>Cívis Web Engine · v2.5.0</span><span id="sessionInfo"></span></footer>
   </div>
 </main>
+<Industries/>
 <dialog id="projectDialog" aria-labelledby="projectHeading">
   <form id="projectForm">
     <div class="dialogHead"><h2 id="projectHeading">Új projekt</h2><button class="iconBtn close" type="button" aria-label="Bezárás"><Icon name="X"/></button></div>

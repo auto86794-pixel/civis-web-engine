@@ -1,3 +1,44 @@
+# Cívis Web Engine 2.5.0 • Iparági sablonok
+
+## Frissítés 2.4.0-ról
+
+Készíts mentést az Adatmentés menüben, majd zárd be a régi szerkesztőfüleket. A ZIP tartalmát másold a projekt gyökerébe felülírással. A .git mappát és a helyi változókat tartsd meg. A meglévő 2.4.0 adatbázishoz új SQL és Vercel-változó nem szükséges.
+
+```cmd
+cd /d F:\Civis-web-engine
+set ASTRO_TELEMETRY_DISABLED=1
+npm ci && npm test && npm run build
+```
+
+Sikeres build után futtasd a feltöltést.
+
+```cmd
+git add README.md package.json package-lock.json server src tests
+git commit -m "Civis Web Engine 2.5.0 - Iparagi sablonok"
+git push origin main
+```
+
+A telepítés után frissíts Ctrl + F5-tel. A 2.5.0 megnyitja a korábbi terveket. Régi szerkesztőfülből ne ments rá új tervre.
+
+## Első próba
+
+1. Nyisd meg az Áttekintés, a Projektek vagy az Építő nézetben az **Iparági sablonok** ablakot. Hat mintából választhatsz. A böngészés nem ment adatokat.
+2. Próbáld ki az Ingatlanközvetítő sablont. A színvilág smaragdzöld és arany, a szöveg Debrecenre és környékére készült. A Mobil kapcsolóval keskeny előnézetre válthatsz. A Menü gomb alatt nyisd le a Szolgáltatások menüt, majd nézd meg az Ingatlaneladás oldalt.
+3. Adj meg saját projektnevet és egyedi domaint. Belső próbára például a ligetsor-demo.test cím használható, ha még nincs ilyen projekted. A cím megadása nem foglal domaint és nem telepít weboldalt. A név induláskor a nyilvános márkanév is lesz. Az e-mail megadása opcionális. A kitöltött cím a weboldal láblécében nyilvánosan megjelenik.
+4. Az **Új projekt létrehozása** a projektet, a tervet és a főoldali SEO-adatokat egy műveletben menti, majd megnyitja az Építőt. Meglévő projektre nem tölthető rá a minta. A mentetlen módosításokat előbb mentsd. Már használt domain esetén válassz másik címet.
+5. Az új weboldal nyolc HTML-fájlból áll. A főoldal mellett szolgáltatási áttekintőt, három részletes szolgáltatásoldalt, bemutatkozást, egy cikket és az automatikus Tudástárat tartalmazza. A három szolgáltatás az almenüből is elérhető. A nyitóképernyő saját vektorgrafikát kapott, amit a Médiatárból fotóra cserélhetsz.
+6. Az arculat helyben szerkeszthető, és a Saját arculatok alatt másik projekthez is kiválasztható. A főoldali SEO-címet és leírást a SEO-oldalak / bejegyzésében, az aloldalak adatait az Építőben ellenőrizd. Mindegyik oldal noindex állapotból indul.
+
+## Ügyfélbemutató és átadás
+
+A hat márkanév, a szolgáltatások és a magyar szövegek szerkeszthető minták. A pénzügyi sablon külön PénzRadar-minta, nem olvassa be a korábbi projekt fotóit. Az ügyvédi és könyvelőirodai minta közös, két külön szolgáltatási oldallal. Csak az ügyfél által ténylegesen nyújtott szolgáltatásokat hagyd meg.
+
+A kapcsolatfelvételi gomb a lábléchez vezet. Kiadás előtt állíts be valós elérhetőséget. A levélküldő űrlap külön kapcsolható be az adatkezelési és kiszolgálói beállítások után. A kiadási ellenőrzőlistán nézd át a szövegeket, a képeket és a tényleges domaint. A nyilvános exportot csak jóváhagyott tartalommal engedélyezd. Az átadandó csomagot az Építő Weboldal ZIP gombjával készítsd el.
+
+## Korábbi verziók
+
+Az alábbi telepítési parancsok a korábbi kiadásokra vonatkoznak.
+
 # Cívis Web Engine 2.4.0 • Arculat és navigáció
 
 ## Frissítés 2.3.0-ról
