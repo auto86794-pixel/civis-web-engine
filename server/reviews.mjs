@@ -3,6 +3,7 @@ import {randomBytes,createHash} from 'node:crypto';
 import {db,transaction} from './database.mjs';
 import {Problem,field,uuid,revision,normalizeDomain} from './records.mjs';
 import {makeHash,verifyPassword} from './password.mjs';
+import {routes} from '../src/client/pages.js';
 import {files} from '../src/client/render.js';
 const error=(msg,status=400)=>{throw new Problem(status,msg)};
 const stale=()=>error('A projekt másik ablakban változott. Frissítsd az adatokat.',409);
@@ -17,6 +18,13 @@ export async function locked(c,id,rev){
 }
 async function alternatives(c,id){
   return (await c.query(`SELECT DISTINCT ON(theme) id,theme,rev FROM cwe.design_versions WHERE project_id=$1 ORDER BY theme,rev DESC`,[id])).rows;
+}
+// During a rolling update the legacy schema must still serve protected links.
+async function trackingReady(c){
+  const result=await c.query(`SELECT count(*)=3 AS ready FROM pg_attribute
+    WHERE attrelid='cwe.design_reviews'::regclass AND NOT attisdropped
+      AND attname IN ('open_count','first_opened_at','last_opened_at')`);
+  return result.rows[0].ready;
 }
 export async function manage(data){
   const id=uuid(data?.id),cmd=data.cmd;
@@ -51,7 +59,8 @@ export async function manage(data){
     }
     const versions=(await c.query('SELECT id,rev,theme,created_at FROM cwe.design_versions WHERE project_id=$1 ORDER BY rev DESC',[id])).rows;
     const notes=(await c.query('SELECT id,body,done FROM cwe.design_notes WHERE project_id=$1 ORDER BY created_at DESC',[id])).rows;
-    const reviews=(await c.query('SELECT id,versions,expires_at,revoked,expires_at<=now() AS expired,decision,feedback,chosen,decided_at FROM cwe.design_reviews WHERE project_id=$1 ORDER BY created_at DESC',[id])).rows;
+    const metrics=await trackingReady(c)?'open_count,first_opened_at,last_opened_at,':'';
+    const reviews=(await c.query(`SELECT id,versions,created_at,${metrics}expires_at,revoked,expires_at<=now() AS expired,decision,feedback,chosen,decided_at FROM cwe.design_reviews WHERE project_id=$1 ORDER BY created_at DESC`,[id])).rows;
     return {created,versions,latest,notes,reviews};
   });
 }
@@ -70,7 +79,8 @@ export async function guest(data,ip){
   if(!attempt.rows.length)error('Túl sok próbálkozás. Várj tíz percet.',429);
   if(!await verifyPassword(data.password,r.passhash))denied();
   await c.query('DELETE FROM cwe.login_limits WHERE bucket=$1',[bucket]);
-  const {rows:versions}=await c.query(`SELECT v.id,v.theme,v.rev,r.decision,r.chosen,r.expires_at
+  const {rows:versions}=await c.query(`SELECT v.id,v.theme,v.rev,r.decision,r.chosen,r.expires_at,r.decided_at,
+    v.plan->>'brand' AS brand,v.plan->>'title' AS headline
     FROM cwe.design_reviews r JOIN cwe.design_versions v ON v.project_id=r.project_id AND v.id=ANY(r.versions)
     WHERE r.id=$1 AND NOT r.revoked AND r.expires_at>now() ORDER BY v.theme`,[id]);
   if(!versions.length)denied();
@@ -80,13 +90,22 @@ export async function guest(data,ip){
     if(!data.version||!['approve','changes'].includes(data.decision))error('Válassz műveletet.');
     const text=data.decision==='changes'||data.feedback?.trim()?field(data.feedback,2000,'Visszajelzés',true):'';
     const result=await c.query(`UPDATE cwe.design_reviews SET decision=$2,chosen=$3,feedback=$4,decided_at=now()
-      WHERE id=$1 AND $3::uuid=ANY(versions) AND decision IS NULL AND expires_at>now() AND NOT revoked RETURNING id`,[id,data.decision,chosen.id,text]);
+      WHERE id=$1 AND $3::uuid=ANY(versions) AND decision IS NULL AND expires_at>now() AND NOT revoked RETURNING id,decided_at`,[id,data.decision,chosen.id,text]);
     if(!result.rows.length)error('A link lejárt vagy már érkezett válasz.',409);
-    return {ok:true};
+    return {ok:true,decided_at:result.rows[0].decided_at};
   }
   const {rows:[v]}=await c.query(`SELECT v.plan FROM cwe.design_versions v JOIN cwe.design_reviews r ON v.project_id=r.project_id
     AND v.id=ANY(r.versions) WHERE r.id=$1 AND v.id=$2 AND NOT r.revoked AND r.expires_at>now()`,[id,chosen.id]);
   if(!v)denied();
-  const page=files(unpack(v.plan),{},true,typeof data.route==='string'?data.route:'');
-  return {versions,selected:chosen.id,html:page['index.html'],css:page['style.css']};
+  const plan=unpack(v.plan);
+  const page=files(plan,{},true,typeof data.route==='string'?data.route:'');
+  // The initial password submission has no target version. Browsing uses explicit IDs.
+  if(!data.version&&!data.route&&!data.cmd&&await trackingReady(c)){
+    const counted=await c.query(`UPDATE cwe.design_reviews SET open_count=open_count+1,
+      first_opened_at=coalesce(first_opened_at,statement_timestamp()),
+      last_opened_at=greatest(last_opened_at,statement_timestamp())
+      WHERE id=$1 AND NOT revoked AND expires_at>now() RETURNING id`,[id]);
+    if(!counted.rows.length)denied();
+  }
+  return {versions,selected:chosen.id,pages:['Főoldal',...routes(plan).map(p=>p.title)],html:page['index.html'],css:page['style.css']};
 }

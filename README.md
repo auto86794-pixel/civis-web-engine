@@ -1,3 +1,36 @@
+# Cívis Web Engine 2.7.0 • Ügyfélbemutató
+
+## Frissítés 2.6.0-ról
+
+Készíts mentést az Adatmentés menüben. Zárd be a szerkesztőt, majd másold a csomag tartalmát felülírással a projekt gyökerébe. Tartsd meg a .git mappát és a helyi környezeti változókat.
+
+A számlálóhoz a civis-web-engine adatbázisban szükséges a sql/004_review_opens.sql bővítés. A fájl többször futtatható. Csak három oszlopot ad a cwe.design_reviews táblához. Ha már telepítetted, nincs további SQL-teendő. Új telepítésnél a 001–004 fájlokat sorrendben futtasd. A 004 nélkül a bemutató és a válaszadás tovább működik, a mérés szünetel. Nem kell új Vercel-változó.
+
+```cmd
+cd /d F:\Civis-web-engine
+set ASTRO_TELEMETRY_DISABLED=1
+npm ci && npm test && npm run build
+```
+
+Sikeres build után
+
+```cmd
+git add README.md package.json package-lock.json public server sql src tests
+git commit -m "Civis Web Engine 2.7.0 - Ugyfelbemutato"
+git push origin main
+```
+
+## Bemutató és döntés
+
+1. Az Építőben válassz tesztprojektet. Mentsd el az A, majd a B sablont is. Az egyes változatokból a legutolsó mentés osztható meg.
+2. Válaszd a **Változatok és ügyfélbemutató** gombot, majd az **A és B együtt** lehetőséget. Hozz létre egy rövid lejáratú védett linket. A jelszó csak egyszer jelenik meg. A linket és a jelszót külön csatornán add át.
+3. Belépés után az **Összehasonlítás** gomb két tervet mutat. Keskeny kijelzőn egymás alatt látszanak. Mindkét terv külön bejárható. A nézetek 1280, 768 és 390 képpont szélességet szimulálnak, a rendelkezésre álló helyhez igazítva.
+4. A megfelelő terv saját visszajelző gombját használd. A módosításkéréshez megjegyzés szükséges. Egy linkhez egy végleges válasz rögzíthető. Új körhöz készíts új linket. A döntés nem publikálja a weboldalt.
+5. Az adminban nyisd meg újra a bemutató ablakát az adatok frissítéséhez. A mérés kezdetétől minden sikeres jelszavas megnyitás számít, az ismételt belépés is. A számláló nem azonosít személyt. Az aloldalak, nézetváltások és hibás próbák nem növelik az értéket. Korábbi időszakra nincs visszamenőleges adat.
+6. Mindkét fél nyomtathat vagy PDF-be menthet. Az ügyfél példánya a tervek címét, a döntést és a lejáratot tartalmazza. Az admin példányán a megnyitási adatok és a válasz szövege is szerepelnek. Nyomtatásnál kapcsold ki a böngésző fejléceit és lábléceit, hogy a webcím ne kerüljön a lapra.
+
+A további fejezetek a korábbi kiadások leírásai.
+
 # Cívis Web Engine 2.6.0 • Projektindító
 
 ## Frissítés 2.5.0-ról

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><title>Weboldaltervek · Cívis Web Stúdió</title>
-<link rel="icon" href="/civis.svg"><link rel="stylesheet" href="/bemutato.css">
+<link rel="icon" href="/civis.svg"><link rel="stylesheet" href="/bemutato.css?v=270">
 <script defer src="/civis-menu.js"></script>
-<script defer src="/bemutato.js"></script>
+<script defer src="/bemutato.js?v=270"></script>
 </head>
 <body>
 <header><b><img src="/civis.svg" width="34" height="34" alt=""> Cívis Web Stúdió</b>
@@ -16,14 +16,16 @@
 <h1>Weboldaltervek</h1>
 <p>A megtekintéshez írd be a linkhez kapott jelszót.</p>
 <label>Bemutató jelszava<input type="password" id="pass" autocomplete="off" required maxlength="128"></label>
-<button>Bemutató megnyitása</button>
+<button>Bemutató megnyitása</button><p class="notice">A stúdió látja a sikeres belépések számát, valamint az első és az utolsó belépés időpontját.</p>
 </form>
 <p id="info" role="status" hidden></p>
 <section hidden id="review">
-<div class="bar"><span id="active"></span><button id="give">Visszajelzés</button></div>
-<iframe title="A kiválasztott weboldalterv" sandbox="allow-same-origin" id="preview"></iframe>
+<div class="bar"><strong id="active"></strong>
+<div id="sizes" role="group" aria-label="Képernyőméret"><button data-width="1280" aria-pressed="true">Asztali</button><button data-width="768" aria-pressed="false">Tablet</button><button data-width="390" aria-pressed="false">Mobil</button></div>
+<button id="print">Összefoglaló nyomtatása</button><button id="give">Visszajelzés</button></div>
+<div id="stage"><article><div class="caption" hidden><strong></strong><button></button></div><div class="viewport"><iframe title="Weboldalterv" sandbox="allow-same-origin" id="preview"></iframe></div></article><article id="pair" hidden><div class="caption" hidden><strong></strong><button></button></div><div class="viewport"><iframe title="Második weboldalterv" sandbox="allow-same-origin" id="second"></iframe></div></article></div>
 </section>
-</main>
+</main><section id="summary"></section>
 <dialog id="opinion">
 <form id="response">
 <small id="selection"></small><h2>Visszajelzés</h2>

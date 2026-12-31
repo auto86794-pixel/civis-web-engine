@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const id=location.hash.slice(1);
-let password='',version='',sheet,expiry,busy=false;
+let password='',version='',expiry,busy=false;
 function statusText(text){
   $('info').textContent=text;$('info').hidden=!text;
 }
@@ -9,7 +9,7 @@ function closeReview(message=''){
   password='';version='';clearTimeout(expiry);$('opinion').close();$('response').reset();$('pass').value='';
   $('gate').hidden=false;$('review').hidden=true;$('leave').hidden=true;
   $('preview').removeAttribute('srcdoc');$('versions').replaceChildren();statusText(message);
-  if(sheet)URL.revokeObjectURL(sheet);
+  purge();
 }
 async function request(args){
   const res=await fetch('/api/engine',{method:'POST',credentials:'omit',cache:'no-store',
@@ -20,40 +20,126 @@ async function request(args){
   return data;
 }
 function label(v){return v.theme+' terv · v'+v.rev}
-async function show(target,route=''){
+const panes=[$('preview'),$('second')];
+let compared=false,current=[],width=1280;
+const sheets=new Map();
+function purge(){
+  for(const frame of panes){frame.onload=null;frame.removeAttribute('srcdoc')}
+  for(const url of sheets.values())URL.revokeObjectURL(url);
+  sheets.clear();current=[];compared=false;$('summary').replaceChildren();
+  $('pair').hidden=true;$('active').textContent=$('selection').textContent='';
+}
+function resize(){
+  for(const frame of panes){
+    const box=frame.parentElement;
+    if(!box.clientWidth)continue;
+    const scale=Math.min(1,box.clientWidth/width);
+    frame.style.width=width+'px';
+    frame.style.height=Math.ceil(box.clientHeight/scale)+'px';
+    frame.style.transform='scale('+scale+')';
+    frame.style.left=(box.clientWidth-width*scale)/2+'px';
+  }
+}
+const observer=new ResizeObserver(resize);
+for(const frame of panes)observer.observe(frame.parentElement);
+for(const button of $('sizes').children)button.onclick=()=>{
+  width=Number(button.dataset.width);
+  for(const b of $('sizes').children)b.setAttribute('aria-pressed',String(b===button));
+  resize();
+};
+function render(frame,data){
+  if(sheets.has(frame))URL.revokeObjectURL(sheets.get(frame));
+  const css=URL.createObjectURL(new Blob([data.css],{type:'text/css'}));
+  sheets.set(frame,css);
+  frame.onload=()=>{
+    const doc=frame.contentDocument;if(!doc)return;
+    window.civisMenu?.(doc);animateStats(doc);
+    doc.addEventListener('click',e=>{
+      const a=e.target.closest('a[data-route]');
+      if(a){e.preventDefault();show(data.selected,a.dataset.route,compared,frame)}
+    });
+  };
+  frame.srcdoc=data.html.replace('href="style.css"','href="'+css+'"');
+}
+function line(type,value){
+  const n=document.createElement(type);n.textContent=value;$('summary').append(n);
+}
+function refresh(){
+  const selected=current.find(v=>v.id===version);
+  const chosen=current.find(v=>v.id===selected.chosen);
+  $('versions').replaceChildren();
+  for(const v of current){
+    const b=document.createElement('button');b.textContent=label(v);
+    b.setAttribute('aria-pressed',String(!compared&&v.id===version));
+    b.onclick=()=>{if(compared||v.id!==version)show(v.id)};
+    $('versions').append(b);
+  }
+  if(current.length===2){
+    const b=document.createElement('button');b.textContent='Összehasonlítás';
+    b.setAttribute('aria-pressed',String(compared));b.onclick=()=>{if(!compared)show(version,'',true)};
+    $('versions').append(b);
+  }
+  $('pair').hidden=!compared;$('stage').classList.toggle('split',compared);
+  $('active').textContent=compared?(selected.decision?'A és B terv összehasonlítása':'Válassz tervet a visszajelzéshez'):selected.brand+'  /  '+label(selected);
+  $('give').hidden=compared||!!selected.decision;
+  for(const [i,pane] of panes.entries()){
+    const bar=pane.closest('article').querySelector('.caption');
+    bar.hidden=!compared;
+    if(!compared)continue;
+    const v=current[i];
+    bar.firstElementChild.textContent=label(v);
+    bar.lastElementChild.hidden=!!selected.decision;
+    bar.lastElementChild.textContent='Visszajelzés · '+v.theme;
+    bar.lastElementChild.onclick=()=>respond(v);
+  }
+  const decision=chosen?(selected.decision==='approve'?'Jóváhagyva · ':'Módosítás kérve · ')+label(chosen):'';
+  statusText(decision);
+  $('summary').replaceChildren();
+  line('b','Cívis Web Stúdió  /  Projektösszefoglaló');
+  line('h1',current.map(v=>v.brand).filter((x,i,a)=>a.indexOf(x)===i).join(' / '));
+  for(const v of current){line('h2',label(v));line('p',v.headline)}
+  line('h2','Visszajelzés');line('p',decision||'Még nem érkezett válasz.');
+  if(selected.decided_at)line('p',new Date(selected.decided_at).toLocaleString('hu-HU'));
+  line('p','A bemutató lejárata · '+new Date(selected.expires_at).toLocaleString('hu-HU'));
+  line('p','A jóváhagyás után a közzététel külön történik.');
+  resize();
+}
+async function show(target,route='',split=false,frame=null){
   if(busy)return;
   busy=true;document.body.inert=true;statusText('Betöltés…');
   try{
     const data=await request({version:target,route});
     if(!password)return;
-    version=data.selected;
-    const selected=data.versions.find(v=>v.id===version);
-    const chosen=data.versions.find(v=>v.id===selected.chosen);
-    $('versions').replaceChildren();
-    for(const v of data.versions){
-      const b=document.createElement('button');b.textContent=label(v);
-      b.setAttribute('aria-pressed',String(v.id===version));b.onclick=()=>{if(v.id!==version){$('response').reset();show(v.id)}};
-      $('versions').append(b);
+    if(split&&!frame){
+      const other=data.versions.find(v=>v.id!==data.selected);
+      const alt=await request({version:other.id});
+      if(!password)return;
+      for(const [i,v] of data.versions.entries())render(panes[i],v.id===data.selected?data:alt);
+      current=alt.versions;
+    }else{
+      render(frame||panes[0],data);
+      current=data.versions;
+      if(!split){panes[1].onload=null;panes[1].removeAttribute('srcdoc');
+        if(sheets.has(panes[1]))URL.revokeObjectURL(sheets.get(panes[1]));sheets.delete(panes[1])}
     }
-    if(sheet)URL.revokeObjectURL(sheet);
-    sheet=URL.createObjectURL(new Blob([data.css],{type:'text/css'}));
-    $('preview').onload=()=>{window.civisMenu?.($('preview').contentDocument);animateStats($('preview').contentDocument);$('preview').contentDocument?.addEventListener('click',e=>{
-      const a=e.target.closest('a[data-route]');
-      if(a){e.preventDefault();show(version,a.dataset.route)}
-    });};
-    $('preview').srcdoc=data.html.replace('href="style.css"','href="'+sheet+'"');
+    compared=split;version=data.selected;
     $('gate').hidden=true;$('leave').hidden=false;$('review').hidden=false;
-    $('active').textContent=$('selection').textContent=label(selected);
-    $('give').hidden=!!selected.decision;
-    statusText(chosen?(selected.decision==='approve'?'Jóváhagyva · ':'Módosítás kérve · ')+label(chosen):'');
+    refresh();
     clearTimeout(expiry);
-    expiry=setTimeout(()=>closeReview('A bemutató lezárult. A link lejártáig újra beléphetsz.'),Math.min(1800000,Math.max(0,Date.parse(selected.expires_at)-Date.now())));
+    expiry=setTimeout(()=>closeReview('A bemutató lezárult. A link lejártáig újra beléphetsz.'),Math.min(1800000,Math.max(0,Date.parse(current[0].expires_at)-Date.now())));
   }catch(e){closeReview(e.message)}
   finally{busy=false;document.body.inert=false}
 }
+function respond(v){
+  if($('selection').dataset.version!==v.id)$('response').reset();
+  $('selection').dataset.version=v.id;
+  $('selection').textContent=label(v)+' · '+v.brand;
+  $('opinion').showModal();
+}
+$('print').onclick=()=>window.print();
 $('gate').onsubmit=e=>{e.preventDefault();password=$('pass').value;$('pass').value='';show()};
 $('leave').onclick=()=>closeReview();
-$('give').onclick=()=>$('opinion').showModal();
+$('give').onclick=()=>respond(current.find(v=>v.id===version));
 $('back').onclick=()=>$('opinion').close();
 $('response').onsubmit=async e=>{
   e.preventDefault();
@@ -63,7 +149,11 @@ $('response').onsubmit=async e=>{
   if(!confirm((decision==='approve'?'Jóváhagyod ezt a tervet? ':'Elküldöd a módosításkérést? ')+$('selection').textContent))return;
   busy=true;$('response').inert=true;
   try{
-    await request({cmd:'decide',version,decision,feedback});
+    const chosen=$('selection').dataset.version;
+    const result=await request({cmd:'decide',version:chosen,decision,feedback});
+    if(!password)return;
+    for(const v of current)Object.assign(v,{decision,chosen,decided_at:result.decided_at});
+    refresh();
     $('opinion').close();$('give').hidden=true;statusText('Köszönjük! Rögzítettük a választ · '+$('selection').textContent);
   }catch(e){alert(e.message)}
   finally{busy=false;$('response').inert=false}

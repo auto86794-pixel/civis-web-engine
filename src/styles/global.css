@@ -436,3 +436,12 @@ dialog form{padding:26px 30px}
  #wizActions button{font-size:13px;padding:11px}
  #wizFrame{height:47dvh}
 }
+#reviewPrint{display:none}
+@media print{
+ body:has(>#reviewPrint)>*:not(#reviewPrint),body:has(>#reviewPrint) dialog{display:none!important}
+ body:has(>#reviewPrint) dialog::backdrop{background:transparent}
+ body:has(>#reviewPrint),html:has(#reviewPrint){height:auto!important;overflow:visible!important;background:white}
+ #reviewPrint{display:block;color:#102f26;font:12pt/1.6 Arial,sans-serif;overflow-wrap:anywhere;padding:10mm}
+ #reviewPrint h1{font:30pt Georgia;border-bottom:2pt solid #bc9759;padding-bottom:8mm}
+ #reviewPrint p{white-space:pre-wrap}
+}

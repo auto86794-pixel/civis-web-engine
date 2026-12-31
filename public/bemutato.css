@@ -13,3 +13,39 @@ button:disabled{opacity:.6}input,textarea{width:100%;margin-top:7px;border:1px s
 #info{margin:12px auto;width:min(92%,700px);text-align:center}
 #review .bar{padding:10px 4vw;font-size:14px}iframe{display:block;width:100%;height:calc(100dvh - 132px);border:none;background:white}
 @media(max-width:640px){header{padding:8px 12px;gap:6px}header b{font-size:13px}#versions{order:3;flex-basis:100%}button{padding:9px 12px}iframe{height:calc(100dvh - 162px)}#active{max-width:57%}}
+.notice{font-size:13px;color:#51665e}
+header{padding:12px 2vw;border-bottom:2px solid #d5b67c}
+header b{font:600 19px Georgia,serif}
+#review .bar{padding:12px 2vw}
+#sizes,.caption{display:flex;align-items:center;gap:4px}
+#sizes{padding:4px;background:#e4e9e3;border-radius:12px}
+#sizes button,#print{background:transparent;color:#204337;padding:9px 14px}
+#sizes [aria-pressed=true]{background:white;box-shadow:0 2px 6px #143f3320}
+#print{border:1px solid #bccac2}
+#active,.caption{overflow-wrap:anywhere}
+#stage{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:0 2vw 16px}
+#stage.split{grid-template-columns:repeat(2,minmax(0,1fr))}
+article{overflow:hidden;border:1px solid #cdd8d2;border-radius:14px;background:#dfe6e2}
+.caption{background:#fff;justify-content:space-between;padding:10px 16px;font-size:14px}
+.caption button{padding:9px 13px}
+.viewport{position:relative;overflow:hidden;height:max(430px,calc(100dvh - 166px))}
+.split .viewport{height:max(400px,calc(100dvh - 222px))}
+iframe{position:absolute;top:0;transform-origin:top left}
+#summary{display:none}
+@media(max-width:850px){
+ #stage.split{grid-template-columns:minmax(0,1fr)}
+ .split .viewport{height:55dvh}
+ .viewport{height:68dvh}
+ #review .bar{justify-content:center;gap:8px}
+ #active{max-width:none;width:100%;text-align:center}
+ #versions{justify-content:center}
+ #versions button,#print,#give{font-size:12px;padding:9px}
+}
+@media print{
+ header,main,dialog{display:none!important}
+ body{background:white;color:#112e26}
+ #summary{display:block;padding:10mm;overflow-wrap:anywhere}
+ #summary h1{margin:8mm 0;border-bottom:2px solid #bb955d;padding-bottom:5mm}
+ #summary h2{font-size:19pt;margin-top:8mm}
+ #summary p{margin:4mm 0}
+}

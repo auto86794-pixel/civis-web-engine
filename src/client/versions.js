@@ -77,6 +77,7 @@ export function versionsPanel(project,request,ready,load,copied){
     for(const r of reviews){
       const item=tag('section'),disabled=r.revoked||r.expired;
       item.append(tag('b',r.versions.map(lookup).join(' / ')),tag('p',r.revoked?'Visszavonva':(r.expired?'Lejárt · ':'Érvényes eddig · ')+date(r.expires_at)));
+      item.append(tag('p',openHistory(r)),btn('Projektösszefoglaló nyomtatása',()=>printReview(current,r,lookup)));
       if(r.decision)item.append(tag('strong',(r.decision==='approve'?'Jóváhagyva':'Módosítást kér')+' · '+lookup(r.chosen)+' · '+date(r.decided_at)),tag('p',r.feedback));
       else if(!disabled)item.append(tag('p','Válaszra vár'));
       if(!disabled){
@@ -105,4 +106,22 @@ export function versionsPanel(project,request,ready,load,copied){
     copy.append(btn('Másolat létrehozása',()=>run('copy',{name:name.value,domain:domain.value})));
     body.append(sharing,history,tasks,copy);
   }
+}
+
+function openHistory(r){
+  if(r.open_count==null)return 'A méréshez telepítsd a 004_review_opens.sql bővítést.';
+  return Number(r.open_count)?'Megnyitások száma · '+r.open_count+'   |   Első · '+date(r.first_opened_at)+'   |   Legutóbbi · '+date(r.last_opened_at):'Még nincs mért megnyitás';
+}
+function printReview(project,r,lookup){
+  const summary=tag('article');
+  summary.id='reviewPrint';
+  summary.append(tag('b','Cívis Web Stúdió  /  Projektösszefoglaló'),tag('h1',project.name),
+    tag('p',project.domain),tag('h2','Bemutatott tervek'),tag('p',r.versions.map(lookup).join('  /  ')),
+    tag('p','Létrehozva · '+date(r.created_at)),tag('p',r.revoked?'Visszavonva':(r.expired?'Lejárt · ':'Érvényes eddig · ')+date(r.expires_at)),
+    tag('p',openHistory(r)),tag('h2','Ügyfélválasz'));
+  if(r.decision)summary.append(tag('strong',(r.decision==='approve'?'Jóváhagyva':'Módosítás kérve')+' · '+lookup(r.chosen)+' · '+date(r.decided_at)),tag('p',r.feedback));
+  else summary.append(tag('p','Nem érkezett válasz.'));
+  summary.append(tag('small','Összeállítva · '+date(Date.now())+'   /   A terv jóváhagyása külön lépés a közzétételtől.'));
+  document.body.append(summary);
+  try{window.print()}finally{summary.remove()}
 }
