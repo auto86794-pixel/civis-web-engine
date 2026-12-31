@@ -1,0 +1,52 @@
+---
+import {palettes} from '../client/identity.js';
+import {socials} from '../client/links.js';
+---
+<dialog id="wizardDialog" aria-labelledby="wizTitle">
+ <form id="wizardForm" novalidate>
+  <div class="dialogHead"><h2 id="wizTitle">Projektindító</h2><button class="outline close" type="button">Bezárás</button></div>
+  <ol id="wizProgress">{['Vállalkozás','Iparág','Tartalom','Arculat és kapcsolat','Előnézet'].map((step,i)=><li><b>{i+1}</b>{step}</li>)}</ol>
+  <section>
+   <h3>Kihez érkeznek a látogatók?</h3>
+   <div class="wizFields">
+    <label>Cég vagy márka neve<input name="company" required maxlength="80" placeholder="Ligetsor Ingatlan"/></label>
+    <label>Fő tevékenység<input name="activity" required maxlength="48" placeholder="Ingatlanközvetítés"/></label>
+    <label>Település<input name="city" required maxlength="38" placeholder="Debrecen"/></label>
+    <label>További szolgáltatási terület (opcionális)<input name="area" maxlength="100" placeholder="Hajdú-Bihar vármegye"/></label>
+    <label>Domain (opcionális)<input name="domain" maxlength="253" placeholder="pelda.hu"/></label>
+    <p>Ha még nincs domain, a terv ideiglenes .test címet kap. A varázsló nem foglal domaint.</p>
+   </div>
+  </section>
+  <section hidden><h3>Melyik iparág illik a vállalkozáshoz?</h3><div id="wizGrid"></div></section>
+  <section hidden>
+   <h3>Nyitóképernyő és szolgáltatások</h3>
+   <label>Főcím<input name="headline" maxlength="180" required/></label>
+   <label>Bevezető<textarea name="intro" rows="2" required maxlength="1200"></textarea></label>
+   <p>Minden szolgáltatáshoz külön aloldal készül. A mintaszövegeket itt átírhatod.</p>
+   <div id="wizRows"></div>
+   <button id="wizAdd" type="button" class="outline">+ Szolgáltatás</button>
+  </section>
+  <section hidden>
+   <h3>Nyilvános elérhetőségek és arculat</h3>
+   <p>Ezeket később is kitöltheted az Építőben.</p>
+   <div class="wizFields">
+    <label>Telefonszám<input name="phone" type="tel" maxlength="32"/></label>
+    <label>E-mail<input name="email" type="email" maxlength="200"/></label>
+    <label>Színpaletta<select name="palette"><option value="">Iparági színek</option>{palettes.map(([name])=><option>{name}</option>)}</select></label>
+    <label>Logó (PNG, JPEG, WebP, max. 8 MB)<input type="file" id="wizLogo" accept="image/png,image/jpeg,image/webp"/></label>
+   </div>
+   <button type="button" class="linkBtn" id="wizRemove" hidden>Logó eltávolítása</button>
+   <details><summary>Közösségi profilok</summary><div class="wizFields">{Object.entries(socials).map(([key,title])=><label>{title}<input name={key} type="url" maxlength="600" placeholder="https://…"/></label>)}</div></details>
+  </section>
+  <section hidden>
+   <div class="sectorStage">
+    <div class="sectorBar"><strong id="wizName"></strong><label class="switch"><input id="wizMobile" type="checkbox"/>Mobil</label></div>
+    <iframe title="A készülő weboldal" id="wizFrame" sandbox="allow-same-origin"></iframe>
+   </div>
+   <details><summary>Főoldal a keresőben · indexelés kikapcsolva</summary><h3 id="wizSEO"></h3><p id="wizDesc"></p></details>
+   <small id="wizNote"></small>
+  </section>
+  <p class="error" role="alert" hidden></p>
+  <div id="wizActions"><button type="button" id="wizBack" class="outline">← Vissza</button><button type="submit" id="wizNext" class="mainBtn">Tovább →</button></div>
+ </form>
+</dialog>

@@ -1,3 +1,4 @@
+import {wizardDesk} from './wizardDesk.js';
 import {sectorDesk} from './sectorDesk.js';
 import {pack} from './media.js';
 import {builder} from './builder.js';
@@ -124,7 +125,7 @@ export function workspace(initial,request,signedOut) {
     $('builderPanel').hidden=!building;
     if(building)studio.render(state,projectID);
     if(screen==='builder'&&!building)$('projectPanel').hidden=false;
-    $('industryOpen').hidden=screen==='backup'||screen==='seo';
+    $('wizardOpen').hidden=$('industryOpen').hidden=screen==='backup'||screen==='seo';
     $('newProject').hidden=building||screen==='backup'||(screen==='seo' && state.projects.length>0);
     $('newPage').hidden=screen!=='seo'||!state.projects.length;
     $('totalProjects').textContent=state.projects.length;
@@ -285,9 +286,9 @@ export function workspace(initial,request,signedOut) {
   $('allProjects').onclick=()=>navigate('projects');
   $('search').oninput=renderProjects;
   $('phase').onchange=renderProjects;
-  sectorDesk((data,form)=>{
+  const createProject=(data,form)=>{
     if(screen==='builder'&&studio.dirty){
-      dialogError(form,'Az aktuális terven nem mentett módosítások vannak. Először zárd be a sablonválasztót és mentsd a tervet.');
+      dialogError(form,'Az aktuális terven nem mentett módosítások vannak. Először zárd be az ablakot és mentsd a tervet.');
       return;
     }
     run(async()=>{
@@ -300,7 +301,8 @@ export function workspace(initial,request,signedOut) {
       window.scrollTo(0,0);
       notice('Az új projekt elkészült. Ellenőrizd a mintaszövegeket, a kapcsolati és SEO-adatokat.');
     },form);
-  });
+  };
+  sectorDesk(createProject);wizardDesk(createProject);
   $('newProject').onclick=()=>openProject();
   $('newPage').onclick=()=>openPage();
   selector.onchange=()=>{projectID=selector.value;renderSEO();};
@@ -336,7 +338,7 @@ export function workspace(initial,request,signedOut) {
   $('export').onclick=()=>run(async()=>{
     await reload();
     for(const project of state.projects)await hydrate(project);
-    const data={version:'2.5.0',savedAt:new Date().toISOString(),projects:state.projects,pages:state.pages};
+    const data={version:'2.6.0',savedAt:new Date().toISOString(),projects:state.projects,pages:state.pages};
     const link=document.createElement('a');
     const name='civis-engine-'+data.savedAt.slice(0,10);
     const blob=new Blob([JSON.stringify(data)],{type:'application/json'});

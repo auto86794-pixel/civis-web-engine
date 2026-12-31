@@ -1,8 +1,8 @@
-# Cívis Web Engine 2.5.0 • Iparági sablonok
+# Cívis Web Engine 2.6.0 • Projektindító
 
-## Frissítés 2.4.0-ról
+## Frissítés 2.5.0-ról
 
-Készíts mentést az Adatmentés menüben, majd zárd be a régi szerkesztőfüleket. A ZIP tartalmát másold a projekt gyökerébe felülírással. A .git mappát és a helyi változókat tartsd meg. A meglévő 2.4.0 adatbázishoz új SQL és Vercel-változó nem szükséges.
+Készíts mentést az Adatmentés menüben, majd zárd be a régi szerkesztőfüleket. A ZIP tartalmát másold a projekt gyökerébe felülírással. A .git mappát és a helyi változókat tartsd meg. A meglévő 2.5.0 adatbázishoz új SQL és Vercel-változó nem szükséges.
 
 ```cmd
 cd /d F:\Civis-web-engine
@@ -13,14 +13,26 @@ npm ci && npm test && npm run build
 Sikeres build után futtasd a feltöltést.
 
 ```cmd
-git add README.md package.json package-lock.json server src tests
-git commit -m "Civis Web Engine 2.5.0 - Iparagi sablonok"
+git add README.md package.json package-lock.json src tests
+git commit -m "Civis Web Engine 2.6.0 - Projektindito varazslo"
 git push origin main
 ```
 
-A telepítés után frissíts Ctrl + F5-tel. A 2.5.0 megnyitja a korábbi terveket. Régi szerkesztőfülből ne ments rá új tervre.
+A telepítés után frissíts Ctrl + F5-tel. A 2.6.0 megnyitja a korábbi terveket. Régi szerkesztőfülből ne ments rá új tervre.
 
-## Első próba
+## Projektindító
+
+Az Áttekintés, Projektek vagy Építő nézetben válaszd a Projektindító gombot. Előtte mentsd az aktuális terv módosításait.
+
+1. Add meg a márkanevet, tevékenységet és települést. A további szolgáltatási terület megadása opcionális. Domain nélkül a márkanévből képzett .test címet kapsz. Ha foglalt, lépj vissza és adj meg másik címet.
+2. Válassz egyet a hat iparágból.
+3. Ellenőrizd a nyitószöveget és az 1–6 szolgáltatást. Mindegyik szolgáltatáshoz külön aloldal készül. A szövegek helyben, sablonból készülnek. Ellenőrizd az állításokat, az útmutatót és a GYIK-et bemutatás előtt.
+4. Állítsd be a színeket, a logót és a nyilvános elérhetőségeket. Csak közzétételre szánt adatokat adj meg.
+5. Ellenőrizd a menüt mobilon is, majd nyisd le a főoldali SEO-előnézetet. Az Új projekt mentése gomb a felhőbe ment és az Építőbe visz. Az ablak bezárásával a nem mentett adatok elvesznek.
+
+A mentés nem publikál, nem hoz létre ügyféllinket és nem regisztrál domaint. Az indexelés minden oldalon ki van kapcsolva. Éles átadás előtt ellenőrizd a valódi domaint és az oldalak SEO-beállításait.
+
+## Iparági sablonok külön indítása
 
 1. Nyisd meg az Áttekintés, a Projektek vagy az Építő nézetben az **Iparági sablonok** ablakot. Hat mintából választhatsz. A böngészés nem ment adatokat.
 2. Próbáld ki az Ingatlanközvetítő sablont. A színvilág smaragdzöld és arany, a szöveg Debrecenre és környékére készült. A Mobil kapcsolóval keskeny előnézetre válthatsz. A Menü gomb alatt nyisd le a Szolgáltatások menüt, majd nézd meg az Ingatlaneladás oldalt.

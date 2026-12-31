@@ -409,3 +409,30 @@ dialog form{padding:26px 30px}
 .headline{flex-wrap:wrap;gap:12px}.headline>div:first-child{flex:1;min-width:min(100%,260px)}
 @media(max-width:930px){#sectorGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){#sectorDetail{grid-template-columns:minmax(0,1fr)}.sectorStage{grid-row:1}#sectorPreview{height:45dvh}#sectorGrid{grid-template-columns:1fr}.sectorArt{aspect-ratio:2.8}.sectorArt svg{max-height:100px}}
+
+#wizardDialog{width:min(1120px,96vw);max-height:94dvh;overflow:auto;background:#fafaf7}
+#wizardForm{min-width:0;overflow-wrap:anywhere}
+#wizardForm section{min-width:0}
+#wizardForm p{font-size:14px;line-height:1.55}
+#wizardForm summary{cursor:pointer;font-weight:700;font-size:14px;padding:14px 0}
+#wizProgress{display:flex;list-style:none;padding:0;gap:6px;margin:12px 0 20px}
+#wizProgress li{display:flex;align-items:center;justify-content:center;gap:8px;flex:auto;background:#edf0eb;color:#495f55;border-radius:9px;padding:11px 6px;font-size:13px;font-weight:700}
+#wizProgress li[aria-current=step]{background:#104937;color:white}
+#wizProgress li[aria-current=step] b{color:#f6d69d}
+#wizGrid,.wizFields,#wizRows>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#wizGrid button[aria-pressed=true]{outline:3px solid #14604b;outline-offset:3px}
+#wizGrid button[aria-pressed=true] .sectorCaption:after{content:"✓"}
+.wizFields{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+#wizRows>div{grid-template-columns:1fr 2fr auto;align-items:center;border-top:1px solid #dfe5df;padding:10px 0}
+#wizardForm label{min-width:0;margin:6px 0}
+#wizFrame{display:block;width:100%;height:clamp(340px,51dvh,680px);margin:auto;border:0;background:white}
+#wizFrame.narrow{max-width:390px}
+#wizActions{display:flex;align-items:center;gap:8px;margin-top:16px}
+#wizNext{margin-left:auto}
+@media(max-width:760px){
+ #wizProgress li[aria-current=false]{display:none}
+ #wizGrid,.wizFields,#wizRows>div{grid-template-columns:minmax(0,1fr);gap:8px}
+ #wizRows button{justify-self:end}
+ #wizActions button{font-size:13px;padding:11px}
+ #wizFrame{height:47dvh}
+}
