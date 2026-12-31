@@ -445,3 +445,35 @@ dialog form{padding:26px 30px}
  #reviewPrint h1{font:30pt Georgia;border-bottom:2pt solid #bc9759;padding-bottom:8mm}
  #reviewPrint p{white-space:pre-wrap}
 }
+
+#flow{margin-bottom:26px;overflow:hidden}
+#flow .boxTop{min-height:60px}
+#flowCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:18px 22px}
+#flowCards button{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;background:#f6f8f4;border:1px solid #dfe7df;border-radius:11px;text-align:left;padding:13px;font-size:13px;font-weight:650;color:#23483d;cursor:pointer}
+#flowCards b{font-size:21px}
+#flowCards button:hover{border-color:#508774}
+#flowCards button[aria-pressed=true]{color:white;background:#114a3b;border-color:#114a3b}
+#flowCards button[aria-pressed=true] b{color:#f2d394}
+#flowCards button[data-stage=changes][aria-pressed=false],#flowList [data-stage=changes]{color:#8e421e;background:#fff2e4}
+.flowHead,#flowList article,.flowButtons{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.flowHead{padding:10px 24px 16px;flex-wrap:wrap;font-size:14px}
+#flow small{font-size:12px;color:#567065}
+#flowList article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) auto;gap:18px;padding:16px 24px;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+#flowList article>div:not(.flowButtons){display:grid;gap:4px;justify-items:start}
+#flowList strong{border-radius:6px;background:#e6f3eb;padding:4px 8px;color:#145641;font-size:12px}
+#flowList p{margin:0;padding:16px 24px}
+#flow .flowLate{color:#a53621;font-weight:700}
+#flowSent{display:flex;align-items:center;gap:8px}
+#flowSent input{width:auto;margin:0}
+.flowButtons button{padding:9px 13px;font-size:13px}
+@media(max-width:1100px){#flowCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+ #flowCards{padding:12px;gap:6px}
+ #flowCards button{font-size:12px;overflow-wrap:anywhere;padding:9px}
+ #flowCards b{font-size:18px}
+ #flowList article{grid-template-columns:minmax(0,1fr);padding:15px;gap:10px}
+ .flowButtons{justify-content:flex-start}.flowHead{padding:10px 14px}
+}
+#flowList details{font-size:13px;width:100%;min-width:0}
+#flowList summary{cursor:pointer;color:#11503d;font-weight:650}
+#flowList details div{white-space:pre-wrap;padding:10px;background:#f5f6f2;border-radius:8px;margin-top:8px}

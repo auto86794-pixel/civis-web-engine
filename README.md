@@ -1,3 +1,36 @@
+# Cívis Web Engine 2.8.0 • Ügyfélfolyamat
+
+## Frissítés 2.7.0-ról
+
+Készíts mentést az Adatmentés menüben, majd zárd be a régi szerkesztőfüleket. A ZIP tartalmát másold a projekt gyökerébe felülírással. A helyi beállításokat és a .git mappát tartsd meg. A 2.7.0-hoz telepített 004-es bővítés után új SQL vagy környezeti változó nem szükséges.
+
+```cmd
+cd /d F:\Civis-web-engine
+set ASTRO_TELEMETRY_DISABLED=1
+npm ci && npm test && npm run build
+```
+
+Sikeres build után
+
+```cmd
+git add README.md package.json package-lock.json api server src tests
+git commit -m "Civis Web Engine 2.8.0 - Ugyfelfolyamat"
+git push origin main
+```
+
+## Próba
+
+1. Frissíts Ctrl + F5-tel. Az Áttekintés kártyáival szűrhetsz. A Mindegyik gomb törli a szűrést. A lejárt határidejű nyitott munkák és a módosításkérések kerülnek előre.
+2. A Projekt gombbal állítsd be az ügyfél nevét, a határidőt és az Új érdeklődő jelzést. Terv mentésekor a rendszer tervezésre vált. A fejlesztési állapot külön mező marad.
+3. Az Építőben a Változatok és ügyfélbemutató gombbal hozhatsz létre linket. A legutóbbi bemutató határozza meg az aktuális kört. A link és a jelszó külön elküldése után az Áttekintésben a Projekt gombbal jelöld az elküldést. Ez a jelölés nem küld üzenetet.
+4. A sikeres belépés megtekintésnek számít, akkor is, ha te próbálod ki. A nyitott Áttekintés percenként ellenőrzi a bemutatókat. Azonnali ellenőrzéshez használd a jobb felső frissítést. Az ügyfélválasz mellett a kiválasztott terv betűjele és verziója látható. A megjegyzés lenyitható.
+5. Új terv mentése után a korábbi válasz az előzményekben marad, az új tervhez új bemutató szükséges. A válasz nélküli lejárt vagy visszavont link visszakerül a tervezéshez. A már rögzített döntés lejárat után is megmarad.
+6. Az ellenőrzés után kézzel válaszd az Átadásra kész jelzést. Az átadás lezárásához a Fejlesztési állapot mezőt állítsd Átadva értékre. Ez elsőbbséget élvez az ügyfélválaszokkal szemben.
+
+Az ügyfélfolyamat a meglévő projektadatokat és bemutatókat használja. Az adatmentés nem másolja át az ügyféllinkeket, jelszavakat, megnyitásokat és válaszokat. Az ügyfélüzenet csak az admin felületén látható, az exportált weboldalba nem kerül.
+
+A további fejezetek a korábbi kiadások leírásai.
+
 # Cívis Web Engine 2.7.0 • Ügyfélbemutató
 
 ## Frissítés 2.6.0-ról

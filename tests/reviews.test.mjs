@@ -3,7 +3,7 @@ import {PGlite} from '@electric-sql/pglite';
 import {readFileSync} from 'node:fs';
 import {db} from '../server/database.mjs';
 import {makeHash} from '../server/password.mjs';
-import {saveProject,saveSite,readWorkspace} from '../server/records.mjs';
+import {saveProject,saveSite,readWorkspace,readProgress} from '../server/records.mjs';
 import {sample} from '../src/client/site.js';
 import assert from 'node:assert/strict';
 import {manage,guest} from '../server/reviews.mjs';
@@ -41,6 +41,7 @@ test('Verziók, másolás, megosztás, hatókör, jóváhagyás, lejárat és vi
   await assert.rejects(guest({...auth,password:'bad'},'local'),{status:403});
   assert.equal(Number((await run('list')).reviews[0].open_count),0);
   const g=await guest(auth,'local');
+  assert.equal((await readProgress())[0].opened,true);
   assert(!JSON.stringify(g).includes('belső teszt')&&!JSON.stringify(g).includes('Titkos'));
   assert(g.html.includes('PénzRadar'));assert(g.html.includes(photo));assert(!g.html.includes('belső fájlnév'));
   assert((await guest({...auth,version:versions[1]},'local')).html.includes('B teszt'));
@@ -69,6 +70,7 @@ test('Verziók, másolás, megosztás, hatókör, jóváhagyás, lejárat és vi
   await guest({...created,cmd:'decide',decision:'changes',version:versions[1],feedback:'Másik cím'},'local');
   const changed=(await manage({id,revision:5,cmd:'list'})).reviews[0];
   assert.equal(changed.feedback,'Másik cím');assert.equal(changed.decision,'changes');
+  const [latest]=await readProgress();assert.equal(latest.stale,true);assert.equal(latest.theme,'B');assert.equal(latest.decision,'changes');assert.equal(latest.project,id);assert.equal(latest.feedback,'Másik cím');assert(!('passhash' in latest));
   await pg.query("UPDATE cwe.design_reviews SET expires_at=now() WHERE id=$1",[created.id]);
   await assert.rejects(guest(created,'local'),{status:403});
 });

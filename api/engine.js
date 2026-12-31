@@ -1,7 +1,7 @@
 import {guest,manage} from '../server/reviews.mjs';
 import { validHash } from '../server/password.mjs';
 import { readToken, setCookie, login, authorize, logout } from '../server/session.mjs';
-import { Problem, readPhoto, saveSite, readWorkspace, savePage, saveProject, importData } from '../server/records.mjs';
+import { Problem, readProgress, readPhoto, saveSite, readWorkspace, savePage, saveProject, importData } from '../server/records.mjs';
 
 const maxBody = 3 * 1024 * 1024;
 const badJSON = () => new Problem(400, 'Érvénytelen JSON-adat.');
@@ -74,6 +74,7 @@ export default async function engine(req, res) {
     }
     const expiresAt = await authorize(token);
     switch (action) {
+      case 'progress': return send(200,await readProgress());
       case 'manage': return send(200,await manage(data));
       case 'session':
       case 'read': return send(200, { ...await readWorkspace(), expiresAt, serverTime: Date.now() });

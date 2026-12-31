@@ -41,6 +41,12 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
         ['totalIndex','Globe2','Indexelhető oldalak','blue']
       ].map(([id,icon,label,c])=><article><div><h2>{label}</h2><strong id={id}>0</strong></div><i class={c}><Icon name={icon} size={23}/></i></article>)}
     </section>
+    <section id="flow" class="box" hidden aria-labelledby="flowTitle">
+      <div class="boxTop"><h2 id="flowTitle">Ügyfélfolyamat</h2><button class="linkBtn" id="flowAll">Mindegyik</button></div>
+      <div id="flowCards"></div>
+      <div class="flowHead"><strong id="flowTitleList">Következő teendők</strong><small id="flowSync" role="status"></small></div>
+      <div id="flowList"></div>
+    </section>
     <section id="projectPanel" class="box">
       <div class="boxTop">
         <h2 id="listTitle">Legutóbbi projektek</h2>
@@ -81,7 +87,7 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
       </div>
       <p class="note"><Icon name="Info" size={17}/>A fájl ügyféladatokat tartalmazhat. Tárold biztonságos helyen. 3 MB felett a mentés ZIP-be kerül. A kicsomagolt JSON-fájlokat egyenként töltheted be.</p>
     </section>
-    <footer class="panelFooter"><span>Cívis Web Engine · v2.7.0</span><span id="sessionInfo"></span></footer>
+    <footer class="panelFooter"><span>Cívis Web Engine · v2.8.0</span><span id="sessionInfo"></span></footer>
   </div>
 </main>
 <Industries/>
@@ -93,8 +99,11 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
     <label>Domain<input name="domain" maxlength="300" placeholder="pelda.hu" autocapitalize="off" spellcheck="false" required/></label>
     <div class="columns">
       <label>Verzió<input name="version" value="0.1.0" maxlength="48" required/></label>
-      <label>Állapot<select name="status">{phases.map(s=><option>{s}</option>)}</select></label>
+      <label>Fejlesztési állapot<select name="status">{phases.map(s=><option>{s}</option>)}</select></label>
     </div>
+<label>Ügyfélfolyamat<select name="pipeline"><option value="">Automatikus</option><option value="lead">Új érdeklődő</option><option value="ready">Átadásra kész</option></select></label>
+    <small id="flowHint">A megnyitás és a válasz automatikusan frissül. Az átadást a fejlesztési állapotban jelöld.</small>
+    <label id="flowSent" hidden><input type="checkbox" name="sentFlag"/> A legutóbbi bemutatót elküldtem</label>
 <details open><summary>Ügyfél és projekt részletei</summary><div class="projectDetails"><label>Ügyfél neve<input name="clientName" maxlength="150" type="text"/></label><label>Cégnév<input name="company" maxlength="150" type="text"/></label><label>E-mail<input name="email" maxlength="254" type="email"/></label><label>Telefon<input name="phone" maxlength="60" type="tel"/></label><label>Tárhelyszolgáltató<input name="hosting" maxlength="200" type="text"/></label><label>Arculat, színek, betűtípusok<textarea name="brand" maxlength="1000" rows="3"></textarea></label><label>Ügyféligények<textarea name="requirements" maxlength="4000" rows="3"></textarea></label><label>Projektindítás<input name="startDate" maxlength="10" type="date"/></label><label>Átadási határidő<input name="dueDate" maxlength="10" type="date"/></label><label>Átadási ellenőrzőlista és megjegyzések<textarea name="handover" maxlength="2000" rows="3"></textarea></label></div></details>
     <p class="error" role="alert" hidden></p>
     <div class="dialogFoot"><button class="outline close" type="button">Mégse</button><button type="submit" class="mainBtn"><Icon name="Check" size={18}/>Projekt mentése</button></div>

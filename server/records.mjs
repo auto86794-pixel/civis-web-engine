@@ -10,7 +10,7 @@ export async function saveSite(data){
   return transaction(async c=>{
     const p=await locked(c,data.id,data.revision);
     const saved=changed(await c.query(
-      "UPDATE cwe.projects SET details=jsonb_set(details,'{site}',$1::jsonb),revision=revision+1,updated_at=now() WHERE id=$2 AND revision=$3 RETURNING id",
+      "UPDATE cwe.projects SET details=jsonb_set(details - 'pipeline' - 'readyFor','{site}',$1::jsonb),revision=revision+1,updated_at=now() WHERE id=$2 AND revision=$3 RETURNING id",
       [JSON.stringify(site),p.id,p.revision]));
     await c.query("INSERT INTO cwe.design_versions(project_id,rev,theme,plan) SELECT id,revision,details#>>'{site,theme}',details->'site' FROM cwe.projects WHERE id=$1",[p.id]);
     return saved;
@@ -75,6 +75,12 @@ export function projectDetails(input = {}) {
     if(v && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || !Number.isFinite(Date.parse(v)) || new Date(v).toISOString().slice(0,10)!==v)) fail('Érvénytelen dátum.');
   }
   if(result.startDate && result.dueDate && result.startDate>result.dueDate) fail('Az átadás nem előzheti meg az indulást.');
+  if(input.pipeline){
+    if(!['lead','ready'].includes(input.pipeline))fail('Hibás ügyfélállapot.');
+    result.pipeline=input.pipeline;
+  }
+  if(input.sentReview)result.sentReview=uuid(input.sentReview);
+  if(input.pipeline==='ready'&&input.readyFor)result.readyFor=uuid(input.readyFor);
   if(input.site!==undefined)result.site=checkedSite(input.site);
   return result;
 }
@@ -94,6 +100,20 @@ export async function readPhoto(data){
     [uuid(data?.id),revision(data?.revision)]);
   if(!result.rows[0]?.plan)throw new Problem(409,'A terv megváltozott. Frissítsd az adatokat.');
   return result.rows[0];
+}
+// Only the latest presentation represents the current review round.
+export async function readProgress(){
+ const result=await db().query(`WITH latest AS (
+   SELECT DISTINCT ON(project_id) project_id,id,created_at,versions,chosen,decision,feedback,decided_at,revoked,expires_at,
+     (to_jsonb(r)->>'first_opened_at') IS NOT NULL AS opened
+   FROM cwe.design_reviews r ORDER BY project_id,created_at DESC,id DESC
+ )
+ SELECT r.project_id AS project,r.id,r.decision,r.feedback,r.decided_at,r.revoked,r.expires_at<=now() AS expired,r.opened,
+   v.theme,v.rev,
+   EXISTS(SELECT 1 FROM cwe.design_versions newer WHERE newer.project_id=r.project_id AND
+     (newer.created_at>r.created_at OR (newer.theme=v.theme AND newer.rev>v.rev))) AS stale
+ FROM latest r LEFT JOIN cwe.design_versions v ON v.project_id=r.project_id AND v.id=r.chosen`);
+ return result.rows;
 }
 export async function readWorkspace() {
   // Egyetlen SQL-utasítás biztosít konzisztens pillanatképet a kis, egyszemélyes munkatérben.
@@ -138,6 +158,8 @@ export function prepareImport(input) {
   const ids = new Map(), domains = new Set(), paths = new Set();
   const projects = input.projects.map(item => {
     const data = projectData(item);
+    delete data.details.sentReview;
+    delete data.details.readyFor;
     const old = uuid(item.id);
     if (ids.has(old) || domains.has(data.domain)) fail('Ismétlődő projekt vagy domain van a mentésben.');
     domains.add(data.domain);

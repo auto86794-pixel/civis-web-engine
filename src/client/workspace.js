@@ -1,3 +1,4 @@
+import {stages,queue,todayHU} from './progress.js';
 import {wizardDesk} from './wizardDesk.js';
 import {sectorDesk} from './sectorDesk.js';
 import {pack} from './media.js';
@@ -108,6 +109,61 @@ export function workspace(initial,request,signedOut) {
     window.scrollTo(0,0);
     $('pageTitle').focus({preventScroll:true});
   }
+  let events=[],filterKey='',seq=0,editEvent,flowTimer,lastDay;
+  function drawFlow(){
+    lastDay=todayHU();
+    const items=queue(state.projects,events,lastDay);
+    const cards=$('flowCards'),list=$('flowList');
+    cards.replaceChildren();list.replaceChildren();
+    $('flowAll').setAttribute('aria-pressed',String(!filterKey));
+    for(const [key,title] of stages){
+      const count=items.filter(x=>x.key===key).length;
+      const button=tag('button');
+      button.dataset.stage=key;
+      button.setAttribute('aria-pressed',String(filterKey===key));
+      button.append(tag('span',title),tag('b',count));
+      button.onclick=()=>{filterKey=filterKey===key?'':key;drawFlow();cards.querySelector('[data-stage="'+key+'"]').focus({preventScroll:true})};
+      cards.append(button);
+    }
+    const selected=items.filter(x=>!filterKey||filterKey===x.key);
+    $('flowTitleList').textContent=(filterKey?stages.find(x=>x[0]===filterKey)[1]:'Következő teendők')+' · '+selected.length;
+    if(!selected.length)list.append(tag('p','Ebben a szakaszban nincs projekt.'));
+    for(const {p,r,key,title,task,due,late} of selected){
+      const row=tag('article'),who=tag('div'),next=tag('div'),buttons=tag('div','','flowButtons');
+      who.append(tag('b',p.name),tag('small',p.details?.clientName||p.domain));
+      if(due)who.append(tag('small',(key==='done'?'Határidő · ':late?'Lejárt · ':due===todayHU()?'Ma esedékes · ':'Átadás · ')+due,late?'flowLate':''));
+      const label=tag('strong',title);
+      label.dataset.stage=key;next.append(label,tag('span',task));
+      if(r?.theme)next.append(tag('small',(r.stale?'Korábbi válasz':'Ügyfélválasz')+' · '+r.theme+' terv · v'+r.rev));
+      if(r?.feedback){
+        const note=tag('details');
+        note.append(tag('summary','Ügyfélüzenet · '+date(r.decided_at)),tag('div',r.feedback));
+        next.append(note);
+      }
+      buttons.append(action('Projekt',()=>openProject(p),null,'outline'),action('Építő',()=>{projectID=p.id;navigate('builder')},null,'mainBtn'));
+      row.append(who,next,buttons);list.append(row);
+    }
+  }
+  $('flowAll').onclick=()=>{filterKey='';drawFlow()};
+  async function syncFlow(){
+    clearTimeout(flowTimer);
+    const token=++seq;
+    if(!current()||screen!=='overview'||!state.projects.length)return;
+    try{
+      if(document.hidden&&$('flowCards').children.length)return;
+      const data=await request('progress');
+      if(!current()||token!==seq||screen!=='overview')return;
+      if(!Array.isArray(data))throw Error();
+      const changed=JSON.stringify(data)!==JSON.stringify(events);
+      events=data;
+      if(changed||lastDay!==todayHU()||!$('flowCards').children.length)drawFlow();
+      $('flowSync').textContent='Bemutatók frissítve · '+shortTime(Date.now());
+    }catch{
+      if(current()&&token===seq)$('flowSync').textContent='A bemutatók állapota nem frissült. Próbáld újra a frissítés gombbal.';
+    }finally{
+      if(current()&&token===seq&&screen==='overview')flowTimer=setTimeout(syncFlow,60000);
+    }
+  }
   function render() {
     if(!current())return;
     const [title,sub]=screens[screen];
@@ -118,6 +174,12 @@ export function workspace(initial,request,signedOut) {
     });
     $('pageTitle').textContent=$('crumbLabel').textContent=title;
     $('subtitle').textContent=sub;
+    $('flow').hidden=screen!=='overview'||!state.projects.length;
+    clearTimeout(flowTimer);seq++;
+    if(!$('flow').hidden){
+      $('flowCards').replaceChildren();$('flowList').replaceChildren();
+      $('flowSync').textContent='Frissítés…';syncFlow();
+    }
     $('summary').hidden=screen!=='overview';
     $('projectPanel').hidden=!['overview','projects'].includes(screen);
     $('seoPanel').hidden=screen!=='seo';$('backupPanel').hidden=screen!=='backup';
@@ -204,6 +266,16 @@ export function workspace(initial,request,signedOut) {
     $('projectHeading').textContent=p?'Projekt szerkesztése':'Új projekt';
     if(p)for(const k of ['name','domain','version','status'])projectForm.elements[k].value=p[k];
     if(p)for(const k of detailKeys)projectForm.elements[k].value=p.details?.[k]||'';
+    editEvent=p&&events.find(r=>r.project===p.id);
+    const d=p?.details||{},r=editEvent;
+    const valid=r&&!r.stale&&!r.revoked&&!r.expired&&!r.decision&&!r.opened;
+    $('flowSent').hidden=!valid;
+    projectForm.elements.sentFlag.checked=!!valid&&d.sentReview===r.id;
+    projectForm.elements.pipeline.value=d.pipeline||'';
+    projectForm.elements.pipeline.querySelector('[value=lead]').disabled=!!r;
+    projectForm.elements.pipeline.querySelector('[value=ready]').disabled=!!r&&(r.stale||r.decision==='changes');
+    if(projectForm.elements.pipeline.selectedOptions[0]?.disabled||d.pipeline==='ready'&&d.readyFor!==(r?.id||undefined)&&r)projectForm.elements.pipeline.value='';
+    $('flowHint').textContent=r?'A legutóbbi bemutató alapján követjük a választ. Az átadást a fejlesztési állapotban jelöld.':'Az átadást a fejlesztési állapotban jelöld. A bemutatók állapotát az Áttekintésben láthatod.';
     $('projectDialog').showModal();projectForm.elements.name.focus();
   }
   function openPage(p) {
@@ -311,6 +383,10 @@ export function workspace(initial,request,signedOut) {
     const data=Object.fromEntries(new FormData(projectForm));
     data.details=Object.fromEntries(detailKeys.map(k=>[k,data[k]]));
     for(const k of detailKeys)delete data[k];
+    data.details.pipeline=data.pipeline;
+    if(data.pipeline==='ready')data.details.readyFor=editEvent?.id||editProject?.details?.readyFor;
+    data.details.sentReview=$('flowSent').hidden?editProject?.details?.sentReview:(data.sentFlag?editEvent.id:undefined);
+    delete data.pipeline;delete data.sentFlag;
     if(editProject)Object.assign(data,{id:editProject.id,revision:editProject.revision});
     save(projectForm,'project',data,editProject?'Projekt frissítve.':'A projekt létrejött. A nevére kattintva adhatsz hozzá oldalakat.');
   };
@@ -338,7 +414,11 @@ export function workspace(initial,request,signedOut) {
   $('export').onclick=()=>run(async()=>{
     await reload();
     for(const project of state.projects)await hydrate(project);
-    const data={version:'2.7.0',savedAt:new Date().toISOString(),projects:state.projects,pages:state.pages};
+    const projects=state.projects.map(p=>{
+      const {sentReview,readyFor,...details}=p.details;
+      return {...p,details};
+    });
+    const data={version:'2.8.0',savedAt:new Date().toISOString(),projects,pages:state.pages};
     const link=document.createElement('a');
     const name='civis-engine-'+data.savedAt.slice(0,10);
     const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
