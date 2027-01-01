@@ -7,7 +7,7 @@ import engine from '../api/engine.js';
 const dist=fileURLToPath(new URL('../dist/',import.meta.url));
 const config=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));
 const allowed=new Set((await readdir(dist,{recursive:true})).map(file=>file.replaceAll('\\','/')));
-const types={'.js':'text/javascript; charset=utf-8','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
+const types={'.jpg':'image/jpeg','.js':'text/javascript; charset=utf-8','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
   '.txt':'text/plain; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const port=Number(process.env.PORT||4321);
 createServer(async(req,res)=>{

@@ -9,7 +9,11 @@
        <button type="button" data-theme="A" aria-pressed="false">A · Világos</button>
        <button type="button" data-theme="B" aria-pressed="false">B · Sötét</button>
       </div>
-      <small id="templateCount" role="status"></small>
+      <div class="catalogTabs" id="visualFilter" role="group" aria-label="Képi világ">
+       <button type="button" data-layout="split" aria-pressed="true">Fotóval</button>
+       <button type="button" data-layout="graphic" aria-pressed="false">Grafikával</button>
+      </div>
+      <small id="templateCount"  role="status"></small>
     </div>
     <div id="sectorGrid"></div>
   </div>
@@ -27,6 +31,11 @@
     </aside>
     <div class="sectorStage">
      <div class="sectorBar"><strong id="activeDesign">Élő bemutató</strong><button type="button" class="outline" aria-pressed="false" id="compareDesign">A/B egymás mellett</button><label class="switch"><input id="sectorMobile" type="checkbox"/>Mobil</label></div>
+     <div class="photoControls">
+      <label>Nyitókép<select id="photoMode"><option value="split">Kép a szöveg mellett</option><option value="cover">Teljes szélességű háttér</option><option value="graphic">Grafika</option></select></label>
+      <div id="sectorPhotos" role="group" aria-label="Nyitókép kiválasztása"></div>
+      <small id="photoHint">A többi kép a galériába kerül. Az MI-vel készített mintaképeket ne használd saját referenciaként.</small>
+     </div>
      <div id="designFrames">
       <div><b id="sectorCaptionA" hidden></b><div class="catalogViewport"><iframe title="Első mintaoldal" id="sectorPreview" sandbox="allow-same-origin"></iframe></div></div>
       <div hidden><b id="sectorCaptionB"></b><div class="catalogViewport"><iframe title="Második mintaoldal" id="sectorSecond" sandbox="allow-same-origin"></iframe></div></div>

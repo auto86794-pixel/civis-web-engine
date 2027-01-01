@@ -1,4 +1,5 @@
 import {catalog,design,variant} from './catalog.js';
+import {illustrated,photoSet} from './photoSets.js';
 import {files} from './render.js';
 import {bindMenu} from './navigation.js';
 const $=id=>document.getElementById(id);
@@ -12,6 +13,12 @@ export function sectorDesk(save){
  const brand=$('sectorBrand'),email=$('sectorEmail'),domain=$('sectorDomain'),mobile=$('sectorMobile');
  const frames=[$('sectorPreview'),$('sectorSecond')],urls=new Map();
  let selected,choice,filter='',compare=false,route='',timer,offset=0;
+ const mode=$('photoMode'),options=$('sectorPhotos');
+ let layout='split',coverIndex=0;
+ for(const btn of $('visualFilter').children)btn.onclick=()=>{
+  layout=btn.dataset.layout;offset=0;browse();
+ };
+ mode.onchange=()=>{route='';draw()};
  const name=t=>t+' · '+variant(selected.key,t).name;
  function resize(box){
   const frame=box.querySelector('iframe');
@@ -57,13 +64,14 @@ export function sectorDesk(save){
  }
  function browse(){
   clear();selected=null;
+  for(const btn of $('visualFilter').children)btn.setAttribute('aria-pressed',String(layout===btn.dataset.layout));
   $('sectorBrowse').hidden=false;$('sectorDetail').hidden=true;
   brand.disabled=email.disabled=domain.disabled=true;
   for(const d of catalog){
    if($('industryFilter').value&&$('industryFilter').value!==d.key)continue;
    for(const t of themes){
     if(filter&&filter!==t)continue;
-    const site=design(d.key,t),v=variant(d.key,t);
+    const site=illustrated(design(d.key,t),layout,0),v=variant(d.key,t);
     const card=tag('article','','templateCard'),box=tag('div','','miniSite'),frame=tag('iframe');
     frame.title=d.name+' · '+v.name;frame.tabIndex=-1;frame.setAttribute('sandbox','allow-same-origin');frame.setAttribute('aria-hidden','true');
     const select=tag('button','','templateSelect');select.type='button';select.dataset.key=d.key;select.dataset.theme=t;
@@ -84,6 +92,8 @@ export function sectorDesk(save){
  }
  function draw(){
   clearTimeout(timer);if(!selected)return;
+  options.hidden=$('photoHint').hidden=mode.value==='graphic';
+  [...options.children].forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===coverIndex)));
   const visible=compare?themes:[choice];
   $('designFrames').classList.toggle('compare',compare);
   $('sectorCaptionA').hidden=!compare;
@@ -99,11 +109,17 @@ export function sectorDesk(save){
    const s=design(selected.key,t,brand.value,emailOK(email.value)?email.value:'');
    $('sectorCaption'+themes[i]).textContent=name(t);
    frame.title=selected.name+' · '+name(t);
-   display(frame,s);
+   display(frame,illustrated(s,mode.value,coverIndex));
   });
  }
  function show(d,t){
   clear();selected=d;choice=t;compare=false;route='';
+  mode.value=layout;coverIndex=0;options.replaceChildren();
+  photoSet(d.key).forEach(({src,alt},i)=>{
+   const btn=tag('button'),img=tag('img');btn.type='button';btn.title=alt;
+   img.src=src;img.alt=alt;btn.append(img);options.append(btn);
+   btn.onclick=()=>{coverIndex=i;route='';draw()};
+  });
   brand.disabled=email.disabled=domain.disabled=false;
   brand.value=d.brand;domain.value='';email.value='';mobile.checked=matchMedia('(max-width:700px)').matches;
   $('sectorBrowse').hidden=true;$('sectorDetail').hidden=false;
@@ -124,7 +140,7 @@ export function sectorDesk(save){
   offset=0;browse();
  };
  $('industryOpen').onclick=()=>{
-  filter='';offset=0;$('industryFilter').value='';
+  filter='';layout='split';offset=0;$('industryFilter').value='';
   for(const opt of $('themeFilter').children)opt.setAttribute('aria-pressed',String(opt.dataset.theme===''));
   dlg.showModal();browse();
  };
@@ -139,6 +155,6 @@ export function sectorDesk(save){
    if(!brand.value.trim()||email.value&&!emailOK(email.value)){
     error.textContent='Ellenőrizd a márkanevet és az e-mail-címet.';error.hidden=false;return;
    }
-   save({key:selected.key,theme:choice,brand:brand.value.trim(),domain:domain.value.trim(),email:email.value},form,'template');
+   save({key:selected.key,layout:mode.value,coverIndex,theme:choice,brand:brand.value.trim(),domain:domain.value.trim(),email:email.value},form,'template');
  };
 }

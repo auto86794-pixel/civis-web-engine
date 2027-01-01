@@ -1,13 +1,15 @@
-# Cívis Web Engine 3.6.0 Professional
+# Cívis Web Engine 3.7.0 Professional
 
 ## Prémium sablonközpont
 
-A 3.5.0-ról frissítve nincs új SQL, környezeti változó vagy külső szolgáltatás. A frissítés a korábbi ügyfélterveket érintetlenül hagyja. A Git feltöltés lépéseit lent találod.
+A Fotóval és Grafikával gombokkal válthatsz a minták között. A megnyitott tervben válassz a szöveg melletti kép és a teljes szélességű háttér közül. Kattints a négy kép egyikére. A másik három a galériába kerül, mindkét változatban. A grafikus mód képek nélkül indul. A 32 MI-mintakép illusztráció, saját referencia bemutatásához cseréld a fotókat és képleírásokat az Építőben. A weboldal ZIP fájlja tartalmazza a használt képeket.
+
+A 3.6.0-ról frissítve nincs új SQL, környezeti változó vagy külső szolgáltatás. A frissítés a korábbi ügyfélterveket érintetlenül hagyja. A Git feltöltés lépéseit lent találod.
 
 1. Az Áttekintés vagy a Projektek felső sorában nyisd meg a **Sablonközpontot**. Szűrj szakmára és arculatra. A nyolc iparág pénzügyi tanácsadás, ingatlanközvetítés, autókereskedés, ügyvédi iroda, egészségügy, szépségszalon, építőipar és vendéglátás.
 2. Kattints egy kártyára a bejárható bemutatóhoz. Az A világos, kártyás elrendezést, a B sötét nyitóképernyőt és klasszikus címbetűket használ. A bal oldali választóval döntheted el, melyik nyíljon meg az Építőben.
 3. Add meg a márkanevet és igény szerint a nyilvános e-mail-címet. A cím az ügyfél készülő oldalán látható lesz. A privát kapcsolattartó címét külön, a projekt adatlapján tárold. Az A/B egymás mellett gombbal összehasonlíthatod a két tervet. A Mobil kapcsoló 390 px széles előnézetet mutat. Keskeny kijelzőn a két minta egymás alatt látható.
-4. A nézelődés nem ír az adatbázisba. A létrehozáshoz új, egyedi domain szükséges. Próbához például a penzradar-36.test nevet használd, ha még szabad. A gomb egy új projektet és két mentett változatot készít. A kiválasztott arculat a v2, a másik a v1. A mentés egyetlen tranzakció. Már használt domain esetén nincs felülírás. A művelet nem regisztrál domaint, nem publikál és nem küld e-mailt.
+4. A nézelődés nem ír az adatbázisba. A létrehozáshoz új, egyedi domain szükséges. Próbához például a penzradar-37.test nevet használd, ha még szabad. A gomb egy új projektet és két mentett változatot készít. A kiválasztott arculat a v2, a másik a v1. A mentés egyetlen tranzakció. Már használt domain esetén nincs felülírás. A művelet nem regisztrál domaint, nem publikál és nem küld e-mailt.
 5. Mindkét weboldalon nyolc HTML-oldal van. A főoldal mellett szolgáltatási áttekintő, három aloldal, bemutatkozás, tudástár és cikk készül. A grafika a nyitókép feltöltésével saját fotóra cserélhető.
 6. Az Építő → Változatok és ügyfélbemutató ablakban az A és B együtt lehetőség rögtön elérhető. A két változat külön szerkeszthető, a későbbi szövegmódosításokat szükség szerint mindkét tervben végezd el. Ellenőrizd a mintaadatokat, az elérhetőségeket, a szövegeket és a SEO-beállításokat. Mindkét terv kikapcsolt indexeléssel indul.
 
@@ -124,7 +126,7 @@ Sikeres ellenőrzés után
 
 ```cmd
 git add README.md package.json package-lock.json .env.example vercel.json api public scripts server sql src tests
-git commit -m "Civis Web Engine 3.6.0 - Premium sablonkozpont"
+git commit -m "Civis Web Engine 3.7.0 - Kepes sablonkozpont"
 git push origin main
 ```
 

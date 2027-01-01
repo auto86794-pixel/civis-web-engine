@@ -659,3 +659,13 @@ body:has(#stage.wide){overflow:hidden}
  .colorDots span{width:13px;height:13px}
 }
 .cardArrow:after{content:"";width:8px;height:8px;transform:rotate(45deg);border-top:2px solid currentColor;border-right:2px solid currentColor;margin-left:-3px}
+.photoControls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px;background:#f8faf6;border-block:1px solid #dfe6dc}
+.photoControls label{margin:0;font-size:12px}
+.photoControls select{margin-top:3px;font-size:13px;min-height:36px;padding:7px}
+#sectorPhotos:not([hidden]){display:flex;gap:6px;max-width:100%}
+#sectorPhotos button{border:2px solid transparent;border-radius:9px;padding:2px;background:white;cursor:pointer;width:clamp(54px,5vw,81px);position:relative}
+#sectorPhotos img{display:block;width:100%;aspect-ratio:1.24;object-fit:cover;border-radius:5px}
+#sectorPhotos button:is(:hover,[aria-pressed=true]){border-color:#155643}
+#sectorPhotos [aria-pressed=true]:after{content:"✓";position:absolute;bottom:2px;right:2px;background:#114c3c;color:white;border-radius:50%;width:19px;line-height:19px}
+#sectorDetail #photoHint{flex:1 1 152px;font-size:12px;line-height:1.4}
+@media(max-width:850px){.photoControls{gap:7px}.photoControls label{width:100%}#sectorPhotos button{width:clamp(46px,16vw,86px)}}
