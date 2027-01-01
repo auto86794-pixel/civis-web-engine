@@ -21,7 +21,7 @@ export function meter(s){
 function fileFrom(canvas){
   return new Promise((ok,fail)=>canvas.toBlob(blob=>blob?ok(blob):fail(Error('A kép nem menthető.')),'image/png'));
 }
-export function mediaDesk(s,redraw,change){
+export function mediaDesk(s,redraw,change,vault){
   const dialog=$('mediaDialog'),grid=$('mediaGrid'),status=$('mediaStatus');
   let target,busy=false,source;
   const close=()=>{if(!busy)dialog.close()};
@@ -38,6 +38,7 @@ export function mediaDesk(s,redraw,change){
       card.append(img,tag('strong',a.name),tag('small',Math.round(a.src.length*.75/1024)+' KB · '+a.uses+' helyen'+(a.pinned?' · megőrizve':'')));
       if(target!=null)card.append(action('Kiválasztás',()=>run(()=>apply(a,target))));
       else card.append(action('Nyitóképnek',()=>run(()=>apply(a,'hero'))),action('Galériába',()=>run(()=>apply(a,'gallery'))));
+      card.append(action('Közös képtárba',()=>vault({item:a,key:s.industry})));
       card.append(action('Kivágás',()=>run(()=>edit(a))));
       if(!a.pinned)card.append(action('Megőrzés',()=>run(()=>pin(a))));
       else card.append(action(a.uses?'Megőrzés feloldása':'Törlés',()=>{
@@ -135,6 +136,7 @@ export function mediaDesk(s,redraw,change){
     $('mediaTitle').textContent='Médiatár'+(dest==null?'':dest==='hero'?' · Nyitókép':dest==='gallery'||typeof dest==='number'?' · Galéria':' · Blokkkép');
     browse();dialog.showModal();
   }
+  $('mediaVault').onclick=()=>vault({apply,target,key:s.industry});
   $('mediaOpen').onclick=()=>open(null);
   $('mediaHero').onclick=()=>open('hero');
   $('mediaGallery').onclick=()=>open('gallery');

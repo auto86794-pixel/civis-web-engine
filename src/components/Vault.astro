@@ -1,0 +1,42 @@
+<dialog id="vault" aria-labelledby="vaultTitle">
+ <div class="vTop"><div><small class="catalogKicker">CÍVIS WEB STÚDIÓ</small><h2 id="vaultTitle">Médiaközpont</h2></div><button type="button" class="outline" id="vaultClose">Bezárás</button></div>
+ <div id="vaultList">
+  <div class="vaultTop">
+   <div class="catalogTabs" role="group" aria-label="Képforrás">
+    <button id="vaultMine" type="button">Közös képtár</button>
+    <button id="vaultStars" type="button">★ Kedvencek</button>
+    <button id="vaultSamples" type="button">Mintaképek</button>
+   </div>
+   <button id="vaultUpload" class="mainBtn" type="button">+ Feltöltés</button>
+   <input type="file" id="vaultFile" multiple accept="image/jpeg,image/png,image/webp" hidden/>
+  </div>
+  <div class="vaultFilters">
+   <input type="search" id="vaultSearch" maxlength="120" placeholder="Képnév, leírás vagy címke" aria-label="Képkeresés"/>
+   <select id="vaultFolder" aria-label="Iparági mappa"><option value="">Minden mappa</option></select>
+   <button id="vaultReset" class="outline" type="button">Alaphelyzet</button>
+  </div>
+  <div class="vaultTop"><strong id="vaultCount"></strong><small id="vaultUsage"></small></div>
+  <p id="vaultHelp"></p>
+  <div id="vaultGrid"></div>
+  <div class="vaultTop" id="vaultPager">
+   <button type="button" class="outline" id="vaultPrev">← Előző</button><span id="vaultPage"></span><button type="button" class="outline" id="vaultNext">Következő →</button>
+  </div>
+ </div>
+ <div id="vaultDetail" hidden>
+  <button type="button" class="linkBtn" id="vaultBack">← Vissza a képekhez</button>
+  <div class="vaultInspect">
+   <div><img id="vaultPreview" alt=""/><p id="vaultInfo"></p><div id="vaultApply"></div></div>
+   <form id="vaultForm">
+    <h3 id="vaultHeading">Kép adatai</h3>
+    <label>Név<input id="vaultName" required maxlength="90"/></label>
+    <label>Iparági mappa<select id="vaultCategory"></select></label>
+    <label>Képleírás<input id="vaultAlt" maxlength="180"/></label>
+    <label>Címkék<input id="vaultTags" maxlength="180" placeholder="pl. terasz, naplemente, család"/></label>
+    <label class="switch"><input id="vaultFavorite" type="checkbox"/> Kedvenc</label>
+    <button type="submit" class="mainBtn" id="vaultSave">Mentés a közös képtárba</button>
+    <button type="button" class="linkBtn" id="vaultRemove">Törlés a képtárból</button>
+   </form>
+  </div>
+ </div>
+ <p id="vaultMessage" role="status" aria-live="polite"></p>
+</dialog>

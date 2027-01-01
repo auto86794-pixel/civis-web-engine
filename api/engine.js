@@ -1,3 +1,4 @@
+import {mediaLibrary} from '../server/mediaLibrary.mjs';
 import {createTemplate} from '../server/template.mjs';
 import {library} from '../server/library.mjs';
 import {mailAdmin} from '../server/mail.mjs';
@@ -85,6 +86,7 @@ export default async function engine(req, res) {
       case 'archive': return send(200,await archiveProject(data));
       case 'progress': return send(200,await readProgress());
       case 'library':return send(200,await library(data));
+      case 'mediaLibrary':return send(200,await mediaLibrary(data));
       case 'manage': return send(200,await manage(data));
       case 'session':
       case 'read': return send(200, { ...await readWorkspace(), expiresAt, serverTime: Date.now() });

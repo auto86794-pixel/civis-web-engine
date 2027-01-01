@@ -1,4 +1,16 @@
-# Cívis Web Engine 3.8.0 Professional
+# Cívis Web Engine 3.9.0 Professional
+
+## Médiaközpont
+
+A 3.8.0-ról frissítve a közös képtárhoz az sql/009_media_library.sql egyszeri telepítése szükséges. Új környezeti változó nem kell. Új telepítésnél az npm run db:setup ezt a táblát is létrehozza.
+
+A bal oldali Médiaközpont minden projektből elérhető. A Közös képtár felhőben tárolt fotóit az adminisztrátor kezeli. A 32 mintakép a Mintaképek fülön érhető el. Ezek MI-illusztrációk, ügyfélreferenciához saját fotót válassz. A minta csak külön mentéssel kerül a közös képtárba.
+
+Feltöltés előtt választhatsz iparági mappát. Egy fotónál előnézet után add meg a nevet, a képleírást és a kereshető címkéket. Több fájl esetén a jóváhagyás után egyenként mentjük őket. A mappa nélkül feltöltött képek a projekt iparágához vagy az Egyéb mappába kerülnek. A csillaggal kedvencet jelölhetsz. A keresés a névben, a leírásban és a címkékben is keres.
+
+Az Építő → Médiatár alatt a Közös képtárba gombbal külön másolatot menthetsz egy projekt képéről. Csak olyan fotót tegyél ide, amelyet más ügyfélnél is használhatsz. A Közös képtár gombbal válassz fotót, majd az előnézetben állítsd be nyitóképnek vagy illeszd a galériába. A blokkképnél válaszd a Kép a médiatárból gombot. A beillesztés után kattints a Terv mentése gombra. A képtárban végzett törlés vagy átsorolás nem módosítja a beillesztett példányokat.
+
+A feltöltés JPG, PNG vagy WebP lehet, fájlonként legfeljebb 12 MB. Az alkalmazás optimalizált JPEG-et és kis előnézetet tárol. A foglaltság a képek és bélyegképek bájtmérete, a Neon tényleges lemezfoglalása eltérhet. A projektenkénti 3 MB-os korlát megmarad. A projektek JSON-mentése a tervbe illesztett példányokat tartalmazza. A külön képtárat nem exportálja, ezért őrizd meg az eredetiket.
 
 ## Vizuális szerkesztő
 
@@ -134,7 +146,7 @@ Sikeres ellenőrzés után
 
 ```cmd
 git add README.md package.json package-lock.json .env.example vercel.json api public scripts server sql src tests
-git commit -m "Civis Web Engine 3.8.0 - Vizualis szerkeszto"
+git commit -m "Civis Web Engine 3.9.0 - Kozos mediakozpont"
 git push origin main
 ```
 

@@ -22,7 +22,7 @@ import {defaults,preparePhoto} from './hero.js';
 import {sample,block,themes,validate} from './site.js';
 import {archive,files} from './render.js';
 const $=id=>document.getElementById(id);
-export function builder(save,notice,hydrate,manage,copied,request){
+export function builder(save,notice,hydrate,manage,copied,request,vault){
   const form=$('design'), frame=$('canvas'), picker=$('chooseSite');
   $('quickCancel').onclick=()=>$('quickEdit').close();
   let s,p,seo,url,timer,dirty=false,projects,pages,loading=false;
@@ -218,7 +218,7 @@ export function builder(save,notice,hydrate,manage,copied,request){
     premiumEditor(s,redraw);
     identityEditor(s,projects,p.id,redraw);
     kitDesk(s,route,redraw);
-    mediaDesk(s,redraw,change);
+    mediaDesk(s,redraw,change,vault);
   }
   async function open(id){
     document.addEventListener('keydown',shortcut);
