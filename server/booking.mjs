@@ -1,3 +1,5 @@
+import {waitUntil} from '@vercel/functions';
+import {queueEvent,drain} from './mail.mjs';
 import {createHash,randomBytes} from 'node:crypto';
 import {Problem,uuid,field,revision} from './records.mjs';
 import {db,transaction} from './database.mjs';
@@ -83,8 +85,9 @@ async function intake(c,id,d,cfg){
  const note=d.note?.trim?.()?field(d.note,500,'Téma',true):'';
  const slot=d.slot?(await c.query(available+' AND s.id=$2 FOR UPDATE OF s',[id,uuid(d.slot)])).rows[0]:null;
  check(slot||d.slot===null,conflict,409);
- await c.query(`INSERT INTO cwe.booking_leads(project_id,name,email,phone,note,consent_url,slot_id,starts) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
+ const inserted=await c.query(`INSERT INTO cwe.booking_leads(project_id,name,email,phone,note,consent_url,slot_id,starts) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
  [id,name,address,phone,note,cfg.privacy,slot?.id,slot?.starts]);
+ await queueEvent(c,id,inserted.rows[0].id,slot?'book':'callback');
  return {ok:true,starts:slot?.starts};
 }
 async function updateLead(c,id,u,d){
@@ -95,6 +98,7 @@ async function updateLead(c,id,u,d){
  if(d.cmd==='assign'){
   check(u.manager);
   const target=uuid(d.user);
+  if(target===l.assigned)return;
   const {rows:[person]}=await c.query('SELECT id FROM cwe.booking_users WHERE id=$1 AND project_id=$2 AND active FOR UPDATE',[target,id]);
   check(person,'Válassz aktív munkatársat.',400);
   let slot=l.slot_id;
@@ -121,6 +125,7 @@ async function updateLead(c,id,u,d){
   check(d.stage==='cancelled'||(d.stage==='confirmed'&&l.assigned&&l.starts&&l.stage==='assigned')||(d.stage==='done'&&l.assigned),'Ezt az állapotot most nem választhatod.',400);
   await c.query("UPDATE cwe.booking_leads SET stage=$1,slot_id=CASE WHEN $1='cancelled' THEN NULL ELSE slot_id END,starts=CASE WHEN $1='cancelled' THEN NULL ELSE starts END,rev=rev+1 WHERE id=$2",[d.stage,lid]);
  }
+ await queueEvent(c,id,lid,d.cmd==='stage'?d.stage:d.cmd,l);
 }
 async function dashboard(c,id,d,cfg,u){
  if(d.cmd==='member'){
@@ -167,7 +172,7 @@ export async function booking(d,req,res,local){
   if(cmd==='login')await reserve('booking-all',120);
  }
  try{
-  return await transaction(async c=>{
+  const result=await transaction(async c=>{
    // Mutations within one project are serialized, including simultaneous bookings and reassignments.
    if(!['desk','slots','login','updates'].includes(cmd))await c.query('SELECT id FROM cwe.projects WHERE id=$1 FOR UPDATE',[id]);
    const cfg=await config(c,id);
@@ -200,6 +205,10 @@ export async function booking(d,req,res,local){
    }
    return dashboard(c,id,d,cfg,u);
   });
+  if(process.env.VERCEL_ENV==='production'&&process.env.CWE_MAIL_LIVE==='true'&&['book','assign','schedule','stage'].includes(cmd)){
+   waitUntil(drain(fetch,id).catch(()=>console.error('CWE: a levélsor ütemezett feldolgozásra vár.')));
+  }
+  return result;
  }catch(e){
   if(e.code==='23505')throw new Problem(409,cmd==='member'?'Ez az e-mail-cím már szerepel a csapatban.':conflict);
   throw e;

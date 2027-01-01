@@ -1,3 +1,5 @@
+import {mailAdmin,drain,queueEvent} from '../server/mail.mjs';
+import cron from '../api/mail-cron.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {PGlite} from '@electric-sql/pglite';
@@ -80,6 +82,16 @@ test('Foglalási központ • jogosultság és ütközés',async t=>{
   await assert.rejects(staff('publish',{day,minutes:[540]}),{status:403});
   await assert.rejects(visitor('desk'),{status:401});
  });
+ await t.test('3.3 • alapból kikapcsolt, ismételhető bővítés, projektvédelem',async()=>{
+  for(let i=0;i<2;i++)await pg.exec(readFileSync('sql/006_booking_mail.sql','utf8'));
+  assert.equal((await mailAdmin({id,cmd:'mailRead'})).settings.mode,'off');
+  await assert.rejects(mailAdmin({id,cmd:'mailSave',mode:'live',sender:'Minta',address:'a@example.org'}));
+  await mailAdmin({id,cmd:'mailSave',mode:'test',sender:'Minta'});
+  assert.equal((await mailAdmin({id:other,cmd:'mailRead'})).settings.mode,'off');
+  const res={setHeader(){},end(){}};
+  await engine({headers:{host:'test.example',origin:'https://test.example','content-type':'application/json','x-civis':'1'},method:'POST',body:{action:'mailAdmin',data:{id,cmd:'mailRead'}}},res);
+  assert.equal(res.statusCode,401);
+ });
  await manager('publish',{day,minutes:[540,570]});
  const {slots}=await visitor('slots');
  await t.test('Hozzájárulás, foglalás, ismételt kérés és foglalt sáv visszavonása',async()=>{
@@ -124,6 +136,44 @@ test('Foglalási központ • jogosultság és ütközés',async t=>{
   await assert.rejects(staff('desk'),{status:401});
   await assert.rejects(staff('updates'),{status:401});
   assert(!JSON.stringify(await readWorkspace()).includes(contact.phone));
+ });
+ await t.test('3.3 • címzettek, napló, szimuláció és időzítés',async()=>{
+  const {jobs}=await mailAdmin({id,cmd:'mailRead'});
+  assert(jobs.every(x=>x.status==='simulated'));
+  for(const [event,list] of Object.entries({book:['client','manager'],callback:['manager'],assign:['staff','staff'],schedule:['client','staff'],confirmed:['client'],reminder:['client','staff'],cancelled:['client','manager','staff']}))
+   assert.deepEqual(jobs.filter(j=>j.event===event).map(j=>j.target).sort(),list);
+  assert.equal((await pg.query("SELECT count(*)::int AS n FROM cwe.mail_jobs WHERE event='reminder' AND due_at=starts-interval '24 hours'")).rows[0].n,2);
+  assert.equal((await mailAdmin({id:other,cmd:'mailRead'})).jobs.length,0);
+ });
+ await t.test('3.3 • helyi Brevo utánzat, ismétlés és bizonytalan kimenet',async()=>{
+  process.env.CWE_MAIL_LIVE='true';process.env.BREVO_API_KEY='mock';process.env.CRON_SECRET=randomUUID();
+  const res={setHeader(){},end(){}};
+  await cron({method:'GET',headers:{}},res);assert.equal(res.statusCode,401);
+  let count=0;
+  const mock=async(url,o)=>{count++;const body=JSON.parse(o.body);assert(!body.htmlContent.includes(contact.phone));assert.equal(body.to.length,1);return new Response(null,{status:count===1?429:201})};
+  assert.equal((await drain(mock)).processed,0);
+  await pg.query("UPDATE cwe.projects SET domain='minta-proba.hu' WHERE id=$1",[id]);
+  await pg.query("UPDATE cwe.booking_users SET email='vezeto@minta-proba.hu' WHERE manager AND project_id=$1",[id]);
+  const cfgMail={id,cmd:'mailSave',mode:'live',sender:'Teszt',address:'info@minta-proba.hu',confirm:true};
+  await mailAdmin(cfgMail);
+  await visitor('book',{...contact,email:'proba@minta-proba.hu',slot:slots[0].id});
+  const l=(await manager('desk')).leads.find(x=>x.email==='proba@minta-proba.hu');
+  await queueEvent(db(),id,l.id,'book');
+  assert.equal((await drain(mock)).accepted,1);
+  assert.equal(count,2);
+  await pg.query("UPDATE cwe.mail_jobs SET due_at=now() WHERE status='queued'");
+  await drain(async()=>{throw Error('timeout')});
+  assert.equal((await drain(mock)).processed,0);
+  const job=(await mailAdmin({id,cmd:'mailRead'})).jobs.find(x=>x.status==='unknown').id;
+  await mailAdmin({id,cmd:'mailRetry',job,confirm:true});
+  assert.equal((await drain(mock)).accepted,1);
+  await manager('assign',{lead:l.id,rev:1,user:(await manager('desk')).user.id});
+  await manager('stage',{lead:l.id,stage:'confirmed',rev:2});
+  assert.equal((await drain(mock)).processed,2);
+  await manager('stage',{lead:l.id,stage:'cancelled',rev:3});
+  assert.equal((await drain(mock)).accepted,2);
+  assert.equal((await pg.query("SELECT count(*)::int AS n FROM cwe.mail_jobs WHERE status='skipped' AND event='reminder'")).rows[0].n,2);
+  await mailAdmin({id,cmd:'mailSave',mode:'off'});
  });
  await t.test('Archivált projektben a foglaló leáll',async()=>{
   await archiveProject({id,revision:1,archived:true});

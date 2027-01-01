@@ -1,3 +1,4 @@
+import {mailAdmin} from '../server/mail.mjs';
 import {booking,provision} from '../server/booking.mjs';
 import {guest,manage} from '../server/reviews.mjs';
 import { validHash } from '../server/password.mjs';
@@ -76,6 +77,7 @@ export default async function engine(req, res) {
     }
     const expiresAt = await authorize(token);
     switch (action) {
+      case 'mailAdmin':return send(200,await mailAdmin(data));
       case 'provision':return send(200,await provision(data));
       case 'working': return send(200,await workingCopy(data));
       case 'archive': return send(200,await archiveProject(data));

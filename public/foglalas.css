@@ -59,3 +59,10 @@ nav+section,nav+h2,article+h2,nav+p{margin-top:20px}
 #newTime{background:#e2f1e8;border-left:4px solid #105a48}
 #scheduleCheck strong{display:block;margin-top:3px;font-size:17px}
 #scheduleCheck .row{margin-top:22px}
+
+#mailPanel input[type=color]{height:42px;width:98px;padding:4px;cursor:pointer}
+#mailPanel .line{flex-wrap:wrap;gap:12px}
+#mailPanel article .line{justify-content:space-between}
+#mailPanel article span{background:#e5efe9;color:#103d35;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:700}
+#mailPanel article p{margin-bottom:0}
+#mailPanel article button{margin-top:12px}

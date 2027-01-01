@@ -14,7 +14,7 @@ const pass=input('Jelszó · legalább 15 karakter','password','password',128);
 let state,tab='leads',filter='open',selectedDay=day(Date.now()),busy=false;
 function status(text,bad=false){statusBox.textContent=text;statusBox.className=bad?'bad':''}
 async function request(cmd,fields={},signal){
- const response=await fetch('/api/engine',{signal,method:'POST',headers:{'X-Civis':'1','Content-Type':'application/json'},body:JSON.stringify({action:admin?'provision':'booking',data:{...fields,id,cmd,actor:team?state?.user?.id:undefined,role:team?view:undefined}})});
+ const response=await fetch('/api/engine',{signal,method:'POST',headers:{'X-Civis':'1','Content-Type':'application/json'},body:JSON.stringify({action:admin&&cmd.startsWith('mail')?'mailAdmin':admin?'provision':'booking',data:{...fields,id,cmd,actor:team?state?.user?.id:undefined,role:team?view:undefined}})});
  const data=await response.json();
  if(signal?.aborted)throw new Error('Megszakított ellenőrzés.');
  if(response.status===503&&data.error?.includes('adatbázisséma'))throw Error(admin?'A foglalóhoz telepítsd az 005_booking.sql fájlt a Web Engine adatbázisában.':'A foglalás átmenetileg nem elérhető.');
@@ -66,6 +66,7 @@ function adminPage(){
  const s=state.settings||{};
  heading(state.project,'Web Engine · Beállítások');
  app.innerHTML='<h1>Foglalási központ</h1><p>Először mentsd az adatokat kikapcsolt fogadással. Hozz létre egy vezetőt, majd a csapatoldalon nyiss időpontokat. Ezután engedélyezd a fogadást.</p><div class="grid"><div><section><form data-cmd="settings">'+input('Nyilvános márkanév','brand','text',80,s.brand)+input('Az ügyfél adatkezelési tájékoztatója (HTTPS)','privacy','url',600,s.privacy)+'<label class="line"><input type="checkbox" name="personal" '+(s.personal?'checked':'')+'>Saját naptárak a munkatársaknak</label><p class="hint">Alapból a vezető kezeli a közös naptárt. A váltás a meghirdetett sávokat megtartja. A felesleges sávokat külön vond vissza.</p><label class="line"><input type="checkbox" name="enabled" '+(s.enabled?'checked':'')+'>Nyilvános fogadás engedélyezése</label><button>Beállítások mentése</button></form></section><section><h2>Hivatkozások</h2><a href="'+address+'&amp;view=team" target="_blank" rel="noopener">Belépés kiválasztása ↗</a><p>'+address+'&amp;view=team</p><a href="'+address+'&amp;view=manager" target="_blank" rel="noopener">Vezetői belépés ↗</a><p>'+address+'&amp;view=manager</p><a href="'+address+'&amp;view=staff" target="_blank" rel="noopener">Munkatársi belépés ↗</a><p>'+address+'&amp;view=staff</p><a href="'+address+'" target="_blank" rel="noopener">Ügyfél foglalóoldala ↗</a><p>'+address+'</p></section></div><div>'+(state.settings?userForm(true)+teamList():'<section>A fiókok az első mentés után állíthatók be.</section>')+'</div></div>';
+ if(state.settings)app.insertAdjacentHTML('beforeend','<div id="mailPanel"><section>'+btn('E-mail-értesítések és napló','mailRead')+'</section></div>');
 }
 function publicPage(){
  heading(state.brand,'Időpontfoglalás');
@@ -91,7 +92,7 @@ function lead(l){
 }
 function inbox(){
  const leads=state.leads.filter(l=>filter==='open'?!['done','cancelled'].includes(l.stage):filter==='all'||filter===l.stage);
- return '<label>Megjelenítés<select id="filter">'+Object.entries({open:'Nyitott ügyek',...labels,all:'Minden érdeklődő'}).filter(([k])=>state.user.manager||k!=='new').map(([v,t])=>option(v,t,filter===v)).join('')+'</select></label><p class="hint">Az időpontváltozást és a lemondást külön jelezd az ügyfélnek. Az ügyfél nem kap automatikus üzenetet.</p>'+(leads.map(lead).join('')||'<section>Nincs ilyen érdeklődő.</section>');
+ return '<label>Megjelenítés<select id="filter">'+Object.entries({open:'Nyitott ügyek',...labels,all:'Minden érdeklődő'}).filter(([k])=>state.user.manager||k!=='new').map(([v,t])=>option(v,t,filter===v)).join('')+'</select></label><p class="hint">Az értesítéseket az admin állítja be. Ha nincs éles küldés, külön jelezd a változást.</p>'+(leads.map(lead).join('')||'<section>Nincs ilyen érdeklődő.</section>');
 }
 function calendar(){
  const u=state.user;
@@ -146,7 +147,7 @@ async function load(cmd=admin?'read':team?'desk':'slots',data={}){
  if(cmd==='password'||cmd==='logout'){login();status('Kijelentkeztél.');return}
  if(cmd==='book'){
   status('');
-  app.innerHTML='<section class="narrow"><h1>'+(result.starts?'Időpont lefoglalva':'Visszahívás rögzítve')+'</h1><h2>'+time(result.starts)+'</h2><p>A munkatársunk felveszi Önnel a kapcsolatot. Kérjük, jegyezze fel a fenti adatokat. Automatikus e-mail nem érkezik.</p></section>';
+  app.innerHTML='<section class="narrow"><h1>'+(result.starts?'Időpont lefoglalva':'Visszahívás rögzítve')+'</h1><h2>'+time(result.starts)+'</h2><p>A munkatársunk felveszi Önnel a kapcsolatot. Kérjük, jegyezze fel a fenti adatokat.</p></section>';
   return;
  }
  state=result;clearNews();
@@ -157,12 +158,16 @@ function change(cmd,data,el){
  const article=el.closest('article');
  if(article)Object.assign(data,{lead:article.dataset.id,rev:Number(article.dataset.rev)});
  if(cmd==='schedule')return confirmSlot(data);
- if((cmd==='access'||cmd==='remove'||cmd==='stage'&&data.stage!=='confirmed')&&!confirm('Megerősíted a módosítást? Az ügyfél nem kap automatikus üzenetet.'))return;
+ if((cmd==='access'||cmd==='remove'||cmd==='stage'&&data.stage!=='confirmed')&&!confirm('Megerősíted a módosítást? Éles küldésnél értesítés indulhat.'))return;
  task(()=>load(cmd,data));
 }
 app.onsubmit=e=>{
  e.preventDefault();
  const form=e.target,cmd=form.dataset.cmd,fd=new FormData(form),data=Object.fromEntries(fd);
+ if(cmd==='mailSave'){
+  if(data.mode==='live'&&!confirm('Valódi levelek küldését engedélyezed a projektben? Ellenőrizd a feladót és az ütemezést.'))return;
+  return mailPanel(cmd,{...data,confirm:data.mode==='live'});
+ }
  if(cmd==='book')Object.assign(data,{slot:data.slot||null,privacy:state.privacy,consent:fd.has('consent')});
  if(cmd==='settings')Object.assign(data,{enabled:fd.has('enabled'),personal:fd.has('personal')});
  if(cmd==='publish'){data.minutes=fd.getAll('minutes').map(Number);selectedDay=data.day}
@@ -171,6 +176,8 @@ app.onsubmit=e=>{
 app.onclick=e=>{
  const b=e.target.closest('button[data-act]');if(!b)return;
  const {act,val}=b.dataset;
+ if(act==='mailRead')return mailPanel(act);
+ if(act==='mailRetry'){if(confirm('Ellenőrizted a Brevo naplót? Ha a levél már kiment, az ismétlés másodpéldányt küldhet.'))return mailPanel(act,{job:val,confirm:true});return}
  if(act==='tab'){tab=val;task(()=>load());return}
  if(act==='refresh'){task(()=>load());return}
  const data=act==='access'?{user:val,active:!state.users.find(x=>x.id===val).active}:act==='stage'?{stage:val}:act==='remove'?{slot:val}:{};
@@ -237,7 +244,7 @@ function confirmSlot(data){
  document.querySelector('#oldTime strong').textContent=item.starts?full(item.starts):'Még nincs időpont';
  document.querySelector('#newTime strong').textContent=full(slot.starts);
  document.getElementById('checkHint').textContent=(item.starts?'A régi, még jövőbeli sáv felszabadul. ':'')+
- 'A mentés után az ügy állapota „Kiosztva” lesz. Az ügyfelet külön értesítsd.';
+ 'A mentés után az ügy állapota „Kiosztva” lesz. Éles küldés nélkül külön értesítsd az ügyfelet.';
  checkDialog.returnValue='back';
  checkDialog.onclose=()=>{if(checkDialog.returnValue==='save')task(()=>load('schedule',data))};
  checkDialog.showModal();
@@ -247,3 +254,21 @@ if(!id)status('A projekt hivatkozása hiányos.',true);
 else if(view==='team')chooseRole();
 else task(()=>load());
 if(team&&id)window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
+
+function mailPanel(cmd,data={}){
+ return task(async()=>{
+  const {settings:s,ready,preview,jobs}=await request(cmd,data);
+  const modes={off:'Kikapcsolva',test:'Tesztüzem',live:'Éles küldés'};
+  const states={queued:'Várakozik',processing:'Küldés alatt',sent:'Brevo átvette',simulated:'Szimuláció',skipped:'Kihagyva',failed:'Sikertelen',unknown:'Ellenőrizendő'};
+  const panel=document.querySelector('#mailPanel');
+  panel.innerHTML='<div class="grid"><section><h2>E-mail-értesítések</h2><form data-cmd="mailSave"><label>Üzemmód<select name="mode">'+Object.entries(modes).map(([v,t])=>option(v,t,s.mode===v)).join('')+'</select></label>'+
+   input('Feladó neve','sender','text',80,s.sender).replace(' required','')+
+   input('Hitelesített feladói cím · tesztben elhagyható','address','email',200,s.address).replace(' required','')+
+   '<div class="line">'+input('Fejléc','ink','color',7,s.ink)+input('Kiemelés','accent','color',7,s.accent)+'</div><button>Értesítések mentése</button></form></section>'+
+   '<section><h2>'+modes[s.mode]+'</h2><p>'+(s.mode==='live'&&ready?'A sorban lévő leveleket az ütemező dolgozza fel.':s.mode==='test'?'A napló megmutatja, ki kapna értesítést. A tesztlevelek később sem mennek ki.':s.mode==='live'?'Az éles küldés szerverfeltételei hiányoznak.':'Nincs új értesítés. A próbához válaszd a Tesztüzem lehetőséget.')+'</p><p class="hint">'+(ready?'A szerver beállítva. Ellenőrizd az ütemező futását is.':'Élesítéshez valós domain és szerverbeállítások szükségesek.')+'</p><h3>Szövegminta · visszaigazolás</h3>'+esc(preview).split('\n\n').map(x=>'<p>'+x+'</p>').join('')+'</section></div>'+
+   '<section><div class="line"><h2>Küldési napló</h2>'+btn('Napló frissítése','mailRead')+'</div><p class="hint">A legutóbbi 100 bejegyzés · budapesti idő. A Brevo átvételi jelzése után a kézbesítést a szolgáltatónál ellenőrizheted.</p>'+
+   (jobs.map(j=>'<article><div class="line"><strong>'+esc(j.title)+' · '+esc(j.role)+'</strong><span>'+states[j.status]+'</span></div><p class="hint">#'+esc(j.ref)+' · '+time(j.created)+' · Esedékes '+time(j.due_at)+' · '+j.attempts+' próbálkozás '+esc(j.code)+'</p>'+
+   (ready&&s.mode==='live'&&['failed','unknown'].includes(j.status)?btn('Újrapróbálás','mailRetry','alt',j.id):'')+'</article>').join('')||'<p>Még nincs bejegyzés.</p>')+'</section>';
+  status(cmd==='mailRead'?'':cmd==='mailSave'?'Értesítési beállítások mentve.':'Újra sorba állítva.');
+ });
+}

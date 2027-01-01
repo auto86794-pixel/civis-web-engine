@@ -1,6 +1,42 @@
-# Cívis Web Engine 3.2.2 Professional
+# Cívis Web Engine 3.3.0 Professional
 
-## Belső értesítések és időpontok ellenőrzése
+## Foglalási levelek • első próba
+
+A 3.2.2 frissítéshez az sql/006_booking_mail.sql egyszeri telepítése szükséges. A civis-web-engine éles Neon adatbázisában ez már megtörtént. A feltöltést a lenti Frissítés rész szerint végezd. Az új táblák külön élnek a tervmentésektől. Gondoskodj a foglalások és a napló megőrzési idejéről, külön mentéséről és a megfelelő adatkezelési tájékoztatásról.
+
+1. Az Építőben nyisd meg a Foglalási központot. Mentett foglalóbeállításoknál az oldal alján kattints az **E-mail-értesítések és napló** gombra.
+2. Válaszd a Tesztüzemet. Add meg a feladó nevét, válaszd ki a fejléc és a kiemelés színét, majd mentsd. A márkanév a foglalóból érkezik. A cím és minden szerverkulcs elhagyható a próbánál. A teszt naplóbejegyzéseket készít, nem hívja a Brevót.
+3. A nyilvános fogadás maradhat kikapcsolva. Egy nyitott, kizárólag tesztadatokat tartalmazó ügyön végezz valódi állapotváltozást, például másik felelős kijelölését, ha a naptár engedi. A változás mentődik. A Napló frissítése után keresd a Szimuláció jelzést. A korábbi eseményekből nem készül levél.
+4. Új időpontfoglaláskor az ügyfél és az aktív vezetők, visszahíváskor a vezetők, kiosztáskor az új felelős kap értesítést. Az időpont rögzítéséről vagy módosításáról az ügyfél és a felelős, visszaigazolásról az ügyfél, lemondásról az ügyfél, a felelős és a vezetők kapnak levelet. Azonos e-mail-cím egy eseményben egyszer szerepel. A levélben nincs ügyféljegyzet vagy telefonszám.
+5. Legalább 24 órával korábban egyeztetett időpontnál a rendszer az ügyfélnek és a felelősnek ütemez emlékeztetőt. Módosítás vagy felelősváltás után újra igazold vissza az időpontot. Lezárt, lemondott vagy elavult időpontra nem indul új emlékeztető. A tesztnapló az eseménykori tervet mutatja.
+
+## Élesítés csak külön döntés után
+
+- Ellenőrizd a feladót a Brevóban. Valós domain és valódi cím szükséges. A .test mintaprojekt élesítése tiltott. A fenntartott tesztcímekkel és [TESZT] megjegyzéssel érkező ügyeket éles módban is kihagyja a rendszer.
+- A Vercel Production környezetében add meg a BREVO_API_KEY és a CRON_SECRET értéket Sensitive beállítással. A CRON_SECRET saját, legalább 32 karakteres véletlen titok legyen. Helyben előállíthatod a következő paranccsal. Az értékeket ne tedd Gitbe és ne küldd el üzenetben.
+
+~~~cmd
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+~~~
+
+- Állítsd be a CWE_MAIL_LIVE változót true értékre, majd telepítsd újra. Ekkor a projekt még nem küld levelet. A kapcsoló minden projekt éles küldésének közös feltétele.
+- Az ütemezéshez ellenőrizd, hogy a saját GitHub-tárolód alapértelmezett ága main és a scripts/cwe-mail.yml végpontja a saját Production címed. A GitHub Settings → Secrets and variables → Actions alatt hozz létre CRON_SECRET nevű repository secretet a Vercelben megadott azonos értékkel. A Brevo-kulcs kizárólag a szerverre kerül.
+- A sablon ötpercenkénti futást kér. Ez naponta legfeljebb 288 ütemezett indítás. Előbb ellenőrizd a GitHub Actions keretet, a Vercel és a Neon használati díjait. Privát tárolóban ez jelentős használat lehet. Szükség szerint ritkítsd az ütemezést, vagy használj saját ütemezőt GET /api/mail-cron kéréssel és Authorization: Bearer <CRON_SECRET> fejléccel. A futás késhet, az emlékeztető a határidő utáni feldolgozáskor indul. Percre pontos kézbesítés nem garantált.
+- GitHub Actions esetén csak az ütemezés aktiválásakor futtasd ezeket a parancsokat a projekt gyökeréből.
+
+~~~cmd
+if not exist .github\workflows mkdir .github\workflows
+copy scripts\cwe-mail.yml .github\workflows\cwe-mail.yml
+git add .github/workflows/cwe-mail.yml
+git commit -m "Civis - foglalasi levelek utemezese"
+git push origin main
+~~~
+
+- Ellenőrizd az Actions futásban a válasz számlálóit. A disabled jelzés hiányos szerverbeállítást jelez. Éles módot ezután engedélyezz a kiválasztott projektben, először kizárólag saját ellenőrzött címekkel. Az esemény utáni feldolgozás a háttérben indul. Az ütemező kezeli az esedékes és elmaradt feladatokat is, futásonként legfeljebb 40-et.
+- A Brevo átvette állapot a szolgáltató általi elfogadást jelzi. A kézbesítést a Brevóban ellenőrizd. HTTP 429 és 5xx válasznál legfeljebb három automatikus ismétlés történik, legalább 5, 10 és 20 perc elteltével. Bizonytalan kimenetnél először ellenőrizd a Brevo naplót. A legutóbbi 100 bejegyzésben a sikertelen vagy ellenőrizendő levél egyenként újra sorba állítható. A napló nem kézbesítési igazolás.
+- A projekt módjának vagy feladói címének megváltoztatása érvényteleníti a várakozó küldéseket. A folyamatban lévő vagy már átadott levél nem hívható vissza. Ha csak a szerverkapcsolót állítod le, a várakozó munkák később folytatódhatnak.
+
+## 3.2.2 • Belső értesítések és időpontok ellenőrzése
 
 A 3.2.1 után nincs új SQL, Vercel-változó vagy külső szolgáltatás. Telepítés után frissítsd a nyitva maradt lapokat. Az aktív, látható csapatoldal percenként és visszatéréskor ellenőrzi a nyitott ügyeket. Ez aktív böngészőfülenként óránként körülbelül 60 további API-kérést jelent, és használat közben ébren tarthatja az adatbázist. A jelzés az aktuális lista változásait mutatja, nem eseménynapló. Bezárt böngészőnél nincs jelzés. Az ügyfeleknek külön kell jelezni a módosítást.
 
@@ -22,19 +58,19 @@ Az Építő felső sorában nyisd meg a Foglalási központot. A beépített ké
 
 A foglalások csak a nyilvános fogadás engedélyezése után indulnak. A saját naptárakat projekt szinten lehet bekapcsolni. Közzététel a következő 90 napra, budapesti idő szerint 9 és 17 óra között. A naptármód váltásakor a meglévő sávok megmaradnak. A még szabad, szükségtelen sávokat vond vissza. A weboldal exportálásakor a foglalógomb az éppen használt Web Engine domainre mutat, ezért a végleges éles felületről ments. A foglaló működéséhez a Web Engine-t és a saját adatbázisát üzemben kell tartani.
 
-A beépített foglalóban időpont és visszahívás is kérhető. A korábbi e-mailes űrlapok és mailto gombok továbbra is külön működnek. A rendszer nem küld automatikus e-mailt. Az Érdeklődők lapon a Frissítés gombbal olvasható be a legújabb lista. Az ügyfelet közvetlenül értesítsd, ha visszaigazolod, módosítod vagy lemondod az időpontot.
+A beépített foglalóban időpont és visszahívás is kérhető. A korábbi e-mailes űrlapok és mailto gombok továbbra is külön működnek. Alapból kikapcsolt küldéssel indul. Az Érdeklődők lapon a Frissítés gombbal olvasható be a legújabb lista. Az ügyfelet közvetlenül értesítsd, ha visszaigazolod, módosítod vagy lemondod az időpontot.
 
-Az 005-ös táblák külön élnek a tervmentésektől. Gondoskodj külön adatbázis-mentésről. Az érdeklődők a kapcsolatfelvételhez megadott adatokat, a hozzájárulás időpontját és a tájékoztató hivatkozását hagyják a rendszerben. Az éles indulás előtt rendezd az adatkezelési tájékoztatást, a munkatársi hozzáféréseket és a megőrzési időt. A lezárás nem törli a rekordot. Automatikus törlés, önkiszolgáló lemondás és automatikus e-mail nincs ebben a kiadásban.
+Az 005-ös táblák külön élnek a tervmentésektől. Gondoskodj külön adatbázis-mentésről. Az érdeklődők a kapcsolatfelvételhez megadott adatokat, a hozzájárulás időpontját és a tájékoztató hivatkozását hagyják a rendszerben. Az éles indulás előtt rendezd az adatkezelési tájékoztatást, a munkatársi hozzáféréseket és a megőrzési időt. A lezárás nem törli a rekordot. Automatikus törlés és önkiszolgáló lemondás nincs ebben a kiadásban.
 
 ## Prémium látványtervező
 
 Az Építőben a márkanév alatt kapcsolható be. Az új kezelőszervek használatát a beépített kézikönyv 02. fejezete részletezi. A mintaprojekt mindkét tervét külön kell bekapcsolni és új változatként menteni. A korábbi változatokat a rendszer megőrzi. Az új tervek szerkesztéséhez legalább a 3.1.0 kiadást használd. A korábbi kód mentéskor elhagyhatja az új prémium mezőket.
 
-## Frissítés 3.2.0-ról
+## Frissítés 3.2.2-ről
 
 1. Mentsd kézzel a szerkesztett terveket, majd töltsd le az Adatmentés menüben a mentést. Az összes régi szerkesztőfület zárd be.
 2. Másold a teljes csomag tartalmát felülírással a projekt gyökerébe. Tartsd meg a .git mappát és a helyi változókat.
-3. A foglalási modulhoz a 001–004 bővítésekkel rendelkező Web Engine adatbázisán futtasd egyszer az sql/005_booking.sql fájlt, ha még nincs telepítve. Új telepítésnél az npm run db:setup mind az öt bővítést futtatja. Új Vercel-változó nem kell.
+3. A foglalási modulhoz a 001–004 bővítésekkel rendelkező Web Engine adatbázisán futtasd egyszer az sql/005_booking.sql fájlt, ha még nincs telepítve. Új telepítésnél az npm run db:setup mind a hat bővítést futtatja. A tesztüzemhez nincs új szerverváltozó.
 
 ```cmd
 cd /d F:\Civis-web-engine
@@ -45,8 +81,8 @@ npm ci && npm test && npm run build
 Sikeres ellenőrzés után
 
 ```cmd
-git add README.md package.json package-lock.json api public scripts server sql src tests
-git commit -m "Civis Web Engine 3.2.2 - Belso jelzesek es idopont ellenorzes"
+git add README.md package.json package-lock.json .env.example vercel.json api public scripts server sql src tests
+git commit -m "Civis Web Engine 3.3.0 - Brevo ertesitesek"
 git push origin main
 ```
 
