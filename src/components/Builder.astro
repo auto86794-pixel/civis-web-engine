@@ -177,7 +177,43 @@ import Media from './Media.astro';
       </details>
     </form>
     <div id="stage" class="box">
-      <div class="buildBar"><strong>Élő előnézet</strong><select id="viewMode" aria-label="Nézet"><option value="">Rugalmas</option><option value="mobile">Mobil · 390 px</option><option value="desktop">Asztali · 1280 px</option></select><label class="previewToggle"><input type="checkbox" id="editPreview"/> Szövegszerkesztés</label><button class="linkBtn" id="expand">Teljes képernyő</button></div>
+      <div class="buildBar studioTop">
+        <label class="previewToggle"><input type="checkbox" id="editPreview"/> Vizuális szerkesztés</label>
+        <select id="viewMode" aria-label="Nézet"><option value="">Rugalmas</option><option value="mobile">Mobil · 390 px</option><option value="tablet">Tablet · 768 px</option><option value="desktop">Asztali · 1280 px</option></select>
+        <button type="button" class="outline" id="stepBack" title="Visszavonás · Ctrl+Z" disabled>↶ Vissza</button>
+        <button type="button" class="outline" id="stepAhead" title="Újra · Ctrl+Y" disabled>↷ Újra</button>
+        <button class="outline" type="button" id="sectionsOpen">Saját szakaszok</button>
+        <button class="linkBtn" type="button" id="expand">Teljes képernyő</button>
+        <button class="mainBtn" form="design" type="submit" id="wideSave">Terv mentése</button>
+      </div>
+      <dialog id="sectionDesk" class="studioDlg" aria-labelledby="sectionLabel">
+        <div class="vTop"><h2 id="sectionLabel">Saját szakaszok</h2><button class="outline" id="pieceDone">Bezárás</button></div>
+        <label>Aktuális szakasz<select id="pieceChoice"></select></label>
+        <div class="studioActions"><button class="outline" id="pieceCopy">Másolás</button><button class="outline" id="pieceHide">Elrejtés</button></div>
+        <section><h3>Mobilnézet</h3><p>Csak a legfeljebb 700 px széles képernyőkön érvényes.</p>
+         <div class="mobileFields">
+          <label>Betűméret<select id="mobileSize"><option value="">Örökölt</option>{[14,16,18,20,22].map(n=><option value={n}>{n} px</option>)}</select></label>
+          <label>Belső térköz<select id="mobileSpace"><option value="">Örökölt</option>{[8,12,16,24,32].map(n=><option value={n}>{n} px</option>)}</select></label>
+          <label>Igazítás<select id="mobileAlign"><option value="">Örökölt</option><option value="left">Balra</option><option value="center">Középre</option><option value="right">Jobbra</option></select></label>
+         </div><button class="mainBtn" id="pieceSettings">Alkalmazás és mobilnézet</button>
+        </section>
+        <section><h3>Felhőkönyvtár</h3><p>A mentett szakaszt bármelyik projektben felhasználhatod. A képek és a szövegek átkerülnek, az egyedi célhivatkozások kimaradnak.</p>
+          <label>Mentés ezen a néven<input id="pieceName" maxlength="90"/></label>
+          <button class="outline" id="pieceSave">Mentés a könyvtárba</button>
+          <p role="status" id="sectionMsg"></p><div id="pieces"></div>
+        </section>
+      </dialog>
+      <dialog class="studioDlg" id="photoDesk" aria-labelledby="photoHeading">
+       <form id="photoForm"><h2 id="photoHeading">Kép szerkesztése</h2>
+       <img alt="Kiválasztott kép" id="directThumb"/>
+       <label>Kép cseréje<input type="file" id="directFile" accept="image/jpeg,image/png,image/webp"/></label>
+       <label>Képleírás<input maxlength="180" id="directAlt"/></label>
+       <label>Képaláírás<input maxlength="120" id="directCaption"/></label>
+       <p id="photoMsg" role="status"></p>
+       <div class="dialogFoot"><button type="button" id="photoCancel" class="outline">Mégse</button><button class="mainBtn">Alkalmaz</button></div>
+       </form>
+      </dialog>
+
       <dialog id="quickEdit" aria-labelledby="quickHeading">
         <form><h2 id="quickHeading">Szerkesztés</h2><textarea aria-labelledby="quickHeading"></textarea>
           <div class="dialogFoot"><button type="button" class="outline" id="quickCancel">Mégse</button><button type="submit" class="mainBtn">Alkalmaz</button></div>

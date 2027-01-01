@@ -61,7 +61,7 @@ export function formatPanel(box,page,i,refresh){
   const b=page.blocks[i],panel=node('details','','blockFormat');
   const copy=action('Másolás',()=>{arrange(page,i,i,true);refresh()});
   copy.disabled=page.blocks.length>=9;
-  const title=box.querySelector('input');
+  const title=box.querySelectorAll('input')[page.theme?1:0];
   title.addEventListener('input',()=>{
     const row=box.parentElement.querySelectorAll('.orderRow')[i];
     row.title=(i+1)+'. '+(b.title||'Névtelen blokk');row.firstChild.textContent=row.title;
@@ -86,6 +86,7 @@ export function bindPreview(doc,page,refresh){
   const controls=[];
   const attach=(el,target,key,name,max,required)=>{
     if(!el)return;
+    const initialTitle=el.getAttribute('title');
     const open=()=>{
       const dialog=document.getElementById('quickEdit'),form=dialog.querySelector('form');
       const field=dialog.querySelector('textarea');
@@ -100,15 +101,28 @@ export function bindPreview(doc,page,refresh){
       };
       dialog.showModal();field.focus();
     };
-    el.onclick=()=>{if(toggle.checked)open()};
+    el.onclick=e=>{if(toggle.checked){e.preventDefault();e.stopPropagation();open()}};
     el.onkeydown=e=>{if(toggle.checked&&['Enter',' '].includes(e.key)){e.preventDefault();open()}};
     controls.push(()=>{if(toggle.checked){el.tabIndex=0;el.title=name+' szerkesztése';el.setAttribute('role','button')}
-      else{el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('title')}});
+      else{el.removeAttribute('tabindex');el.removeAttribute('role');if(initialTitle)el.title=initialTitle;else el.removeAttribute('title')}});
   };
   attach(doc.querySelector('.hero h1,.chapter h1'),page,'title','Főcím',180,true);
   attach(doc.querySelector('.hero p,.chapter p'),page,'intro','Bevezető',1200,false);
+  if(page.theme){
+    attach(doc.querySelector('.hero small'),page,'label','Felirat',90,false);
+    attach(doc.querySelector('.hero .cta'),page,'button','Gombfelirat',60,true);
+  }
   page.blocks.forEach((b,i)=>{
     const article=doc.getElementById('b'+i);
+    if(!article)return;
+    article.querySelectorAll('.piece').forEach((piece,j)=>{
+      const item=b.kit?.items[j];if(!item)return;
+      attach(piece.querySelector('h3'),item,'name','Megnevezés',90,true);
+      attach(piece.querySelector('.detail,blockquote'),item,'text','Leírás',500,false);
+      if(b.kit.kind==='prices')attach(piece.querySelector('strong'),item,'value','Ár',80,true);
+    });
+    if(b.cta)attach(article.querySelector('.cta'),b,'cta','Gombfelirat',60,true);
+    if(b.kit?.button)article.querySelectorAll('.cta').forEach(el=>attach(el,b.kit,'button','Kapcsolati gomb',60,true));
     attach(article?.querySelector('h2'),b,'title','Blokk címe',120,true);
     attach(article?.querySelector('p'),b,'body','Blokk szövege',page.theme?2000:6000,!page.theme);
   });

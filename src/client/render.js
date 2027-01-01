@@ -4,7 +4,7 @@ import {identityCSS,hasWebfont} from './identity.js';
 import {fontLicense} from './manrope.js';
 import {bindMenu} from './navigation.js';
 import {kitCSS,animateStats} from './kits.js';
-import {layoutCSS} from './layout.js';
+import {layoutCSS,mobileCSS} from './layout.js';
 import {routes,navPages,pageView,pageCSS} from './pages.js';
 import {metadata,info,deliver} from './publish.js';
 import {inquiries,active,formStyle,formClient} from './inquiries.js';
@@ -74,6 +74,7 @@ export function files(s,seo,preview=false,route=''){
   ${kitCSS}
   ${identityCSS(s,preview,contrast)}
   ${premiumCSS(s,contrast)}
+  ${mobileCSS(s)}
   ${s.booking?'.foot .bookNow{margin:0 0 24px;text-decoration:none}.hero .bookNow{margin-inline-start:10px}':''}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`;
   const root=info(s,seo);

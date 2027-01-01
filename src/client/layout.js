@@ -5,7 +5,7 @@ export function layoutData(page,out){
   }
   page.blocks.forEach((b,i)=>{
     const dest=out.blocks[i];
-    for(const [key,allowed] of Object.entries({hidden:[true,false],size:[14,16,18,20,22],space:[12,20,30,40,52]})){
+    for(const [key,allowed] of Object.entries({hidden:[true,false],mobileSize:[14,16,18,20,22],mobileSpace:[8,12,16,24,32],mobileAlign:['left','center','right'],size:[14,16,18,20,22],space:[12,20,30,40,52]})){
       if(b[key]===undefined)continue;
       if(!allowed.includes(b[key]))throw Error('Érvénytelen blokkbeállítás.');
       dest[key]=b[key];
@@ -41,4 +41,15 @@ export function layoutCSS(site,contrast){
     if(Number.isInteger(b.size))css+=sel+' p{font-size:'+b.size+'px}'+sel+' .piece{font-size:'+b.size+'px}'+sel+' h2{font-size:'+Math.round(b.size*1.72)+'px}';
   }));
   return css;
+}
+export function mobileCSS(site){
+ let css='';
+ [site,...site.subpages||[]].forEach((page,n)=>page.blocks.forEach((b,i)=>{
+  if(b.hidden)return;
+  const sel='main[data-layout="'+n+'"] article#b'+i;
+  if(Number.isInteger(b.mobileSpace))css+=sel+'{padding:'+b.mobileSpace+'px}';
+  if(Number.isInteger(b.mobileSize))css+=sel+' p,'+sel+' .piece{font-size:'+b.mobileSize+'px}'+sel+' h2{font-size:'+Math.round(b.mobileSize*1.6)+'px}';
+  if(['left','center','right'].includes(b.mobileAlign))css+=sel+','+sel+' .piece{text-align:'+b.mobileAlign+'}';
+ }));
+ return css?'@media(max-width:700px){'+css+'}':'';
 }

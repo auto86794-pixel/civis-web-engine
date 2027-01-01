@@ -1,6 +1,19 @@
-# Cívis Web Engine 3.4.0 Professional
+# Cívis Web Engine 3.5.0 Professional
 
-## Ügyfélbemutató és jóváhagyás
+## Vizuális szerkesztés
+
+A 3.4.0 frissítéshez az sql/008_section_library.sql szükséges. A civis-web-engine éles Neon adatbázisában az üres tábla már létrejött. A 3.5.0 miatt nem kell új környezeti változó. A Git feltöltés lépéseit lent találod.
+
+1. Zárd le a szerkesztést a régebbi verzióban, mentsd el az aktuális terveket és készíts mentést. Az új feltöltés után a korábbi szerkesztőfüleket zárd be. A régi kód nem ismeri a mobilos mezőket.
+2. Válassz projektet az Építőben, kapcsold be a Vizuális szerkesztést, majd kattints a Teljes képernyő gombra. A Kilépés visszavisz a normál nézetbe. Bekapcsolt szerkesztésnél a vezérlők miatt a térközök változhatnak. A végleges elrendezést kikapcsolt szerkesztéssel ellenőrizd.
+3. Kattints a jelölt címre, bevezetőre, szövegre vagy gombra. A feltöltött nyitókép, tartalmi kép, csapatportré és galériafotó külön szerkeszthető. Cserénél ellenőrizd a képleírást és a képaláírást. A logót az arculati panelen szerkeszd.
+4. A tartalmi szakasz bal felső fogantyúját húzd egy másik szakaszra, vagy használd a nyilakat. A Másolás az eredeti után szúr be egy új példányt. A rejtett részek a Saját szakaszok listájából állíthatók vissza. A fejléc, a nyitórész és a lábléc helye kötött.
+5. A Vissza és az Újra legfeljebb 30 lépést őriz meg. Használhatod a Ctrl+Z, Ctrl+Y és Ctrl+Shift+Z kombinációt is. Szövegmezőben a böngésző saját visszavonása működik. Kézi tervmentés, újratöltés vagy projektváltás új előzményt indít. A korábbi mentett terveket a Változatok és ügyfélbemutató ablakban találod.
+6. A szakasznál nyisd meg a Beállítások ablakot. A betűméret, térköz és igazítás legfeljebb 700 px széles nézetben érvényes. Az Alkalmazás és mobilnézet gomb a tervben rögzíti a változást. Az Örökölt érték az eredeti stílust használja. Az ügyfélbemutatóhoz ments új változatot.
+7. Saját szakaszok → válaszd ki a szakaszt → adj nevet → Mentés a könyvtárba. A másolat képeket, szövegeket és a kiválasztott mobilbeállításokat tartalmaz. A rejtés és az egyedi célhivatkozások kimaradnak. Másik ügyfélnél csak ellenőrzött, újra felhasználható adatokat és képeket használj. A Beszúrás önálló, látható másolatot ad az aktuális oldal végéhez. Oldalanként 9 szakasz és tervenként 3 MB a határ. A főoldali szöveg legfeljebb 2000, az aloldali 6000 karakteres lehet. Az aloldalon a szöveg kötelező.
+8. A közös könyvtár mentése és törlése azonnal megtörténik. Ezeket a műveleteket a szerkesztő Vissza gombja nem érinti. A törlés a már beillesztett példányokat meghagyja. A könyvtárat a projekt JSON-mentése nem tartalmazza. A szerkesztő gombjai és a könyvtár nem kerülnek az ügyfél ZIP-jébe.
+
+## 3.4.0 • Ügyfélbemutató és jóváhagyás
 
 Frissítés 3.3.0-ról • A 007_review_invites.sql a cwe.design_reviews táblához három mezőt ad. Ha még nincs telepítve, egyszer futtasd a Web Engine adatbázisában. A korábbi jelszavak, lejáratok és válaszok megmaradnak. A bővítés nélkül az alapfunkciók elérhetők, az új meghívók és a harmadik döntés rejtve maradnak.
 
@@ -88,7 +101,7 @@ Az Építőben a márkanév alatt kapcsolható be. Az új kezelőszervek haszná
 
 1. Mentsd kézzel a szerkesztett terveket, majd töltsd le az Adatmentés menüben a mentést. Az összes régi szerkesztőfület zárd be.
 2. Másold a teljes csomag tartalmát felülírással a projekt gyökerébe. Tartsd meg a .git mappát és a helyi változókat.
-3. A foglalási modulhoz a 001–004 bővítésekkel rendelkező Web Engine adatbázisán futtasd egyszer az sql/005_booking.sql fájlt, ha még nincs telepítve. Új telepítésnél az npm run db:setup mind a hét bővítést futtatja. A tesztüzemhez nincs új szerverváltozó.
+3. A foglalási modulhoz a 001–004 bővítésekkel rendelkező Web Engine adatbázisán futtasd egyszer az sql/005_booking.sql fájlt, ha még nincs telepítve. Új telepítésnél az npm run db:setup mind a nyolc bővítést futtatja. A tesztüzemhez nincs új szerverváltozó.
 
 ```cmd
 cd /d F:\Civis-web-engine
@@ -100,7 +113,7 @@ Sikeres ellenőrzés után
 
 ```cmd
 git add README.md package.json package-lock.json .env.example vercel.json api public scripts server sql src tests
-git commit -m "Civis Web Engine 3.4.0 - Ugyfelbemutato es jovahagyas"
+git commit -m "Civis Web Engine 3.5.0 - Vizualis szerkeszto es sajat szakaszok"
 git push origin main
 ```
 

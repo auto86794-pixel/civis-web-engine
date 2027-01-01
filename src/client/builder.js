@@ -7,7 +7,9 @@ import {kitDesk,kitEditor} from './kitEditor.js';
 import {animateStats} from './kits.js';
 import {unpack} from './media.js';
 import {mediaDesk,meter} from './mediaDesk.js';
-import {formatPanel,orderPanel,bindPreview} from './visual.js';
+import {historyStack} from './history.js';
+import {studio,studioCSS} from './studio.js';
+import {formatPanel,orderPanel} from './visual.js';
 import {pageEditor} from './pageEditor.js';
 import {versionsPanel} from './versions.js';
 import {makeAsset,report} from './preflight.js';
@@ -24,6 +26,26 @@ export function builder(save,notice,hydrate,manage,copied,request){
   $('quickCancel').onclick=()=>$('quickEdit').close();
   let s,p,seo,url,timer,dirty=false,projects,pages,loading=false;
   let draft,recovery;
+  const history=historyStack();
+  const showSteps=()=>{$('stepBack').disabled=!history.back;$('stepAhead').disabled=!history.forward};
+  function restore(forward){
+    if(loading||processing||recovery||!s)return;
+    const entry=forward?history.redo():history.undo();
+    if(!entry)return;
+    clearTimeout(timer);
+    s=entry.site;route=entry.route;seo.approved=false;$('approveSite').checked=false;
+    inputs();showSteps();dirty=true;draft?.change();preview();
+  }
+  function shortcut(e){
+    if(!(e.ctrlKey||e.metaKey)||e.altKey||!form.isConnected||$('builderPanel').hidden||document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+    const key=e.key.toLowerCase();
+    if(key!=='z'&&key!=='y')return;
+    e.preventDefault();restore(key==='y'||e.shiftKey);
+  }
+  $('stepBack').onclick=()=>restore(false);
+  $('stepAhead').onclick=()=>restore(true);
+  const surface=studio(request,()=>redraw(),shortcut);
+
   const showDraft=(msg,bad=false)=>{
     if(!form.isConnected)return;
     $('draft').textContent=bad?'Nincs mentve':msg;
@@ -36,7 +58,7 @@ export function builder(save,notice,hydrate,manage,copied,request){
     s={...defaults,...unpack(structuredClone(recovery.plan))};
     recovery=null;route='';dirty=true;seo.approved=false;
     $('workNotice').hidden=true;$('editor').inert=false;
-    inputs();preview();draft.restored();
+    inputs();history.reset(s);showSteps();preview();draft.restored();
   };
   $('workDrop').onclick=async()=>{
     if(!recovery||processing||!confirm('Végleg elveted ezt a felhővázlatot? A korábbi mentett terv megmarad.'))return;
@@ -50,7 +72,7 @@ export function builder(save,notice,hydrate,manage,copied,request){
   let processing=false,serial=0,route='',resetScroll=false;
   function selectPage(key,edited=false){
     resetScroll=route!==key;route=key;inputs();
-    if(edited)change();else preview();
+    if(edited)change();else{history.navigate(route);preview()}
   }
   deliveryDesk(()=>({p,ready:!recovery&&!processing&&!loading&&!!s&&!dirty}),manage);
   versionsPanel(()=>p,manage,()=>!recovery&&!processing&&!loading&&!!s&&!dirty,(plan,rev)=>{
@@ -126,13 +148,13 @@ export function builder(save,notice,hydrate,manage,copied,request){
     const f=files(s,seo,true,route);
     meter(s);
     if(url)URL.revokeObjectURL(url);
-    url=URL.createObjectURL(new Blob([f['style.css']],{type:'text/css'}));
+    url=URL.createObjectURL(new Blob([f['style.css'],studioCSS],{type:'text/css'}));
     const scroll=resetScroll?0:frame.contentWindow?.scrollY||0;resetScroll=false;
     const activePage=route?s.subpages?.find(p=>p.slug===route):s;
     frame.onload=()=>{
-      bindMenu(frame.contentDocument);
+      frame.inert=false;bindMenu(frame.contentDocument);
       animateStats(frame.contentDocument);
-      if(frame.contentDocument)bindPreview(frame.contentDocument,activePage,redraw);
+      if(frame.contentDocument)surface.bind(frame.contentDocument,s,activePage);
       frame.contentWindow?.scrollTo(0,scroll);
       frame.contentDocument?.addEventListener('click',e=>{
         const link=e.target.closest('a[data-route]');
@@ -142,7 +164,9 @@ export function builder(save,notice,hydrate,manage,copied,request){
     frame.srcdoc=f['index.html'].replace('href="style.css"','href="'+url+'"');
     report(s,seo);
   }
-  function change(){
+  function change(field=null){
+    history.record(s,route,field);showSteps();
+    frame.inert=true;$('sectionsOpen').disabled=true;
     dirty=true;draft?.change();
     clearTimeout(timer);timer=setTimeout(preview,160);
   }
@@ -195,6 +219,8 @@ export function builder(save,notice,hydrate,manage,copied,request){
     mediaDesk(s,redraw,change);
   }
   async function open(id){
+    document.addEventListener('keydown',shortcut);
+    frame.inert=true;$('sectionsOpen').disabled=true;
     draft?.close();recovery=null;$('workNotice').hidden=true;$('workError').hidden=true;$('editor').inert=false;
     route='';p=projects.find(x=>x.id===id)||projects[0];picker.value=p.id;
     $('bookDesk').href='/foglalas.html?p='+p.id+'&view=admin';
@@ -221,7 +247,7 @@ export function builder(save,notice,hydrate,manage,copied,request){
     $('editor').hidden=false;
     s={...defaults,...unpack(structuredClone(p.details?.site||sample()))};
     dirty=false;$('draft').textContent=p.details?.site?'Mentett terv':'Új terv';
-    inputs();preview();
+    inputs();history.reset(s);showSteps();preview();
     if(recovery){
       $('editor').inert=true;$('workNotice').hidden=false;
       $('workTime').textContent=new Date(recovery.savedAt).toLocaleString('hu-HU')+' · '+recovery.plan.brand;
@@ -237,7 +263,7 @@ export function builder(save,notice,hydrate,manage,copied,request){
     if(['ink','accent','paper'].includes(k))for(const b of $('paletteGrid').children)b.setAttribute('aria-pressed','false');
     if(k==='font'){s.look.pair='base';$('look-pair').value='base'}
     if(k==='layout'){s.heroCenter=false;$('centerHero').checked=false;showPhoto()}
-    change();
+    change(e.target.matches('textarea,input:not([type=checkbox])')?e.target:null);
   };
   $('demo').onclick=()=>{
     if(!confirm('A PénzRadar minta lecseréli az aktuális tervet a szerkesztőben. Folytatod?'))return;
@@ -258,8 +284,22 @@ export function builder(save,notice,hydrate,manage,copied,request){
     }catch{alert('Válassz legfeljebb 4 MB-os PNG-, JPG- vagy WebP-képet.')}
   };
   $('viewMode').onchange=e=>frame.className=e.target.value;
-  $('expand').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else $('stage').requestFullscreen?.()};
-  form.addEventListener('invalid',e=>{if(e.target.closest('#homeFields')){$('homeFields').hidden=false;route='';$('pageChoice').value='';$('pageFields').replaceChildren()}const d=e.target.closest('details');if(d)d.open=true},true);
+  const stage=$('stage');
+  function wide(yes){
+    stage.classList.toggle('wide',yes);
+    $('expand').textContent=yes?'Kilépés':'Teljes képernyő';
+    $('expand').setAttribute('aria-pressed',String(yes));
+  }
+  $('expand').onclick=async()=>{
+    if(document.fullscreenElement===stage){await document.exitFullscreen();return}
+    if(stage.classList.contains('wide')){wide(false);return}
+    wide(true);
+    try{await stage.requestFullscreen?.()}catch{/* A böngészőablak méretét használjuk. */}
+  };
+  stage.onfullscreenchange=()=>wide(document.fullscreenElement===stage);
+  stage.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement&&!stage.querySelector('dialog[open]'))wide(false)});
+  
+  form.addEventListener('invalid',e=>{if(document.fullscreenElement===stage)document.exitFullscreen();wide(false);if(e.target.closest('#homeFields')){$('homeFields').hidden=false;route='';$('pageChoice').value='';$('pageFields').replaceChildren()}const d=e.target.closest('details');if(d)d.open=true},true);
   form.onsubmit=e=>{
     e.preventDefault();
     try{
@@ -281,5 +321,5 @@ export function builder(save,notice,hydrate,manage,copied,request){
       projects=state.projects;pages=state.pages;
       picker.replaceChildren(...projects.map(x=>new Option(x.name+' · '+x.domain,x.id)));
       open(id);
-    },get id(){return p?.id},get dirty(){return dirty},get unsafe(){return dirty&&!draft?.safe},discard(){draft?.close();serial++;dirty=false;clearTimeout(timer);if(url)URL.revokeObjectURL(url);frame.removeAttribute('srcdoc')}};
+    },get id(){return p?.id},get dirty(){return dirty},get unsafe(){return dirty&&!draft?.safe},discard(){document.removeEventListener('keydown',shortcut);wide(false);draft?.close();serial++;dirty=false;clearTimeout(timer);if(url)URL.revokeObjectURL(url);frame.removeAttribute('srcdoc')}};
 }
