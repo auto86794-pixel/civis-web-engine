@@ -311,7 +311,7 @@ export function workspace(initial,request,signedOut) {
     if(p)for(const k of detailKeys)projectForm.elements[k].value=p.details?.[k]||'';
     editEvent=p&&events.find(r=>r.project===p.id);
     const d=p?.details||{},r=editEvent;
-    const valid=r&&!r.stale&&!r.revoked&&!r.expired&&!r.decision&&!r.opened;
+    const valid=r&&r.invite_state!=='accepted'&&!r.stale&&!r.revoked&&!r.expired&&!r.decision&&!r.opened;
     $('flowSent').hidden=!valid;
     projectForm.elements.sentFlag.checked=!!valid&&d.sentReview===r.id;
     projectForm.elements.pipeline.value=d.pipeline||'';
@@ -462,7 +462,7 @@ export function workspace(initial,request,signedOut) {
       const {sentReview,readyFor,...details}=p.details;
       const {hasDraft,...clean}=p;return {...clean,details};
     });
-    const data={version:'3.3.0',savedAt:new Date().toISOString(),projects,pages:[...state.pages,...archivedPages]};
+    const data={version:'3.4.0',savedAt:new Date().toISOString(),projects,pages:[...state.pages,...archivedPages]};
     const link=document.createElement('a');
     const name='civis-engine-'+data.savedAt.slice(0,10);
     const blob=new Blob([JSON.stringify(data)],{type:'application/json'});

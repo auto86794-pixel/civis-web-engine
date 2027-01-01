@@ -92,7 +92,7 @@ function refresh(){
     bar.lastElementChild.textContent='Visszajelzés · '+v.theme;
     bar.lastElementChild.onclick=()=>respond(v);
   }
-  const decision=chosen?(selected.decision==='approve'?'Jóváhagyva · ':'Módosítás kérve · ')+label(chosen):'';
+  const decision=chosen?(selected.alternative?'Másik változat kérve · ':selected.decision==='approve'?'Jóváhagyva · ':'Módosítás kérve · ')+label(chosen):'';
   statusText(decision);
   $('summary').replaceChildren();
   line('b','Cívis Web Stúdió  /  Projektösszefoglaló');
@@ -134,6 +134,7 @@ function respond(v){
   if($('selection').dataset.version!==v.id)$('response').reset();
   $('selection').dataset.version=v.id;
   $('selection').textContent=label(v)+' · '+v.brand;
+  $('opinion').querySelector('[value=alternative]').hidden=v.alternative==null;
   $('opinion').showModal();
 }
 $('print').onclick=()=>window.print();
@@ -146,15 +147,15 @@ $('response').onsubmit=async e=>{
   const decision=e.submitter?.value,feedback=$('comment').value.trim();
   if(!decision||busy)return;
   if(decision==='changes'&&!feedback)return alert('Írd le, mit szeretnél módosítani.');
-  if(!confirm((decision==='approve'?'Jóváhagyod ezt a tervet? ':'Elküldöd a módosításkérést? ')+$('selection').textContent))return;
+  if(!confirm((decision==='alternative'?'Másik változatot kérsz? ':decision==='approve'?'Jóváhagyod ezt a tervet? ':'Elküldöd a módosításkérést? ')+$('selection').textContent))return;
   busy=true;$('response').inert=true;
   try{
     const chosen=$('selection').dataset.version;
     const result=await request({cmd:'decide',version:chosen,decision,feedback});
     if(!password)return;
-    for(const v of current)Object.assign(v,{decision,chosen,decided_at:result.decided_at});
+    for(const v of current)Object.assign(v,{alternative:decision==='alternative',decision,chosen,decided_at:result.decided_at});
     refresh();
-    $('opinion').close();$('give').hidden=true;statusText('Köszönjük! Rögzítettük a választ · '+$('selection').textContent);
+    $('opinion').close();$('give').hidden=true;statusText('Köszönjük! '+({alternative:'Másik változatot kértél',changes:'Módosítást kértél',approve:'Elfogadtad a tervet'})[decision]+' · '+$('selection').textContent);
   }catch(e){alert(e.message)}
   finally{busy=false;$('response').inert=false}
 };

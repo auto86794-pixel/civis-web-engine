@@ -569,3 +569,14 @@ dialog form{padding:26px 30px}
  .topActions .online{font-size:12px}
  #proBanner:before{opacity:.15}
 }
+
+#versionsDlg .vCounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.vCounts div{padding:14px;background:#edf4ee;border-radius:12px;color:#103e34}
+.vCounts div:first-child{background:#f8ecd5}
+.vCounts b{display:block;font-size:23px}
+.vCounts span,.vHint{font-size:13px}
+#versionsDlg .vInvite{margin:14px 0;padding:16px;border:1px solid #dae3dd;border-radius:14px}
+.vInvite strong{display:block;margin-top:12px;color:#0b5b42}
+.vInvite button{margin:3px}
+#versionsDlg [data-delivery]{border-top:1px solid #c0d5c9;padding-top:12px}
+@media(max-width:520px){#versionsDlg .vRow select{width:100%}.vCounts div{padding:8px}.vCounts span{font-size:11px}}

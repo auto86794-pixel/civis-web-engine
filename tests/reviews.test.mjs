@@ -85,3 +85,62 @@ test('Verziók, másolás, megosztás, hatókör, jóváhagyás, lejárat és vi
   await pg.query("UPDATE cwe.design_reviews SET expires_at=now() WHERE id=$1",[created.id]);
   await assert.rejects(guest(created,'local'),{status:403});
 });
+
+test('3.4 • bemutató meghívók és új terv kérése',async t=>{
+ const {invite}=await import('../server/invites.mjs');
+ const {progress}=await import('../src/client/progress.js');
+ const pg=new PGlite();
+ t.after(()=>pg.close());
+ process.env.DATABASE_URL='postgres://localhost/demo';
+ db().query=async(q,a)=>{const r=await pg.query(q,a);return {...r,rowCount:r.rows.length}};
+ db().connect=async()=>({query:db().query,release(){}});
+ for(const name of ['001_civis_web_engine','002_project_details','003_reviews','004_review_opens'])await pg.exec(readFileSync('sql/'+name+'.sql','utf8'));
+ const email='teszt@civisproba.hu';
+ const {id}=await saveProject({name:'Próba',domain:'civisproba.hu',status:'Tervezés',version:'1',details:{email}});
+ await saveSite({id,revision:1,site:sample(true)});
+ const run=(cmd,d={})=>manage({id,revision:2,cmd,...d});
+ const version=(await run('list')).latest[0].id;
+ const share=async()=> (await run('share',{choice:'A',days:7,versions:[version]})).created;
+ const link=await share();
+ for(let i=0;i<2;i++)await pg.exec(readFileSync('sql/007_review_invites.sql','utf8'));
+ const data={id,revision:2,review:link.id,mode:'live',confirm:true,email};
+ let count=0,body;
+ const mock=async(url,o)=>{body=JSON.parse(o.body);count++;return new Response(null,{status:201})};
+ await t.test('Régi link, jelszóvédelem és levélpróba',async()=>{
+  assert.equal((await guest(link,'localhost')).versions[0].alternative,false);
+  const test=await invite({...data,mode:'test'},mock);
+  assert.equal(count,0);assert(test.preview.includes(link.id));assert(!test.preview.includes(link.password));
+  process.env.CWE_REVIEW_LIVE='false';
+  await assert.rejects(invite(data,mock),{status:400});
+ });
+ process.env.CWE_REVIEW_LIVE='true';process.env.VERCEL_ENV='production';
+ process.env.CWE_REVIEW_FROM='studio@civisproba.hu';process.env.BREVO_API_KEY='mock';
+ await t.test('Rögzített címzett és egyszeri átadás',async()=>{
+  await assert.rejects(invite({...data,email:'eltérő@example.org'},mock),{status:400});
+  await assert.rejects(invite({...data,confirm:false},mock),{status:400});
+  assert.equal((await invite(data,mock)).state,'accepted');
+  assert.equal(body.to[0].email,email);assert(!JSON.stringify(body).includes(link.password));
+  assert(body.htmlContent.includes('/bemutato.html#'+link.id));
+  await assert.rejects(invite(data,mock),{status:409});assert.equal(count,1);
+  assert.equal((await readProgress())[0].invite_state,'accepted');
+ });
+ await t.test('Másik változat kérése és átadás zárolása',async()=>{
+  const choice={...link,cmd:'decide',decision:'alternative',version,feedback:'Világosabbat kérek'};
+  await guest(choice,'local');
+  await assert.rejects(guest({...choice,decision:'approve'},'local'),{status:409});
+  const response=(await run('list')).reviews[0];
+  assert(response.alternative);assert.equal(response.feedback,choice.feedback);
+  const r=(await readProgress())[0];assert(r.alternative);
+  assert.equal(progress({details:{}},r).key,'changes');
+  assert.equal((await run('delivery')).accepted,false);
+  assert(!JSON.stringify(await guest(link,'local')).includes(email));
+ });
+ await t.test('Megszakadt küldést, visszavont és lejárt linket nem ismétel',async()=>{
+  const first=await share(),second=await share(),third=await share();
+  assert.equal((await invite({...data,review:first.id},async()=>{throw Error('offline')})).state,'unknown');
+  await run('revoke',{review:second.id});
+  await pg.query('UPDATE cwe.design_reviews SET expires_at=now() WHERE id=$1',[third.id]);
+  for(const item of [first,second,third])await assert.rejects(invite({...data,review:item.id},mock),{status:409});
+  assert.equal(count,1);
+ });
+});

@@ -1,3 +1,4 @@
+import {invite,extended,inviteReady} from './invites.mjs';
 import {unpack} from '../src/client/media.js';
 import {randomBytes,createHash} from 'node:crypto';
 import {db,transaction} from './database.mjs';
@@ -30,14 +31,14 @@ async function trackingReady(c){
 // The approved A/B alternative can differ from the open editor.
 async function delivery(id,rev){
  const {rows:[row]}=await db().query(`SELECT p.domain,p.details->'site' AS draft,
-   r.id AS review,r.decision,r.decided_at,v.rev,v.theme,
+   r.id AS review,r.decision,r.alternative,r.decided_at,v.rev,v.theme,
    CASE WHEN r.decision='approve' THEN v.plan END AS approved,
    EXISTS(SELECT 1 FROM cwe.design_versions n WHERE n.project_id=p.id AND
     (n.created_at>r.created_at OR (n.theme=v.theme AND n.rev>v.rev))) AS outdated,
    s.title,s.description,s.path,s.indexable,s.revision AS seo_revision
    FROM cwe.projects p
-   LEFT JOIN LATERAL (SELECT id,decision,decided_at,chosen,created_at,versions
-    FROM cwe.design_reviews WHERE project_id=p.id ORDER BY created_at DESC,id DESC LIMIT 1) r ON true
+   LEFT JOIN LATERAL (SELECT id,decision,decided_at,chosen,created_at,versions,(to_jsonb(rr)->>'alternative')::boolean AS alternative
+    FROM cwe.design_reviews rr WHERE project_id=p.id ORDER BY created_at DESC,id DESC LIMIT 1) r ON true
    LEFT JOIN cwe.design_versions v ON v.project_id=p.id AND v.id=r.chosen AND v.id=ANY(r.versions)
    LEFT JOIN cwe.pages s ON s.project_id=p.id AND s.path='/'
    WHERE p.id=$1 AND p.revision=$2 AND NOT p.details ? 'archivedAt'`,[id,revision(rev)]);
@@ -48,6 +49,7 @@ async function delivery(id,rev){
 }
 export async function manage(data){
   const id=uuid(data?.id),cmd=data.cmd;
+  if(cmd==='invite')return invite(data);
   if(cmd==='delivery')return delivery(id,data.revision);
   return transaction(async c=>{
     const p=await locked(c,id,data.revision);
@@ -81,8 +83,10 @@ export async function manage(data){
     const versions=(await c.query('SELECT id,rev,theme,created_at FROM cwe.design_versions WHERE project_id=$1 ORDER BY rev DESC',[id])).rows;
     const notes=(await c.query('SELECT id,body,done FROM cwe.design_notes WHERE project_id=$1 ORDER BY created_at DESC',[id])).rows;
     const metrics=await trackingReady(c)?'open_count,first_opened_at,last_opened_at,':'';
-    const reviews=(await c.query(`SELECT id,versions,created_at,${metrics}expires_at,revoked,expires_at<=now() AS expired,decision,feedback,chosen,decided_at FROM cwe.design_reviews WHERE project_id=$1 ORDER BY created_at DESC`,[id])).rows;
-    return {created,versions,latest,notes,reviews};
+    const plus=await extended(c);
+    const extra=plus?'alternative,invite_state,invite_at,':'';
+    const reviews=(await c.query(`SELECT id,versions,created_at,${extra}${metrics}expires_at,revoked,expires_at<=now() AS expired,decision,feedback,chosen,decided_at FROM cwe.design_reviews WHERE project_id=$1 ORDER BY created_at DESC`,[id])).rows;
+    return {created,versions,latest,notes,reviews,plus,canSend:plus&&inviteReady()};
   });
 }
 const denied=()=>error('A link vagy a jelszó hibás, lejárt vagy visszavonták.',403);
@@ -100,7 +104,7 @@ export async function guest(data,ip){
   if(!attempt.rows.length)error('Túl sok próbálkozás. Várj tíz percet.',429);
   if(!await verifyPassword(data.password,r.passhash))denied();
   await c.query('DELETE FROM cwe.login_limits WHERE bucket=$1',[bucket]);
-  const {rows:versions}=await c.query(`SELECT v.id,v.theme,v.rev,r.decision,r.chosen,r.expires_at,r.decided_at,
+  const {rows:versions}=await c.query(`SELECT v.id,v.theme,v.rev,r.decision,(to_jsonb(r)->>'alternative')::boolean AS alternative,r.chosen,r.expires_at,r.decided_at,
     v.plan->>'brand' AS brand,v.plan->>'title' AS headline
     FROM cwe.design_reviews r JOIN cwe.design_versions v ON v.project_id=r.project_id AND v.id=ANY(r.versions)
     WHERE r.id=$1 AND r.project_id IN (SELECT id FROM cwe.projects WHERE NOT details ? 'archivedAt') AND NOT r.revoked AND r.expires_at>now() ORDER BY v.theme`,[id]);
@@ -108,10 +112,12 @@ export async function guest(data,ip){
   const chosen=versions.find(v=>v.id===(data.version||versions[0].id));
   if(!chosen)denied();
   if(data.cmd==='decide'){
-    if(!data.version||!['approve','changes'].includes(data.decision))error('Válassz műveletet.');
+    const alternative=data.decision==='alternative';
+    if(alternative&&!await extended(c))error('A stúdiónak frissítenie kell a bemutatót.',409);
+    if(!data.version||!['approve','changes','alternative'].includes(data.decision))error('Válassz műveletet.');
     const text=data.decision==='changes'||data.feedback?.trim()?field(data.feedback,2000,'Visszajelzés',true):'';
-    const result=await c.query(`UPDATE cwe.design_reviews SET decision=$2,chosen=$3,feedback=$4,decided_at=now()
-      WHERE id=$1 AND project_id IN (SELECT id FROM cwe.projects WHERE NOT details ? 'archivedAt') AND $3::uuid=ANY(versions) AND decision IS NULL AND expires_at>now() AND NOT revoked RETURNING id,decided_at`,[id,data.decision,chosen.id,text]);
+    const result=await c.query(`UPDATE cwe.design_reviews SET ${alternative?'alternative=true,':''}decision=$2,chosen=$3,feedback=$4,decided_at=now()
+      WHERE id=$1 AND project_id IN (SELECT id FROM cwe.projects WHERE NOT details ? 'archivedAt') AND $3::uuid=ANY(versions) AND decision IS NULL AND expires_at>now() AND NOT revoked RETURNING id,decided_at`,[id,alternative?'changes':data.decision,chosen.id,text]);
     if(!result.rows.length)error('A link lejárt vagy már érkezett válasz.',409);
     return {ok:true,decided_at:result.rows[0].decided_at};
   }

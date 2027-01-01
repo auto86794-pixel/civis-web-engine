@@ -50,7 +50,7 @@ export function quality(snapshot,parse=inspect){
    issues.push({title,errors:unique,detail});
  }
  const name=accepted?r.theme+' · v'+r.rev:'Mentett terv · '+site.theme;
- const decision=r.outdated?'Újabb terv készült. Kérj új jóváhagyást.':r.decision==='changes'?'Az ügyfél módosítást kért.':r.review?'Még nincs érvényes jóváhagyás.':'Készíts védett bemutatót és kérj jóváhagyást.';
+ const decision=r.outdated?'Újabb terv készült. Kérj új jóváhagyást.':r.alternative?'Az ügyfél másik változatot kért.':r.decision==='changes'?'Az ügyfél módosítást kért.':r.review?'Még nincs érvényes jóváhagyás.':'Készíts védett bemutatót és kérj jóváhagyást.';
  check('Ügyféljóváhagyás',accepted?[]:[decision],name+' · '+new Date(r.decided_at).toLocaleString('hu-HU'));
  check('Nyilvános domain',base&&!/(^|\.)(test|invalid|localhost|example|example\.org|example\.net|example\.com)$/i.test(seo.domain)?[]:['Állíts be végleges domaint a Projektekben.'],seo.domain);
  check('Főoldali SEO',seo.path==='/'&&seo.title?.trim()&&seo.description?.trim()?[]:['A SEO-oldalaknál töltsd ki a / útvonal címét és leírását.'],seo.title);

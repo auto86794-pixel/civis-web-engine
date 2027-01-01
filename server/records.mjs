@@ -137,10 +137,11 @@ export async function readPhoto(data){
 export async function readProgress(){
  const result=await db().query(`WITH latest AS (
    SELECT DISTINCT ON(project_id) project_id,id,created_at,versions,chosen,decision,feedback,decided_at,revoked,expires_at,
-     (to_jsonb(r)->>'first_opened_at') IS NOT NULL AS opened
+     (to_jsonb(r)->>'first_opened_at') IS NOT NULL AS opened,
+     (to_jsonb(r)->>'alternative')::boolean AS alternative,to_jsonb(r)->>'invite_state' AS invite_state
    FROM cwe.design_reviews r ORDER BY project_id,created_at DESC,id DESC
  )
- SELECT r.project_id AS project,r.id,r.decision,r.feedback,r.decided_at,r.revoked,r.expires_at<=now() AS expired,r.opened,
+ SELECT r.project_id AS project,r.id,r.decision,r.feedback,r.decided_at,r.revoked,r.expires_at<=now() AS expired,r.opened,r.alternative,r.invite_state,
    v.theme,v.rev,
    EXISTS(SELECT 1 FROM cwe.design_versions newer WHERE newer.project_id=r.project_id AND
      (newer.created_at>r.created_at OR (newer.theme=v.theme AND newer.rev>v.rev))) AS stale

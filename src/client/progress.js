@@ -17,12 +17,13 @@ export function progress(p,r){
  if(p.status==='Átadva')return stage('done');
  const ready=d.pipeline==='ready'&&(!r?!d.readyFor:d.readyFor===r.id);
  if(r?.stale)return stage('design','Újabb terv készült. Küldj friss bemutatót.');
+ if(r?.alternative)return stage('changes','Az ügyfél másik változatot kér. Készíts új tervet.');
  if(r?.decision==='changes')return stage('changes');
  if(ready)return stage('ready');
  if(r?.decision==='approve')return stage('approved');
  if(r?.revoked||r?.expired)return stage('design',r.revoked?'A linket visszavontad. Készíts újat, ha szükséges.':'A link lejárt. Egyeztess új bemutatót.');
  if(r?.opened)return stage('seen');
- if(r&&d.sentReview===r.id)return stage('sent');
+ if(r&&(r.invite_state==='accepted'||d.sentReview===r.id))return stage('sent');
  if(r)return stage('design','A link elkészült. Küldés után jelöld elküldöttnek.');
  if(d.pipeline==='lead')return stage('lead');
  return stage('design',p.hasPhoto?'Ellenőrizd a tervet és készíts ügyféllinket.':'');

@@ -1,6 +1,24 @@
-# Cívis Web Engine 3.3.0 Professional
+# Cívis Web Engine 3.4.0 Professional
 
-## Foglalási levelek • első próba
+## Ügyfélbemutató és jóváhagyás
+
+Frissítés 3.3.0-ról • A 007_review_invites.sql a cwe.design_reviews táblához három mezőt ad. Ha még nincs telepítve, egyszer futtasd a Web Engine adatbázisában. A korábbi jelszavak, lejáratok és válaszok megmaradnak. A bővítés nélkül az alapfunkciók elérhetők, az új meghívók és a harmadik döntés rejtve maradnak.
+
+1. Az Építőben már az első vázlatot mentheted a Terv mentése gombbal. Nyisd meg a **Változatok és ügyfélbemutató** ablakot. A betöltés gombok visszaállítják a tervet a szerkesztőbe. A megosztáshoz elég a lenyíló listában kiválasztani a legfrissebb A vagy B tervet, vagy mindkettőt.
+2. Válassz 1, 7, 14 vagy 30 napot. **Csak link** módban egy kattintással létrejön az ügyféllink. **Próba levélküldés nélkül** módban a meghívó szövegét is látod. Ez valódi bemutató, amely új döntési kört indít, ezért próbához használj mintaprojektet.
+3. Az egyszer megjelenő jelszót azonnal mentsd el, majd a linktől független csatornán add át. A link mindig a kiválasztott mentett verziókat nyitja. A későbbi szerkesztéseid és belső jegyzeteid nem jelennek meg. Az ügyfélnek nincs szüksége adminisztrátori fiókra.
+4. Az ügyfél az Asztali, Tablet és Mobil nézetet is kipróbálhatja. A/B nézetben mindkét tervnél saját visszajelző gomb van. Módosításkérésnél a megjegyzés kötelező. Másik változat kérésekor választható. Linkenként egy végleges válasz menthető. A jóváhagyás nem publikálja a weboldalt.
+5. A bemutatóablakot újranyitva ellenőrizd a belépések számát, a válaszokat és a meghívó állapotát. A sikeres jelszavas belépéseket számoljuk, a verzióváltást nem. A másik változatra vonatkozó kérés külön felirattal jelenik meg a módosítások közt. Készíts új tervet, mentsd, majd ossz meg új linket. A régi linket szükség esetén vond vissza.
+
+### Választható automatikus meghívó
+
+A stúdiómeghívó külön kapcsolható. Alapból kikapcsolt. A link készítéséhez és a levélpróbához semmilyen kulcs nem kell. Az éles módhoz a Vercel Production környezetében szükséges a BREVO_API_KEY (Sensitive), a CWE_REVIEW_FROM (Brevo által hitelesített stúdiócím) és a CWE_REVIEW_LIVE=true. A korábban beállított Brevo-kulcs használható. A foglalási levelek kapcsolója és az ütemező ehhez nem szükséges. A beállításokat új telepítéssel érvényesítsd.
+
+A meghívó címe a https://civis-web-engine.vercel.app domainre mutat. Másik telepítésnél a server/invites.mjs címet állítsd át. A projektnél ments valós domaint és ügyfélcímet. Ellenőrizd a címzettet, majd válaszd az E-mail küldése módot. A megerősítés után a rendszer automatikusan átadja a linket tartalmazó meghívót a Brevónak. A jelszó nem szerepel a levélben. A tesztcímek és a .test projektek éles küldése tiltott.
+
+A „Brevo átvette” állapot a szolgáltató általi elfogadást jelzi. A kézbesítést a Brevóban ellenőrizd. Sikertelen átadásnál a beállítások javítása után nyisd újra az ablakot. Ha az eredmény bizonytalan vagy a küldés feldolgozás alatt maradt, ellenőrizd a szolgáltató naplóját. Ismételt küldés ilyenkor le van tiltva. A link kézzel is átadható. A már megválaszolt, visszavont, lejárt vagy újabb tervvel felváltott linket a rendszer nem küldi ki.
+
+## 3.3.0 • Foglalási levelek
 
 A 3.2.2 frissítéshez az sql/006_booking_mail.sql egyszeri telepítése szükséges. A civis-web-engine éles Neon adatbázisában ez már megtörtént. A feltöltést a lenti Frissítés rész szerint végezd. Az új táblák külön élnek a tervmentésektől. Gondoskodj a foglalások és a napló megőrzési idejéről, külön mentéséről és a megfelelő adatkezelési tájékoztatásról.
 
@@ -66,11 +84,11 @@ Az 005-ös táblák külön élnek a tervmentésektől. Gondoskodj külön adatb
 
 Az Építőben a márkanév alatt kapcsolható be. Az új kezelőszervek használatát a beépített kézikönyv 02. fejezete részletezi. A mintaprojekt mindkét tervét külön kell bekapcsolni és új változatként menteni. A korábbi változatokat a rendszer megőrzi. Az új tervek szerkesztéséhez legalább a 3.1.0 kiadást használd. A korábbi kód mentéskor elhagyhatja az új prémium mezőket.
 
-## Frissítés 3.2.2-ről
+## Git feltöltés
 
 1. Mentsd kézzel a szerkesztett terveket, majd töltsd le az Adatmentés menüben a mentést. Az összes régi szerkesztőfület zárd be.
 2. Másold a teljes csomag tartalmát felülírással a projekt gyökerébe. Tartsd meg a .git mappát és a helyi változókat.
-3. A foglalási modulhoz a 001–004 bővítésekkel rendelkező Web Engine adatbázisán futtasd egyszer az sql/005_booking.sql fájlt, ha még nincs telepítve. Új telepítésnél az npm run db:setup mind a hat bővítést futtatja. A tesztüzemhez nincs új szerverváltozó.
+3. A foglalási modulhoz a 001–004 bővítésekkel rendelkező Web Engine adatbázisán futtasd egyszer az sql/005_booking.sql fájlt, ha még nincs telepítve. Új telepítésnél az npm run db:setup mind a hét bővítést futtatja. A tesztüzemhez nincs új szerverváltozó.
 
 ```cmd
 cd /d F:\Civis-web-engine
@@ -82,7 +100,7 @@ Sikeres ellenőrzés után
 
 ```cmd
 git add README.md package.json package-lock.json .env.example vercel.json api public scripts server sql src tests
-git commit -m "Civis Web Engine 3.3.0 - Brevo ertesitesek"
+git commit -m "Civis Web Engine 3.4.0 - Ugyfelbemutato es jovahagyas"
 git push origin main
 ```
 
