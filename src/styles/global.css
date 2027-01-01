@@ -669,3 +669,13 @@ body:has(#stage.wide){overflow:hidden}
 #sectorPhotos [aria-pressed=true]:after{content:"✓";position:absolute;bottom:2px;right:2px;background:#114c3c;color:white;border-radius:50%;width:19px;line-height:19px}
 #sectorDetail #photoHint{flex:1 1 152px;font-size:12px;line-height:1.4}
 @media(max-width:850px){.photoControls{gap:7px}.photoControls label{width:100%}#sectorPhotos button{width:clamp(46px,16vw,86px)}}
+#design .composition{background:#f4f7f2;border:1px solid #d5e0d7;border-radius:12px;padding:12px;margin:12px 0}
+#design .composition summary{font-weight:700;color:#104536;cursor:pointer}
+.composeTabs{display:flex;gap:3px;padding:3px;background:#e1e9e2;border-radius:10px;margin:12px 0}
+.composeTabs button{flex:1;background:transparent;color:#24483d;border:0;padding:9px 3px;border-radius:8px;font-size:13px;font-weight:650;cursor:pointer}
+.composeTabs [aria-pressed=true]{background:#104536;color:white}
+#design .composeFields label{display:block;margin:10px 0 0;font-size:13px}
+.composeFields label span{float:right;color:#135b48;font-variant-numeric:tabular-nums}
+#design .composeFields input[type=range]{display:block;width:100%;margin:1px 0 0;padding:0;height:26px;min-height:0;cursor:pointer;accent-color:#105842;background:transparent;border:0}
+#design .composeFields small{display:block;font-size:12px;line-height:1.45;margin:6px 0;color:#51655c}
+#design .composeFields .linkBtn{font-size:12px;margin-top:8px;padding:6px 0}

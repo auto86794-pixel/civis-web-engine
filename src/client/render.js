@@ -1,3 +1,4 @@
+import {compositionCSS,cropped} from './composition.js';
 import {mark,premiumCSS,topicBox} from './premium.js';
 import {industryArt} from './industryArt.js';
 import {identityCSS,hasWebfont} from './identity.js';
@@ -29,7 +30,8 @@ export function files(s,seo,preview=false,route=''){
   ${a?'<path d="M14 200H386M200 14V386" opacity=".3"/><path d="M200 200V14A186 186 0 0 1 350 90Z" fill="url(#ray)" stroke="none"/><path d="M200 200L350 90" stroke-width="3"/><g fill="currentColor"><circle cx="200" cy="200" r="6"/><circle cx="282" cy="140" r="10"/><circle cx="103" cy="248" r="6"/><circle cx="247" cy="279" r="4"/></g><circle cx="282" cy="140" r="19"/>':'<path d="M41 288L144 185L209 222L348 83M305 83H348V126" stroke-width="4"/><path d="M60 315L145 230L214 268L343 139" opacity=".5"/>'}
   </svg>`;
   const layout=s.photo?s.layout:'graphic';
-  const picture=layout==='graphic'?(industryArt(s.industry,s.catalogArt?s.theme:null)||art):`<img class="photo" fetchpriority="high" src="${preview?esc(s.photo):'images/nyitokep.jpg'}" alt="${layout==='split'?esc(s.alt):''}">`;
+  let picture=layout==='graphic'?(industryArt(s.industry,s.catalogArt?s.theme:null)||art):`<img class="photo" fetchpriority="high" src="${preview?esc(s.photo):'images/nyitokep.jpg'}" alt="${layout==='split'?esc(s.alt):''}">`;
+  if(layout!=='graphic'&&cropped(s.visual))picture='<span class="photo">'+picture.replace('class="photo"','class="framed"')+'</span>';
   const book=s.booking?`<a class="cta bookNow" ${preview?'aria-disabled="true"':'href="'+esc(s.booking)+'" target="_blank" rel="noopener noreferrer"'}>Időpontfoglalás</a>`:'';
   const extra=inquiries(s,preview,esc);
   const list=routes(s),sub=list.find(p=>p.slug===route);
@@ -75,6 +77,7 @@ export function files(s,seo,preview=false,route=''){
   ${identityCSS(s,preview,contrast)}
   ${premiumCSS(s,contrast)}
   ${mobileCSS(s)}
+  ${compositionCSS(s,contrast)}
   ${s.booking?'.foot .bookNow{margin:0 0 24px;text-decoration:none}.hero .bookNow{margin-inline-start:10px}':''}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`;
   const root=info(s,seo);

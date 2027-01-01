@@ -1,3 +1,4 @@
+import {cropped} from './composition.js';
 import {icon} from './premium.js';
 import {kitHTML} from './kits.js';
 import {anchor} from './links.js';
@@ -23,7 +24,8 @@ export function sections(s,preview,esc,prefix=''){
     if(!b.image)return `<article id="b${i}">${text}</article>`;
     const auto=count++%2?'right':'left';
     const side=b.image.side==='auto'?auto:b.image.side;
-    return `<article id="b${i}" class="story ${side}"><figure>${img(b.image,'blokk',i)}${caption(b.image)}</figure><div>${text}</div></article>`;
+    const image=img(b.image,'blokk',i);
+    return `<article id="b${i}" class="story ${side}"><figure>${cropped(b.visual)?'<span class="cropBox">'+image+'</span>':image}${caption(b.image)}</figure><div>${text}</div></article>`;
   }).join('');
   if(!gallery.length)return {blocks,menu:'',album:''};
   const cards=gallery.map((x,i)=>`<figure id="kep-${i}">

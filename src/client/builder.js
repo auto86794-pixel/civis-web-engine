@@ -1,3 +1,4 @@
+import {compositionEditor} from './compositionEditor.js';
 import {premiumEditor} from './premiumEditor.js';
 import {draftSession} from './drafts.js';
 import {deliveryDesk} from './deliveryDesk.js';
@@ -115,6 +116,7 @@ export function builder(save,notice,hydrate,manage,copied,request){
   $('galleryUpload').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';upload(files)};
   const redraw=()=>{inputs();change()};
   function showPhoto(){
+    compositionEditor($('heroCompose'),s,true);
     const exists=!!s.photo;
     $('photoOptions').hidden=!exists;
     $('altField').hidden=s.layout!=='split';
@@ -168,13 +170,13 @@ export function builder(save,notice,hydrate,manage,copied,request){
     history.record(s,route,field);showSteps();
     frame.inert=true;$('sectionsOpen').disabled=true;
     dirty=true;draft?.change();
-    clearTimeout(timer);timer=setTimeout(preview,160);
+    clearTimeout(timer);timer=setTimeout(preview,field?.type==='range'?45:160);
   }
   function inputs(){
     pageEditor(s,route,selectPage,redraw,upload,pages.filter(x=>x.project===p.id));
     showPhoto();
     $('centerHero').checked=!!s.heroCenter;
-    $('centerHero').oninput=e=>{s.heroCenter=e.target.checked};
+    $('centerHero').oninput=e=>{s.heroCenter=e.target.checked;showPhoto()};
     s.gallery??=[];s.galleryTitle??='Galéria';
     s.galleryMenu??=s.galleryTitle.length>20?'Galéria':s.galleryTitle;
     const url=location.origin+'/foglalas.html?p='+p.id;
@@ -262,6 +264,7 @@ export function builder(save,notice,hydrate,manage,copied,request){
     else if(k)s[k]=e.target.value;
     if(['ink','accent','paper'].includes(k))for(const b of $('paletteGrid').children)b.setAttribute('aria-pressed','false');
     if(k==='font'){s.look.pair='base';$('look-pair').value='base'}
+    if(k==='focus'){if(s.visual){delete s.visual.x;delete s.visual.y}showPhoto()}
     if(k==='layout'){s.heroCenter=false;$('centerHero').checked=false;showPhoto()}
     change(e.target.matches('textarea,input:not([type=checkbox])')?e.target:null);
   };
@@ -283,7 +286,10 @@ export function builder(save,notice,hydrate,manage,copied,request){
       if(s===target){s.logo=canvas.toDataURL();inputs();change()}
     }catch{alert('Válassz legfeljebb 4 MB-os PNG-, JPG- vagy WebP-képet.')}
   };
-  $('viewMode').onchange=e=>frame.className=e.target.value;
+  $('viewMode').onchange=e=>{
+    frame.className=e.target.value;
+    for(const root of form.querySelectorAll('.composition>div'))root.refreshTune?.();
+  };
   const stage=$('stage');
   function wide(yes){
     stage.classList.toggle('wide',yes);

@@ -1,3 +1,4 @@
+import {compositionEditor} from './compositionEditor.js';
 import {moveLinks} from './links.js';
 
 function node(tag,text='',cls=''){
@@ -68,6 +69,10 @@ export function formatPanel(box,page,i,refresh){
   });
   if(b.hidden)box.querySelector('legend').append(' · rejtett');
   panel.append(node('summary','Háttér és tipográfia'));
+  const detail=node('details','','composition'),controls=node('div');
+  detail.append(node('summary','Vizuális beállítások'),controls);
+  compositionEditor(controls,b);
+  box.append(detail);
   const label=node('label','Háttérszín'),color=node('input');
   color.type='color';color.value=b.background||'#ffffff';
   color.oninput=()=>{b.background=color.value};

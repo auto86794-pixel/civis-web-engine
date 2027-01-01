@@ -38,10 +38,8 @@ export function blockTools(box,b,upload,redraw){
   label.append(input);box.append(label);
   const pick=button('Kép a médiatárból',()=>{});pick.mediaBlock=b;pick.classList.add('chooseBlockPhoto');box.append(pick);
   if(!b.image)return;
-  const panel=details(b.image),side=el('label','Kép helye'),select=el('select');
-  for(const [value,title] of [['auto','Váltakozó'],['left','Bal oldal'],['right','Jobb oldal']])select.add(new Option(title,value));
-  select.value=b.image.side;select.oninput=()=>b.image.side=select.value;
-  side.append(select);panel.append(side,button('Kép eltávolítása',()=>{delete b.image;redraw()}));box.append(panel);
+  const panel=details(b.image);
+  panel.append(el('small','A kép helyét a Vizuális beállítások között választhatod ki.'),button('Kép eltávolítása',()=>{delete b.image;redraw()}));box.append(panel);
 }
 export function galleryTools(s,redraw){
   const list=$('galleryList');list.replaceChildren();

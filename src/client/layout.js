@@ -1,3 +1,4 @@
+import {compositionData} from './composition.js';
 export function layoutData(page,out){
   if(page.columns!==undefined){
     if(![1,2,3].includes(page.columns))throw Error('Válassz 1–3 oszlopot.');
@@ -5,6 +6,7 @@ export function layoutData(page,out){
   }
   page.blocks.forEach((b,i)=>{
     const dest=out.blocks[i];
+    compositionData(b,dest);
     for(const [key,allowed] of Object.entries({hidden:[true,false],mobileSize:[14,16,18,20,22],mobileSpace:[8,12,16,24,32],mobileAlign:['left','center','right'],size:[14,16,18,20,22],space:[12,20,30,40,52]})){
       if(b[key]===undefined)continue;
       if(!allowed.includes(b[key]))throw Error('Érvénytelen blokkbeállítás.');

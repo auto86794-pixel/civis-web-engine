@@ -1,10 +1,18 @@
-# Cívis Web Engine 3.7.0 Professional
+# Cívis Web Engine 3.8.0 Professional
+
+## Vizuális szerkesztő
+
+Az Építőben nyisd meg a Nyitóképernyő → Vizuális beállítások részt. A Nagyítás 100–200% között állítható. A két fókuszcsúszka a látható képrészletet mozgatja. Az eredeti képfájl megmarad. Szöveg melletti képnél a sorrendet, teljes háttérnél a sötétítést állíthatod. A háttérképen ellenőrizd a fehér szöveg olvashatóságát.
+
+A Mobil fül a 390 px széles előnézetet nyitja. A külön megadott értékek 700 px szélességig érvényesek. A többit az alapnézetből örökli. A mobilbeállítások törlése az adott rész egyedi mobilértékeit állítja vissza.
+
+A Menü és tartalmi blokkok alatt blokkonként választhatsz igazítást. Képes blokknál itt válthatod fel a kép és a szöveg sorrendjét, és állíthatod a képkivágást. A háttérszínt a Háttér és tipográfia résznél találod. Az aloldalak képes blokkjainál ugyanígy működik. A Terv mentése gombbal mentsd el az eredményt.
 
 ## Prémium sablonközpont
 
 A Fotóval és Grafikával gombokkal válthatsz a minták között. A megnyitott tervben válassz a szöveg melletti kép és a teljes szélességű háttér közül. Kattints a négy kép egyikére. A másik három a galériába kerül, mindkét változatban. A grafikus mód képek nélkül indul. A 32 MI-mintakép illusztráció, saját referencia bemutatásához cseréld a fotókat és képleírásokat az Építőben. A weboldal ZIP fájlja tartalmazza a használt képeket.
 
-A 3.6.0-ról frissítve nincs új SQL, környezeti változó vagy külső szolgáltatás. A frissítés a korábbi ügyfélterveket érintetlenül hagyja. A Git feltöltés lépéseit lent találod.
+A 3.7.0-ról frissítve nincs új SQL, környezeti változó vagy külső szolgáltatás. A frissítés a korábbi ügyfélterveket érintetlenül hagyja. A Git feltöltés lépéseit lent találod.
 
 1. Az Áttekintés vagy a Projektek felső sorában nyisd meg a **Sablonközpontot**. Szűrj szakmára és arculatra. A nyolc iparág pénzügyi tanácsadás, ingatlanközvetítés, autókereskedés, ügyvédi iroda, egészségügy, szépségszalon, építőipar és vendéglátás.
 2. Kattints egy kártyára a bejárható bemutatóhoz. Az A világos, kártyás elrendezést, a B sötét nyitóképernyőt és klasszikus címbetűket használ. A bal oldali választóval döntheted el, melyik nyíljon meg az Építőben.
@@ -126,7 +134,7 @@ Sikeres ellenőrzés után
 
 ```cmd
 git add README.md package.json package-lock.json .env.example vercel.json api public scripts server sql src tests
-git commit -m "Civis Web Engine 3.7.0 - Kepes sablonkozpont"
+git commit -m "Civis Web Engine 3.8.0 - Vizualis szerkeszto"
 git push origin main
 ```
 
