@@ -1,4 +1,10 @@
-# Cívis Web Engine 3.2.1 Professional
+# Cívis Web Engine 3.2.2 Professional
+
+## Belső értesítések és időpontok ellenőrzése
+
+A 3.2.1 után nincs új SQL, Vercel-változó vagy külső szolgáltatás. Telepítés után frissítsd a nyitva maradt lapokat. Az aktív, látható csapatoldal percenként és visszatéréskor ellenőrzi a nyitott ügyeket. Ez aktív böngészőfülenként óránként körülbelül 60 további API-kérést jelent, és használat közben ébren tarthatja az adatbázist. A jelzés az aktuális lista változásait mutatja, nem eseménynapló. Bezárt böngészőnél nincs jelzés. Az ügyfeleknek külön kell jelezni a módosítást.
+
+A vezető a teljes projekt, a munkatárs a saját nyitott ügyeinek változásairól kap összesítést. A jelzés lekérdezése nem tartalmaz nevet, elérhetőséget vagy megjegyzést. A Megnézem gomb megnyitja a friss listát. Új időpont mentése előtt a név, a felelős és mindkét időpont ellenőrizhető. A Mégse bezárja az ablakot módosítás nélkül.
 
 ## Szerepkör szerinti belépés
 
@@ -16,7 +22,7 @@ Az Építő felső sorában nyisd meg a Foglalási központot. A beépített ké
 
 A foglalások csak a nyilvános fogadás engedélyezése után indulnak. A saját naptárakat projekt szinten lehet bekapcsolni. Közzététel a következő 90 napra, budapesti idő szerint 9 és 17 óra között. A naptármód váltásakor a meglévő sávok megmaradnak. A még szabad, szükségtelen sávokat vond vissza. A weboldal exportálásakor a foglalógomb az éppen használt Web Engine domainre mutat, ezért a végleges éles felületről ments. A foglaló működéséhez a Web Engine-t és a saját adatbázisát üzemben kell tartani.
 
-A beépített foglalóban időpont és visszahívás is kérhető. A korábbi e-mailes űrlapok és mailto gombok továbbra is külön működnek. A rendszer nem küld automatikus értesítést. Az Érdeklődők lapon a Frissítés gombbal olvasható be a legújabb lista. Az ügyfelet közvetlenül értesítsd, ha visszaigazolod, módosítod vagy lemondod az időpontot.
+A beépített foglalóban időpont és visszahívás is kérhető. A korábbi e-mailes űrlapok és mailto gombok továbbra is külön működnek. A rendszer nem küld automatikus e-mailt. Az Érdeklődők lapon a Frissítés gombbal olvasható be a legújabb lista. Az ügyfelet közvetlenül értesítsd, ha visszaigazolod, módosítod vagy lemondod az időpontot.
 
 Az 005-ös táblák külön élnek a tervmentésektől. Gondoskodj külön adatbázis-mentésről. Az érdeklődők a kapcsolatfelvételhez megadott adatokat, a hozzájárulás időpontját és a tájékoztató hivatkozását hagyják a rendszerben. Az éles indulás előtt rendezd az adatkezelési tájékoztatást, a munkatársi hozzáféréseket és a megőrzési időt. A lezárás nem törli a rekordot. Automatikus törlés, önkiszolgáló lemondás és automatikus e-mail nincs ebben a kiadásban.
 
@@ -40,7 +46,7 @@ Sikeres ellenőrzés után
 
 ```cmd
 git add README.md package.json package-lock.json api public scripts server sql src tests
-git commit -m "Civis Web Engine 3.2.1 - Vezetoi es munkatarsi felulet"
+git commit -m "Civis Web Engine 3.2.2 - Belso jelzesek es idopont ellenorzes"
 git push origin main
 ```
 

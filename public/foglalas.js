@@ -13,9 +13,10 @@ const input=(title,name,type='text',max=80,value='')=>'<label>'+title+'<input na
 const pass=input('Jelszó · legalább 15 karakter','password','password',128);
 let state,tab='leads',filter='open',selectedDay=day(Date.now()),busy=false;
 function status(text,bad=false){statusBox.textContent=text;statusBox.className=bad?'bad':''}
-async function request(cmd,fields={}){
- const response=await fetch('/api/engine',{method:'POST',headers:{'X-Civis':'1','Content-Type':'application/json'},body:JSON.stringify({action:admin?'provision':'booking',data:{...fields,id,cmd,role:team?view:undefined}})});
+async function request(cmd,fields={},signal){
+ const response=await fetch('/api/engine',{signal,method:'POST',headers:{'X-Civis':'1','Content-Type':'application/json'},body:JSON.stringify({action:admin?'provision':'booking',data:{...fields,id,cmd,actor:team?state?.user?.id:undefined,role:team?view:undefined}})});
  const data=await response.json();
+ if(signal?.aborted)throw new Error('Megszakított ellenőrzés.');
  if(response.status===503&&data.error?.includes('adatbázisséma'))throw Error(admin?'A foglalóhoz telepítsd az 005_booking.sql fájlt a Web Engine adatbázisában.':'A foglalás átmenetileg nem elérhető.');
  if(!response.ok){
   if(response.status===401){
@@ -29,7 +30,7 @@ async function request(cmd,fields={}){
 }
 async function task(fn){
  if(busy)return;
- busy=true;app.inert=true;status('Feldolgozás…');
+ poll?.abort();busy=true;app.inert=true;status('Feldolgozás…');
  try{await fn()}catch(err){status(err.message,err.message!=='Jelentkezz be.')}
  finally{busy=false;app.inert=false}
 }
@@ -49,6 +50,7 @@ function chooseRole(){
  app.innerHTML='<div class="chooser"><small>CSAPATBELÉPÉS</small><h1>Melyik felületet nyitod meg?</h1><div class="grid">'+portalLinks()+'</div><p class="hint">A fiókodhoz tartozó szerepkörrel tudsz belépni.</p></div>';
 }
 function login(){
+ clearNews();
  const label=view==='manager'?'Vezetői belépés':'Munkatársi belépés';
  heading('Foglalási központ',label);
  state=null;
@@ -84,12 +86,12 @@ function lead(l){
  const closed=['done','cancelled'].includes(l.stage);
  const assign=state.user.manager&&!closed?'<form class="stack" data-cmd="assign"><select required aria-label="Felelős" name="user">'+option('','Válassz felelőst')+state.users.filter(x=>x.active).map(x=>option(x.id,x.name,(l.assigned||l.owner_id)===x.id)).join('')+'</select><button>'+(l.assigned?'Átosztás':'Kiosztás')+'</button></form>':'';
  const slots=state.slots.filter(s=>!s.owner_id||s.owner_id===l.assigned);
- const schedule=l.assigned&&!closed&&slots.length?'<form class="stack" data-cmd="schedule"><select required name="slot" aria-label="Új időpont">'+option('','Szabad időpontok')+slots.map(x=>option(x.id,time(x.starts))).join('')+'</select><button class="alt">Időpont rögzítése</button></form>':'';
+ const schedule=l.assigned&&!closed&&slots.length?'<form class="stack" data-cmd="schedule"><select required name="slot" aria-label="Új időpont">'+option('','Szabad időpontok')+slots.map(x=>option(x.id,time(x.starts))).join('')+'</select><button class="alt">'+(l.starts?'Időpont módosítása':'Időpont rögzítése')+'</button></form>':'';
  return '<article data-id="'+l.id+'" data-rev="'+l.rev+'"><div class="row"><span class="tag '+l.stage+'">'+labels[l.stage]+'</span><small>Beérkezett · '+time(l.created)+'</small></div><h3>'+esc(l.name)+'</h3><div class="stack"><a href="tel:'+l.phone.replace(/[^+0-9]/g,'')+'">'+esc(l.phone)+'</a><a href="mailto:'+encodeURIComponent(l.email).replace('%40','@')+'">'+esc(l.email)+'</a></div><p>'+esc(l.note)+'</p><b>'+time(l.starts)+'</b><p>Felelős · '+esc(person(l.assigned)||'Még nincs')+(l.owner_id?' · Naptár – '+esc(person(l.owner_id)):'')+'</p>'+assign+schedule+(closed?'':'<div class="stack">'+(l.assigned&&l.starts&&l.stage==='assigned'?btn('Egyeztetve','stage','','confirmed'):'')+(l.assigned?btn('Lezárás','stage','alt','done'):'')+btn('Lemondás','stage','danger','cancelled')+'</div>')+'</article>';
 }
 function inbox(){
  const leads=state.leads.filter(l=>filter==='open'?!['done','cancelled'].includes(l.stage):filter==='all'||filter===l.stage);
- return '<label>Megjelenítés<select id="filter">'+Object.entries({open:'Nyitott ügyek',...labels,all:'Minden érdeklődő'}).filter(([k])=>state.user.manager||k!=='new').map(([v,t])=>option(v,t,filter===v)).join('')+'</select></label><p class="hint">Az időpontváltozást és a lemondást külön jelezd az ügyfélnek. Automatikus üzenet nem megy ki.</p>'+(leads.map(lead).join('')||'<section>Nincs ilyen érdeklődő.</section>');
+ return '<label>Megjelenítés<select id="filter">'+Object.entries({open:'Nyitott ügyek',...labels,all:'Minden érdeklődő'}).filter(([k])=>state.user.manager||k!=='new').map(([v,t])=>option(v,t,filter===v)).join('')+'</select></label><p class="hint">Az időpontváltozást és a lemondást külön jelezd az ügyfélnek. Az ügyfél nem kap automatikus üzenetet.</p>'+(leads.map(lead).join('')||'<section>Nincs ilyen érdeklődő.</section>');
 }
 function calendar(){
  const u=state.user;
@@ -147,14 +149,15 @@ async function load(cmd=admin?'read':team?'desk':'slots',data={}){
   app.innerHTML='<section class="narrow"><h1>'+(result.starts?'Időpont lefoglalva':'Visszahívás rögzítve')+'</h1><h2>'+time(result.starts)+'</h2><p>A munkatársunk felveszi Önnel a kapcsolatot. Kérjük, jegyezze fel a fenti adatokat. Automatikus e-mail nem érkezik.</p></section>';
   return;
  }
- state=result;
+ state=result;clearNews();
  if(admin)adminPage();else if(team)desk();else publicPage();
  status(['read','desk','slots'].includes(cmd)?'':'Sikeres mentés.');
 }
 function change(cmd,data,el){
  const article=el.closest('article');
  if(article)Object.assign(data,{lead:article.dataset.id,rev:Number(article.dataset.rev)});
- if((cmd==='schedule'||cmd==='access'||cmd==='remove'||cmd==='stage'&&data.stage!=='confirmed')&&!confirm('Megerősíted a módosítást? A rendszer nem küld automatikus értesítést.'))return;
+ if(cmd==='schedule')return confirmSlot(data);
+ if((cmd==='access'||cmd==='remove'||cmd==='stage'&&data.stage!=='confirmed')&&!confirm('Megerősíted a módosítást? Az ügyfél nem kap automatikus üzenetet.'))return;
  task(()=>load(cmd,data));
 }
 app.onsubmit=e=>{
@@ -173,7 +176,74 @@ app.onclick=e=>{
  const data=act==='access'?{user:val,active:!state.users.find(x=>x.id===val).active}:act==='stage'?{stage:val}:act==='remove'?{slot:val}:{};
  change(act,data,b);
 };
+const banner=document.getElementById('updates'),checkDialog=document.getElementById('scheduleCheck');
+let poll=null;
+function clearNews(){
+ banner.hidden=true;
+ if(team&&state?.brand)document.title=state.brand+' · '+state.user.name;
+}
+function news(title,detail){
+ document.getElementById('newsTitle').textContent=title;
+ document.getElementById('newsText').textContent=detail;
+ banner.hidden=false;
+ document.title='• '+title+' · '+state.brand;
+}
+function compareUpdates(items){
+ const known=new Map(state.leads.filter(openCase).map(x=>[x.id,x.rev]));
+ const added=items.filter(x=>!known.has(x.id));
+ const changed=items.filter(x=>known.has(x.id)&&known.get(x.id)!==x.rev).length;
+ const gone=known.size-items.length+added.length;
+ if(!added.length&&!changed&&!gone)return clearNews();
+ const title=added.length?(state.user.manager?'Új érdeklődés érkezett':'Új ügyet kaptál'):'Változtak a nyitott ügyek';
+ const calls=added.filter(x=>x.callback).length;
+ const detail=[added.length>calls?'Időponttal érkezett · '+(added.length-calls):'',calls?'Visszahívás · '+calls:'',changed?'Módosult · '+changed:'',gone?'Kikerült a listából · '+gone:''].filter(Boolean).join('   /   ');
+ news(title,detail);
+}
+async function checkUpdates(){
+ if(!state?.user||!team||document.hidden||busy||poll||checkDialog.open)return;
+ const before=state;
+ const controller=new AbortController();
+ poll=controller;
+ const stop=setTimeout(()=>controller.abort(),12000);
+ try{
+  const fresh=await request('updates',{},controller.signal);
+  if(before===state&&!controller.signal.aborted&&!busy)compareUpdates(fresh.items);
+ }catch(e){
+  if(before===state&&!busy)news('Az ellenőrzés nem sikerült','A lista elavult lehet. Hamarosan újrapróbáljuk.');
+  else if(!state&&!busy)status('A munkamenet megváltozott. Lépj be újra.',true);
+ }finally{clearTimeout(stop);poll=null}
+}
+document.getElementById('reviewUpdates').onclick=()=>{
+ if(busy||!state)return;
+ if(app.querySelector('input:focus,textarea:focus')||[...app.querySelectorAll('input,textarea,select')].some(x=>
+  x.tagName==='SELECT'?(x.value!==([...x.options].find(o=>o.defaultSelected)||x.options[0])?.value):
+  x.type==='checkbox'?x.checked!==x.defaultChecked:x.value!==x.defaultValue)){
+  if(!confirm('Az új lista megnyitása elveti a nem mentett mezőket. Folytatod?'))return;
+ }
+ tab='leads';filter='open';task(()=>load());
+};
+if(team&&id){
+ setInterval(checkUpdates,60000);
+ document.addEventListener('visibilitychange',checkUpdates);
+}
+function confirmSlot(data){
+ const item=state.leads.find(l=>l.id===data.lead);
+ const slot=state.slots.find(s=>s.id===data.slot);
+ if(!item||!slot)return status('Frissítsd az időpontokat.',true);
+ poll?.abort();
+ const full=x=>new Intl.DateTimeFormat('hu-HU',{timeZone:'Europe/Budapest',dateStyle:'long',timeStyle:'short'}).format(new Date(x));
+ document.getElementById('checkTitle').textContent=item.name;
+ document.getElementById('checkOwner').textContent='Felelős · '+person(item.assigned);
+ document.querySelector('#oldTime strong').textContent=item.starts?full(item.starts):'Még nincs időpont';
+ document.querySelector('#newTime strong').textContent=full(slot.starts);
+ document.getElementById('checkHint').textContent=(item.starts?'A régi, még jövőbeli sáv felszabadul. ':'')+
+ 'A mentés után az ügy állapota „Kiosztva” lesz. Az ügyfelet külön értesítsd.';
+ checkDialog.returnValue='back';
+ checkDialog.onclose=()=>{if(checkDialog.returnValue==='save')task(()=>load('schedule',data))};
+ checkDialog.showModal();
+}
+
 if(!id)status('A projekt hivatkozása hiányos.',true);
 else if(view==='team')chooseRole();
 else task(()=>load());
-if(team)window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
+if(team&&id)window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});

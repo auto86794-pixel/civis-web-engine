@@ -94,6 +94,12 @@ test('Foglalási központ • jogosultság és ütközés',async t=>{
   assert.equal((await staff('desk')).leads.length,0);
  });
  const lead=(await manager('desk')).leads[0].id;
+ await t.test('A jelzés jogosultsághoz kötött, elérhetőséget nem ad vissza',async()=>{
+  await assert.rejects(visitor('updates'),{status:401});
+  await assert.rejects(manager('updates',{actor:uid}),{status:401});
+  assert.deepEqual((await staff('updates')).items,[]);
+  assert.deepEqual((await manager('updates')).items,[{id:lead,rev:1,stage:'new',callback:false}]);
+ });
  await t.test('Kiosztás, előző állapot védelme, egyeztetés és lemondás',async()=>{
   await assert.rejects(staff('assign',{lead,rev:1,user:uid}),{status:403});
   await manager('assign',{lead,rev:1,user:uid});
@@ -109,11 +115,14 @@ test('Foglalási központ • jogosultság és ütközés',async t=>{
   await visitor('book',{...contact,slot:null});
   const lead=(await manager('desk')).leads[0].id;
   await manager('assign',{lead,rev:1,user:uid});
+  assert.deepEqual((await staff('updates')).items,[{id:lead,rev:2,stage:'assigned',callback:true}]);
   await staff('schedule',{lead,rev:2,slot:slot.id});
+  assert.deepEqual((await staff('updates')).items,[{id:lead,rev:3,stage:'assigned',callback:false}]);
   await assert.rejects(manager('access',{user:uid,active:false}),{status:409});
   await staff('stage',{lead,rev:3,stage:'done'});
   await manager('access',{user:uid,active:false});
   await assert.rejects(staff('desk'),{status:401});
+  await assert.rejects(staff('updates'),{status:401});
   assert(!JSON.stringify(await readWorkspace()).includes(contact.phone));
  });
  await t.test('Archivált projektben a foglaló leáll',async()=>{

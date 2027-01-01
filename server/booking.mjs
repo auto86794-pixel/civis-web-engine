@@ -169,7 +169,7 @@ export async function booking(d,req,res,local){
  try{
   return await transaction(async c=>{
    // Mutations within one project are serialized, including simultaneous bookings and reassignments.
-   if(!['desk','slots','login'].includes(cmd))await c.query('SELECT id FROM cwe.projects WHERE id=$1 FOR UPDATE',[id]);
+   if(!['desk','slots','login','updates'].includes(cmd))await c.query('SELECT id FROM cwe.projects WHERE id=$1 FOR UPDATE',[id]);
    const cfg=await config(c,id);
    check(cfg,'A foglaló nem elérhető.',404);
    if(cmd==='slots'||cmd==='book')return intake(c,id,d,cfg);
@@ -186,6 +186,13 @@ export async function booking(d,req,res,local){
    const {rows:[u]}=await c.query(`SELECT u.id,u.name,u.manager FROM cwe.booking_users u JOIN cwe.booking_sessions s ON s.user_id=u.id
     WHERE u.project_id=$1 AND u.active AND s.digest=$2 AND s.expires>now()`,[id,digest(cookie)]);
    check(u&&u.manager===manager,'Jelentkezz be újra.',401);
+   if(d.actor!==undefined)check(d.actor===u.id,'Másik fiók lépett be. Frissítsd az oldalt.',401);
+   if(cmd==='updates'){
+    const {rows}=await c.query(`SELECT id,rev,stage,starts IS NULL AS callback
+     FROM cwe.booking_leads WHERE project_id=$1 AND ($2::boolean OR assigned=$3)
+     AND stage IN ('new','assigned','confirmed')`,[id,u.manager,u.id]);
+    return {items:rows};
+   }
    if(cmd==='password'){
     check(validPassword(d.password),'A jelszó 15–128 karakter legyen.',400);
     await c.query('UPDATE cwe.booking_users SET passhash=$1 WHERE id=$2',[await makeHash(d.password),u.id]);
