@@ -1,25 +1,37 @@
 <dialog id="industryDialog" aria-labelledby="industryTitle">
  <form id="industryForm">
-  <div class="dialogHead"><h2 id="industryTitle">Iparági sablonok</h2><button class="outline close" type="button">Bezárás</button></div>
+  <div class="dialogHead"><div><small class="catalogKicker">CÍVIS WEB STÚDIÓ</small><h2 id="industryTitle">Prémium sablonközpont</h2></div><button class="outline close" type="button">Bezárás</button></div>
   <div id="sectorBrowse">
-    <p>Válassz iparágat a bejárható bemutatóhoz. Minden sablon új projektet indít.</p>
+    <div class="catalogFilters">
+      <select id="industryFilter" aria-label="Iparág"><option value="">Mind a 8 iparág</option></select>
+      <div class="catalogTabs" id="themeFilter" aria-label="Arculat" role="group">
+       <button type="button" data-theme="" aria-pressed="true">Mindkettő</button>
+       <button type="button" data-theme="A" aria-pressed="false">A · Világos</button>
+       <button type="button" data-theme="B" aria-pressed="false">B · Sötét</button>
+      </div>
+      <small id="templateCount" role="status"></small>
+    </div>
     <div id="sectorGrid"></div>
   </div>
   <div id="sectorDetail" hidden>
     <aside>
-      <button type="button" class="linkBtn" id="sectorBack">← Összes sablon</button>
+      <button type="button" class="linkBtn" id="sectorBack">← Sablonok</button>
       <h3 id="sectorHeading"></h3>
-      <small id="sectorPages"></small>
-      <label>Projekt és márka neve<input id="sectorBrand" required maxlength="80"/></label>
-      <label>Új projekt domainje<input id="sectorDomain" required maxlength="253" placeholder="pelda.hu" autocapitalize="off" spellcheck="false"/></label>
+      <div id="sectorChoices" aria-label="Megnyitás az Építőben" role="group"></div>
+      <label>Márkanév<input id="sectorBrand" required maxlength="80"/></label>
+      <label>Új projekt domainje<input id="sectorDomain" required maxlength="253" placeholder="pelda.test" autocapitalize="off" spellcheck="false"/></label>
       <label>Nyilvános e-mail (opcionális)<input id="sectorEmail" maxlength="200" type="email" placeholder="info@pelda.hu"/></label>
-      <small>A létrehozás a felhőbe ment. A domain megadása nem foglalja le a címet. A tervezet indexelése ki van kapcsolva.</small>
+      <small>Mindkét terv új projektbe kerül. Az oldal tervezet marad. A domain megadása nem foglalja le a címet.</small>
       <p class="error" role="alert" hidden></p>
       <button type="submit" class="mainBtn" id="sectorCreate">Új projekt létrehozása</button>
     </aside>
     <div class="sectorStage">
-     <div class="sectorBar"><strong>Élő bemutató</strong><label class="switch"><input id="sectorMobile" type="checkbox"/>Mobil</label></div>
-     <iframe title="Iparági mintaoldal" id="sectorPreview" sandbox="allow-same-origin"></iframe>
+     <div class="sectorBar"><strong id="activeDesign">Élő bemutató</strong><button type="button" class="outline" aria-pressed="false" id="compareDesign">A/B egymás mellett</button><label class="switch"><input id="sectorMobile" type="checkbox"/>Mobil</label></div>
+     <div id="designFrames">
+      <div><b id="sectorCaptionA" hidden></b><div class="catalogViewport"><iframe title="Első mintaoldal" id="sectorPreview" sandbox="allow-same-origin"></iframe></div></div>
+      <div hidden><b id="sectorCaptionB"></b><div class="catalogViewport"><iframe title="Második mintaoldal" id="sectorSecond" sandbox="allow-same-origin"></iframe></div></div>
+     </div>
+     <small id="sectorPages"></small>
     </div>
   </div>
  </form>

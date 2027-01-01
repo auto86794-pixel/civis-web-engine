@@ -57,7 +57,25 @@ export const sectors=[
  ['konyveles','Könyvelés','Megbeszéljük a vállalkozásod működését és az iratátadás menetét.','Az egyeztetésen áttekintjük a bizonylatok mennyiségét, a használt rendszereket és a kapcsolattartási igényeidet.'],
  ['ceges-kapcsolat','Céges kapcsolattartás','Kijelöljük az egyeztetések résztvevőit és a következő lépéseket.','Az első találkozó végén közösen rögzítjük, kihez milyen kérdéssel fordulhatsz, és mikor esedékes a következő megbeszélés.']],
  guide:['elso-talalkozo','Felkészülés az első irodai egyeztetésre','Egy rövid kérdéslista segít, hogy a legfontosabb témára jusson idő.','Rögzítsd a célt','Fogalmazd meg egy mondatban, hogy a beszélgetés végére milyen kérdésre keresel választ.','Egyeztess a dokumentumokról','Előre kérdezd meg, szükség lesz-e iratokra, és milyen csatornán adhatod át azokat.'],
- ask:'Csatolhatok iratot az első üzenethez?',reply:'Elsőre csak a témát és a visszahíváshoz szükséges elérhetőséget add meg. Bizalmas iratot ne küldj az általános címre.'}
+ ask:'Csatolhatok iratot az első üzenethez?',reply:'Elsőre csak a témát és a visszahíváshoz szükséges elérhetőséget add meg. Bizalmas iratot ne küldj az általános címre.'},
+ {key:'health',name:'Egészségügyi szolgáltató',brand:'Liget Rendelő',theme:'A',colors:['#124349','#116d68','#ecf8f6'],pair:'clean',
+ title:'Mikor lenne jó eljönnöd hozzánk?',intro:'Ismerd meg a rendeléseket és válaszd ki, mikor kereshetünk az időpont egyeztetéséhez.',
+ cta:'Időpontot egyeztetek',about:'Az első telefonhívástól a recepción át',story:'A recepción segítünk eligazodni az épületben. Ha kísérővel érkezel, vagy akadálymentes bejáratot keresel, ezt előre is egyeztethetjük.',
+ services:[
+ ['rendelesek','Rendelések','Tájékozódj a rendelési időkről és az elérhető helyszínekről.','A recepción egyeztetjük a választott rendelés helyszínét, az időpontot és a várható időtartamot.'],
+ ['elso-alkalom','Első látogatás','Az érkezés előtt jelezzük, hol tudsz bejelentkezni.','Egyeztetéskor kérdezz rá a belépés módjára és arra, mennyivel korábban érkezz a regisztrációhoz.'],
+ ['uj-idopont','Időpont módosítása','Ha közbejött valami, segítünk új időpontot találni.','Kérj visszahívást a recepción. A módosítást kollégánk külön erősíti meg.']],
+ guide:['erkezes','Útmutató az első látogatáshoz','Az időpont mellett a pontos helyszínt is érdemes feljegyezni.','Tervezd meg az utat','Nézd meg, melyik bejárat esik közel a rendeléshez és hol tudsz parkolni.','Mentsd el az elérhetőséget','Ha késel, hívd fel a recepciót, hogy egyeztetni tudjatok az érkezésről.'],
+ ask:'Mit írjak a visszahíváskérésbe?',reply:'A nevedet, telefonszámodat és a megfelelő napszakot add meg. Egészségügyi adatot vagy leletet ne küldj ezen a felületen.'},
+ {key:'dining',name:'Étterem és vendéglátás',brand:'Kert és Asztal',theme:'B',colors:['#283e2e','#eed39c','#faf5e8'],pair:'editorial',
+ title:'Ma este ki ül melléd?',intro:'Lassú ebéd a kertben, vacsora kettesben vagy hosszú családi asztal. Mondd el, hányan érkeztek, és keresünk nektek helyet.',
+ cta:'Asztalt szeretnék',about:'A kerttől a közös asztalig',story:'A heti ajánlatot a piacon kezdjük összeállítani. A szezon zöldségei, a friss kenyér és az asztal közepére érkező közös fogások adják az est ritmusát.',
+ services:[
+ ['etlap','Étlap','Az évszak ízei néhány gondosan összeállított fogásban.','Kóstold meg a sült zellerkrémlevest, a kakukkfüves csirkét vagy a körtés tarte-ot. Az aznapi ajánlatról érdeklődj a csapatnál.'],
+ ['asztal','Asztalfoglalás','Jelezd az időpontot, a létszámot és hogy a kertben vagy bent ülnétek.','Kollégánk egyezteti a szabad asztalokat. A foglalás a visszaigazolással válik véglegessé.'],
+ ['alkalmak','Családi események','Közös menüt állítunk össze a társaság számára.','Írd meg az alkalmat, a tervezett dátumot és a vendégek számát. A terítékről és a menüről személyesen egyeztetünk.']],
+ guide:['kozos-vacsora','Hogyan szervezz közös vacsorát?','Néhány előre egyeztetett részlet sokat segít a házigazdának.','Kezdd a vendéglistával','Írd össze a biztos résztvevőket és jelezd, hány fő visszajelzésére vársz még.','Válassz asztalt','Gondold át, hogy egy hosszú asztal vagy több kisebb asztal illik a társasághoz.'],
+ ask:'Hogyan kérjek asztalt?',reply:'Írd meg a dátumot, a tervezett érkezést és a létszámot. A foglalást külön visszaigazoljuk.'}
 ];
 function section(kind,menu,title,body,items,button=''){
  const b=preset(kind);

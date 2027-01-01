@@ -401,20 +401,20 @@ export function workspace(initial,request,signedOut) {
   $('allProjects').onclick=()=>navigate('projects');
   $('search').oninput=renderProjects;
   $('phase').onchange=renderProjects;
-  const createProject=(data,form)=>{
+  const createProject=(data,form,source='import')=>{
     if(screen==='builder'&&studio.dirty){
       dialogError(form,'Az aktuális terven nem mentett módosítások vannak. Először zárd be az ablakot és mentsd a tervet.');
       return;
     }
     run(async()=>{
-      const result=await request('import',data);
+      const result=await request(source,data);
       if(!current())return;
       form.closest('dialog').close();
       if(screen==='builder')studio.discard();
       projectID=result.firstProjectId;screen='builder';
       try{await reload()}catch{throw Error('A projekt elkészült. A megnyitáshoz frissítsd az oldalt.')}
       window.scrollTo(0,0);
-      notice('Az új projekt elkészült. Ellenőrizd a mintaszövegeket, a kapcsolati és SEO-adatokat.');
+      notice(source==='template'?'Az A és a B tervet elmentettük. A kiválasztott változatot nyitottuk meg.':'Az új projekt elkészült. Ellenőrizd a mintaszövegeket, a kapcsolati és SEO-adatokat.');
     },form);
   };
   sectorDesk(createProject);wizardDesk(createProject);
@@ -462,7 +462,7 @@ export function workspace(initial,request,signedOut) {
       const {sentReview,readyFor,...details}=p.details;
       const {hasDraft,...clean}=p;return {...clean,details};
     });
-    const data={version:'3.5.0',savedAt:new Date().toISOString(),projects,pages:[...state.pages,...archivedPages]};
+    const data={version:'3.6.0',savedAt:new Date().toISOString(),projects,pages:[...state.pages,...archivedPages]};
     const link=document.createElement('a');
     const name='civis-engine-'+data.savedAt.slice(0,10);
     const blob=new Blob([JSON.stringify(data)],{type:'application/json'});

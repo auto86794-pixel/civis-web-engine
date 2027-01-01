@@ -41,6 +41,7 @@ export function validate(s){
   premiumData(s,out);
   identityData(s,out);
   if(s.industry!==undefined){check(artKeys.includes(s.industry));out.industry=s.industry}
+  if(s.catalogArt===true&&out.industry)out.catalogArt=true;
   if(s.heroCenter===true)out.heroCenter=true;
   function picture(image){
     const src=read(image,'src',106000,true);

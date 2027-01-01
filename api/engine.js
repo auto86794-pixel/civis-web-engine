@@ -1,3 +1,4 @@
+import {createTemplate} from '../server/template.mjs';
 import {library} from '../server/library.mjs';
 import {mailAdmin} from '../server/mail.mjs';
 import {booking,provision} from '../server/booking.mjs';
@@ -91,6 +92,7 @@ export default async function engine(req, res) {
       case 'site': return send(200, await saveSite(data));
       case 'project': return send(200, await saveProject(data));
       case 'page': return send(200, await savePage(data));
+      case 'template':return send(200,await createTemplate(data));
       case 'import': return send(200, await importData(data));
       default: throw new Problem(400, 'Ismeretlen művelet.');
     }

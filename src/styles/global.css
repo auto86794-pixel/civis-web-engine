@@ -604,3 +604,58 @@ body:has(#stage.wide){overflow:hidden}
 .pieceRow small{display:block}
 #sectionMsg{margin-top:12px}
 #directThumb{display:block;max-height:28dvh;max-width:100%;margin:12px auto;border-radius:10px}
+
+/* Sablonközpont */
+#industryDialog{width:min(1320px,96vw);background:#f6f7f2}
+#industryForm{display:block;min-width:0}
+#industryForm .dialogHead{margin-bottom:20px;gap:12px}
+#industryTitle{font-size:clamp(22px,2.1vw,32px);letter-spacing:-.04em;margin:3px 0}
+.catalogKicker{font-size:10px;font-weight:800;letter-spacing:.17em;color:#876326}
+.catalogFilters,.catalogTabs,.templateMeta,.colorDots,#sectorChoices{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.catalogFilters{justify-content:space-between;background:white;padding:10px 14px;border:1px solid #dfe4dc;border-radius:14px}
+#industryFilter{width:auto;max-width:100%;font-weight:650}
+.catalogTabs,#sectorChoices{gap:4px;padding:4px;background:#edf1ec;border-radius:11px}
+.catalogTabs button,#sectorChoices button{background:transparent;color:#365148;border:0;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;padding:10px 13px}
+.catalogTabs [aria-pressed=true],#sectorChoices [aria-pressed=true],#compareDesign[aria-pressed=true]{background:#103e34;color:white}
+#sectorGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.templateCard{position:relative;background:white;border-radius:16px;overflow:hidden;border:1px solid #dce5dd;transition:box-shadow .16s}
+.templateCard:is(:hover,:focus-within){border-color:#93672e;box-shadow:0 6px 20px #163a3015}
+.miniSite,.catalogViewport{position:relative;overflow:hidden;background:#e6ebe7}
+.miniSite{aspect-ratio:1.9;pointer-events:none;border-bottom:1px solid #e6e9e4}
+.miniSite iframe,#designFrames iframe{position:absolute;top:0;max-width:none;transform-origin:top left;border:0;background:white;display:block}
+.templateSelect{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer}
+.templateSelect:focus-visible{outline-offset:-4px}
+.templateMeta{padding:14px 18px}
+.templateMeta strong,.templateMeta small{display:block}
+.templateMeta strong{font-size:19px;color:#103e34;letter-spacing:-.03em}
+.templateMeta small,#templateCount{font-size:13px;color:#51655c}
+.colorDots{margin-left:auto;gap:4px}
+.colorDots span{width:18px;height:18px;border-radius:50%;border:1px solid #0001}
+.cardArrow{background:#edf3ee;color:#124c3b;border-radius:50%;width:35px;height:35px;display:grid;place-items:center;font-size:18px}
+.templateCard:hover .cardArrow{background:#103e34;color:#fff}
+#sectorDetail{grid-template-columns:264px minmax(0,1fr);align-items:start}
+#sectorChoices{flex-direction:column;align-items:stretch;background:#e5ebe5}
+#sectorChoices button{text-align:left}
+#designFrames{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#designFrames.compare{grid-template-columns:repeat(2,minmax(0,1fr))}
+#designFrames b{display:block;text-align:center;padding:9px;font-size:13px}
+.catalogViewport{height:clamp(420px,60dvh,780px)}
+#sectorPages{display:block;padding:10px 14px}
+#sectorDetail .sectorBar{flex-wrap:wrap}
+#sectorDetail .sectorBar .outline{font-size:13px;margin-left:auto}
+#sectorDetail .sectorBar .switch{margin:0}
+.sectorCard[data-key=health]{--dark:#124349;--glow:#a8e8d4}
+.sectorCard[data-key=dining]{--dark:#283e2e;--glow:#eed39c}
+@media(max-width:850px){
+ #sectorDetail{grid-template-columns:minmax(0,1fr)}
+ #sectorDetail .sectorStage{grid-row:2}
+ #sectorGrid{grid-template-columns:minmax(0,1fr);gap:14px}
+ #sectorChoices{flex-direction:row}
+ #designFrames.compare{grid-template-columns:minmax(0,1fr)}
+ .catalogViewport{height:55dvh}
+ .catalogFilters{padding:9px}
+ .catalogTabs button{padding:9px;font-size:12px}
+ .templateMeta{padding:11px}
+ .colorDots span{width:13px;height:13px}
+}
+.cardArrow:after{content:"";width:8px;height:8px;transform:rotate(45deg);border-top:2px solid currentColor;border-right:2px solid currentColor;margin-left:-3px}

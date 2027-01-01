@@ -37,7 +37,7 @@ for(const d of sectors)test(d.name+' · külön projekt, menü, SEO és export',
  }
 });
 test('Az egyes példányok egymástól függetlenek, csak rögzített grafika választható',()=>{
- assert.equal(sectors.length,6);
+ assert.equal(sectors.length,8);
  assert.deepEqual(sectors.map(s=>s.key),artKeys);
  const a=industrySite('estate'),b=industrySite('estate');
  a.blocks[0].kit.items[0].text='Eltérő';
