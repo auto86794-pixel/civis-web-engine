@@ -467,7 +467,7 @@ export function workspace(initial,request,signedOut) {
       const {sentReview,readyFor,...details}=p.details;
       const {hasDraft,...clean}=p;return {...clean,details};
     });
-    const data={version:'4.0.0',savedAt:new Date().toISOString(),projects,pages:[...state.pages,...archivedPages]};
+    const data={version:'4.1.0',savedAt:new Date().toISOString(),projects,pages:[...state.pages,...archivedPages]};
     const link=document.createElement('a');
     const name='civis-engine-'+data.savedAt.slice(0,10);
     const blob=new Blob([JSON.stringify(data)],{type:'application/json'});

@@ -11,7 +11,7 @@ const navigation = [
 const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
 ---
 <aside class="sidebar">
-  <div class="brand"><img src="/civis.svg" alt="" width="44" height="44"/><div>Cívis<span>Web Engine · 4.0</span></div></div>
+  <div class="brand"><img src="/civis.svg" alt="" width="44" height="44"/><div>Cívis<span>Web Engine · 4.1</span></div></div>
   <div class="sideLabel">Munkatér</div>
   <nav aria-label="Főmenü">
     {navigation.map(([id,icon,label])=><button data-nav={id}><Icon name={icon} size={19}/><span>{label}</span></button>)}
@@ -38,7 +38,7 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
       <button class="mainBtn" id="newPage" hidden><Icon name="Plus" size={19}/>Új SEO-oldal</button>
     </div>
     <section id="workshop" hidden>
-      <div class="boardLine"><div class="catalogKicker">CÍVIS WEB STÚDIÓ &nbsp; / &nbsp; 4.0</div>
+      <div class="boardLine"><div class="catalogKicker">CÍVIS WEB STÚDIÓ &nbsp; / &nbsp; 4.1</div>
        <div id="boardPages"><button class="iconBtn" id="boardPrev" aria-label="Előző projektek">←</button><span id="boardPage"></span><button class="iconBtn" id="boardNext" aria-label="Következő projektek">→</button></div>
        <div class="catalogTabs"><button id="boardView" aria-label="Kártyák"><Icon name="LayoutDashboard" size={16}/></button><button id="boardList" aria-label="Lista"><Icon name="Menu" size={16}/></button></div>
       </div>
@@ -48,7 +48,7 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
       <small id="boardNote"></small>
     </section>
     <section id="proBanner" hidden>
-      <div><small>CÍVIS WEB STÚDIÓ &nbsp; / &nbsp; PROFESSIONAL 4.0</small><h2 id="proGreeting">Munkatér</h2><p id="proText"></p></div>
+      <div><small>CÍVIS WEB STÚDIÓ &nbsp; / &nbsp; PROFESSIONAL 4.1</small><h2 id="proGreeting">Munkatér</h2><p id="proText"></p></div>
       <button type="button" class="outline" id="proResume">Projektek megnyitása</button>
     </section>
     <section class="stats" id="summary" aria-label="Összesítés">
@@ -108,7 +108,7 @@ const phases = ['Tervezés', 'Fejlesztés', 'Tesztelés', 'Átadva'];
       </div>
       <p class="note"><Icon name="Info" size={17}/>A fájl ügyféladatokat tartalmazhat. Tárold biztonságos helyen. 3 MB felett a mentés ZIP-be kerül. A kicsomagolt JSON-fájlokat egyenként töltheted be.</p>
     </section>
-    <footer class="panelFooter"><span>Cívis Web Engine · v4.0.0 Professional</span><span id="sessionInfo"></span></footer>
+    <footer class="panelFooter"><span>Cívis Web Engine · v4.1.0 Professional</span><span id="sessionInfo"></span></footer>
   </div>
 </main>
 <Industries/>

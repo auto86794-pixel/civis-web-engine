@@ -1,4 +1,14 @@
-# Cívis Web Engine 4.0.0 Professional
+# Cívis Web Engine 4.1.0 Professional
+
+## Vizuális szerkesztés 4.1
+
+A 4.0.0-ról frissítve nincs szükség új SQL-re vagy környezeti változóra.
+
+Az előnézetben a Képcsere gombbal módosíthatod a nyitóképet, a képes szakaszok, a galéria és a csapattagok fotóit. Az Alkalmaz után mentsd a tervet. A cseregomb csak a szerkesztőben jelenik meg.
+
+A bal oldalon válassz tartalmi szakaszt, majd a Stílus fület. Az Alapnézet az alapértelmezett. A Mobil fülön megadott eltérések 700 px szélességig érvényesek. A külön függőleges térköz felülírja az általános belső térköz felső és alsó értékét. A gomboknál a kitöltés, körvonal, szín és lekerekítés külön beállítható. Körvonalas gombnál ellenőrizd az olvashatóságot.
+
+A Mentés saját sablonként gomb a kiválasztott tartalmi szakaszt nyitja meg a felhőkönyvtárban. Adj nevet, majd kattints a Mentés a könyvtárba gombra. A Saját szakaszok alatt a Beszúrás önálló másolatot ad az oldalhoz. A képek és a stílusok megmaradnak. A projekthez kötött gombfeliratot és hivatkozást állítsd be újra.
 
 ## Professional Studio
 
@@ -154,7 +164,7 @@ Sikeres ellenőrzés után
 
 ```cmd
 git add README.md package.json package-lock.json .env.example vercel.json api public scripts server sql src tests
-git commit -m "Civis Web Engine 4.0.0 - Professional Studio"
+git commit -m "Civis Web Engine 4.1.0 - Professional Studio"
 git push origin main
 ```
 

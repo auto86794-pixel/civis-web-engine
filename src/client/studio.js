@@ -9,6 +9,9 @@ function button(text,fn){
  const b=tag('button',text,'outline');b.type='button';b.addEventListener('click',fn);return b;
 }
 export const studioCSS=`
+body .swap41{position:absolute;z-index:5;inset:10px 10px auto auto;display:flex;align-items:center;gap:6px;border:1px solid #fff9;border-radius:20px;background:#103d34ed;color:white;box-shadow:0 2px 9px #0002;cursor:pointer;padding:7px 12px;font:600 13px/1.3 system-ui}
+body .swap41:hover,body .swap41:focus-visible{background:#ffdfaa;color:#103d34}
+body.cweEdit .swap41{display:none}
 body.cweEdit .cweBar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;grid-column:1/-1;order:-10;width:100%;margin-bottom:12px;padding:5px;border-radius:10px;background:#edf3ee;color:#113e32;font:600 13px system-ui}
 body:not(.cweEdit) .cweBar{display:none}
 body.cweEdit .cweBar button{background:white;border:1px solid #d5e0dc;padding:7px;color:#164836;cursor:pointer;border-radius:7px;font:inherit}
@@ -91,10 +94,15 @@ export function studio(request,refresh,shortcut){
  }
  $('pieceSettings').onclick=()=>{
   mobile(active());
-  $('viewMode').value='mobile';$('canvas').className='mobile';close();
+  $('viewMode').value='mobile';$('viewMode').dispatchEvent(new Event('change'));close();
  };
  desk.oncancel=e=>{if(busy)e.preventDefault()};
  $('sectionsOpen').onclick=()=>open(selected);
+ $('sectionsOpen').addEventListener('template41',e=>{
+  if(!page?.blocks[e.detail]||busy)return;
+  open(e.detail);
+  $('pieceName').scrollIntoView({block:'center'});
+ });
  function image(item,hero=false){
   const form=$('photoForm'),file=$('directFile'),alt=$('directAlt'),caption=$('directCaption');
   form.reset();alt.value=item.alt||'';caption.value=item.caption||'';
@@ -132,6 +140,13 @@ export function studio(request,refresh,shortcut){
   toggle.onchange=()=>{setMode();doc.body.classList.toggle('cweEdit',toggle.checked)};
   toggle.onchange();
 
+  function swap(host,item,hero=false){
+   if(!host||!item)return;
+   if(doc.defaultView.getComputedStyle(host).position==='static')host.style.position='relative';
+   const b=button('↻ Képcsere',()=>{if(!busy)image(item,hero)});
+   b.className='swap41';b.title=hero?'Nyitókép cseréje':item.alt||'Kép cseréje';
+   host.append(b);
+  }
   function editable(el,item,hero=false){
    if(!el||!item)return;
    el.classList.add('cweImage');
@@ -146,6 +161,8 @@ export function studio(request,refresh,shortcut){
    if(toggle.checked)el.tabIndex=0;
   }
   if(page.theme){
+   if(page.photo)swap(doc.querySelector('.hero.split .wrap,.hero.cover .wrap'),page,true);
+   page.gallery?.forEach((item,i)=>swap(doc.getElementById('kep-'+i),item));
    editable(doc.querySelector('.hero.split .photo'),page,true);
    const cover=doc.querySelector('.hero.cover .wrap');
    if(cover)cover.addEventListener('click',e=>{if(e.target===cover&&toggle.checked)image(page,true)});
@@ -153,6 +170,8 @@ export function studio(request,refresh,shortcut){
   }
   page.blocks.forEach((b,i)=>{
    const article=doc.getElementById('b'+i);if(!article)return;
+   swap(article.querySelector('figure'),b.image);
+   article.querySelectorAll('.piece').forEach((part,j)=>swap(part,b.kit?.items[j]?.image));
    editable(article.querySelector('figure img'),b.image);
    article.querySelectorAll('.piece').forEach((part,j)=>editable(part.querySelector('img'),b.kit?.items[j]?.image));
    const bar=tag('div','','cweBar'),handle=tag('span','⠿  '+(i+1));
@@ -163,7 +182,7 @@ export function studio(request,refresh,shortcut){
    up.ariaLabel='Szakasz fel';down.ariaLabel='Szakasz le';
    const copy=button('Másolás',()=>{arrange(page,i,i,true);refresh()});
    copy.disabled=page.blocks.length>=9;
-   bar.append(handle,up,down,copy,button('Elrejtés',()=>{b.hidden=true;refresh()}),button('Beállítások',()=>open(i)));
+   bar.append(handle,up,down,copy,button('Elrejtés',()=>{b.hidden=true;refresh()}),button('Beállítások',()=>open(i)),button('Sablon mentése',()=>$('sectionsOpen').dispatchEvent(new CustomEvent('template41',{detail:i}))));
    article.prepend(bar);
    let landing;
    function mark(e){

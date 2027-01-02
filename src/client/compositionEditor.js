@@ -23,6 +23,12 @@ export function compositionEditor(root,item,hero=false){
   }
   if(phone)panel.append(el('small','700 px-ig érvényes. Csak az itt módosított értékek térnek el az alapnézettől.'));
   function write(key,value){
+   if(!hero&&['space','size'].includes(key)){
+    const field=phone?(key==='space'?'mobileSpace':'mobileSize'):key;
+    if(value)item[field]=Number(value);else delete item[field];
+    return;
+   }
+   if(!hero&&!phone&&key==='background'){if(value)item.background=value;else delete item.background;return}
    if(!hero&&key==='align'&&phone){
     if(value)item.mobileAlign=value;else delete item.mobileAlign;
     return;
@@ -36,10 +42,11 @@ export function compositionEditor(root,item,hero=false){
   function select(key,title,values){
    const label=el('label',title),input=el('select');input.dataset.tune=key;
    const side=!hero&&key==='order'&&({left:'Bal oldal',right:'Jobb oldal',auto:'Váltakozó'})[item.image?.side];
-   input.add(new Option(phone?'Sablon szerint':side?'Eredeti · '+side:'Sablon szerint',''));
+   input.add(new Option(phone?'Alapnézet öröklése':side?'Eredeti · '+side:'Sablon szerint',''));
    for(const [k,name] of Object.entries(values))input.add(new Option(name,k));
-   input.value=(!hero&&phone&&key==='align'?item.mobileAlign:current[key])||'';
-   input.oninput=()=>write(key,input.value);
+   const field=phone?(key==='space'?'mobileSpace':'mobileSize'):key;
+   input.value=(['space','size'].includes(key)?item[field]:!hero&&phone&&key==='align'?item.mobileAlign:current[key])??'';
+   input.oninput=()=>write(key,input.value&&['vertical','radius'].includes(key)?Number(input.value):input.value);
    label.append(input);panel.append(label);
   }
   function range(key,title,fallback,min=0,max=100){
@@ -51,6 +58,28 @@ export function compositionEditor(root,item,hero=false){
    label.append(out,input);panel.append(label);
   }
   select('align','Szöveg igazítása',{left:'Balra',center:'Középre',right:'Jobbra'});
+  const pixels=values=>Object.fromEntries(values.map(n=>[n,n+' px']));
+  function colorField(key,title,fallback){
+   const label=el('label',title),color=el('input');
+   color.type='color';color.dataset.tune=key;color.value=cfg[key]||fallback;
+   const clear=action('Visszaállítás',()=>{write(key,'');render();root.dispatchEvent(new Event('input',{bubbles:true}))});
+   color.oninput=()=>write(key,color.value);
+   const line=el('div','','color41');label.append(color);line.append(label,clear);panel.append(line);
+  }
+  if(!hero||item.layout!=='cover')colorField('background','Háttérszín',hero?(item.theme==='A'?item.paper:item.ink):item.background||'#ffffff');
+  if(!hero){
+   select('size','Szövegméret',pixels([14,16,18,20,22]));
+   select('space','Belső térköz',pixels(phone?[8,12,16,24,32]:[12,20,30,40,52]));
+  }
+  select('vertical','Külön felső és alsó térköz',pixels([0,8,16,24,32,48,64,80,96,120]));
+  {
+   panel.append(el('strong','Gomb megjelenése'));
+   if(!hero)panel.append(el('small','A beállítás a szakaszban elhelyezett gombokra érvényes.'));
+   select('buttonStyle','Gombstílus',{solid:'Kitöltött',outline:'Körvonalas'});
+   colorField('buttonColor','Gombszín',document.querySelector('#design [name=accent]')?.value||'#165342');
+   select('radius','Lekerekítés',pixels([0,4,8,12,20,32,48]));
+   panel.append(el('small','Körvonalas gombnál ellenőrizd a felirat olvashatóságát a háttéren.'));
+  }
   if(image){
    if(!hero||item.layout==='split')select('order','Kép sorrendje',phone||item.heroCenter?{first:'Szöveg felett',last:'Szöveg alatt'}:{first:'Kép balra',last:'Kép jobbra'});
    if(hero&&item.layout==='cover'){
@@ -62,16 +91,12 @@ export function compositionEditor(root,item,hero=false){
    range('x','Vízszintes fókusz',x);range('y','Függőleges fókusz',y);
    panel.append(el('small','A fókusz a levágott részeket mozgatja. Ha a teljes kép látható, először nagyíts rá.'));
   }
-  if(hero&&item.layout!=='cover'){
-   const label=el('label','Háttérszín'),color=el('input');
-   color.type='color';color.dataset.tune='background';color.value=cfg.background||(item.theme==='A'?item.paper:item.ink);
-   color.oninput=()=>write('background',color.value);label.append(color);panel.append(label);
-  }
   const reset=action(phone?'Mobilbeállítások törlése':'Alapnézet visszaállítása',()=>{
    if(phone){
     if(item.visual)delete item.visual.phone;
-    if(!hero)delete item.mobileAlign;
+    if(!hero)for(const k of ['mobileAlign','mobileSpace','mobileSize'])delete item[k];
    }else if(item.visual)item.visual=item.visual.phone?{phone:item.visual.phone}:{};
+   if(!hero&&!phone)for(const k of ['background','space','size'])delete item[k];
    if(item.visual&&!Object.keys(item.visual).length)delete item.visual;
    render();root.dispatchEvent(new Event('input',{bubbles:true}));
   });

@@ -153,3 +153,10 @@
 #workshop .catalogTabs button{padding:7px}
 #boardPages{gap:0;font-size:11px;white-space:nowrap}
 }
+#studioLayers #saveSection41{color:#ffdc9e;border-color:#ffdc9e7a}
+#design .color41{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px}
+#design .color41 input[type=color]{height:38px;min-height:38px;width:100%;padding:3px;cursor:pointer}
+#design .color41 button{color:#fff;background:#285549;border:1px solid #ffffff50;border-radius:8px;font-size:12px;padding:7px;min-height:38px}
+#design .composeFields strong{display:block;color:#ffdc9e;border-top:1px solid #ffffff36;padding-top:14px;margin-top:16px}
+
+#design .color41 button:hover{background:#386c5a}

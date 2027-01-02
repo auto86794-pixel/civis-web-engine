@@ -66,9 +66,14 @@ export function designer(redraw){
   selected=key;focus();paint();highlight(scroll);
   if(scroll)dock(narrow()?'right':'');
  }
+ $('saveSection41').onclick=()=>{
+  if(typeof selected!=='number'||$('sectionsOpen').disabled)return;
+  dock();$('sectionsOpen').dispatchEvent(new CustomEvent('template41',{detail:selected}));
+ };
  function paint(){
   [...tree.children].forEach(node=>node.querySelector('button').setAttribute('aria-pressed',String(node.dataset.ref===String(selected))));
   const i=selected,ok=typeof i==='number'&&page?.blocks[i];
+  $('saveSection41').hidden=!ok;
   tools.forEach((b,k)=>b.disabled=!ok||k===0&&i===0||k===1&&i===page.blocks.length-1||k===2&&page.blocks.length>=9);
   tools[3].title=ok&&page.blocks[i].hidden?'Megjelenítés':'Elrejtés';
   tools[3].setAttribute('aria-label',tools[3].title);

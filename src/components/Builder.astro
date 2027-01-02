@@ -32,7 +32,7 @@ import Media from './Media.astro';
   </dialog>
   <div id="editor">
     <aside id="studioLayers">
-      <div class="studioHeading"><img src="/civis.svg" width="38" height="38" alt=""/><div>Cívis<small>PROFESSIONAL 4.0</small></div><button type="button" class="dockClose" aria-label="Bezárás"><Icon name="X"/></button></div>
+      <div class="studioHeading"><img src="/civis.svg" width="38" height="38" alt=""/><div>Cívis<small>PROFESSIONAL 4.1</small></div><button type="button" class="dockClose" aria-label="Bezárás"><Icon name="X"/></button></div>
       <div id="studioPage">        <label>Oldalak és tudástár<select id="pageChoice"></select></label>
         <div class="pageActions"><button type="button" class="outline" id="plusPage">+ Aloldal</button><button type="button" class="outline" id="plusPost">+ Cikk</button></div>
 <small id="studioSize"></small></div>
@@ -43,6 +43,7 @@ import Media from './Media.astro';
       <div class="studioLabel">Képtár</div><div id="layerPhotos"></div>
       <button type="button" id="layerMedia">Médiatár megnyitása</button>
       <a id="bookDesk" target="_blank" rel="noopener">Foglalási központ ↗</a>
+      <button type="button" id="saveSection41" hidden>Mentés saját sablonként</button>
       <button id="layerLibrary" type="button">Saját szakaszok</button>
       <button id="layerTemplates" type="button">Sablonközpont</button>
       <button id="layerWizard" type="button">Projektindító</button>
@@ -221,7 +222,7 @@ import Media from './Media.astro';
           <label>Igazítás<select id="mobileAlign"><option value="">Örökölt</option><option value="left">Balra</option><option value="center">Középre</option><option value="right">Jobbra</option></select></label>
          </div><button class="mainBtn" id="pieceSettings">Alkalmazás és mobilnézet</button>
         </section>
-        <section><h3>Felhőkönyvtár</h3><p>A mentett szakaszt bármelyik projektben felhasználhatod. A képek és a szövegek átkerülnek, az egyedi célhivatkozások kimaradnak.</p>
+        <section><h3>Felhőkönyvtár</h3><p>A mentett szakaszt bármelyik projektben felhasználhatod. A képek, szövegek és stílusok megmaradnak. Az egyedi gombfeliratot és a célhivatkozást az új projektben add meg.</p>
           <label>Mentés ezen a néven<input id="pieceName" maxlength="90"/></label>
           <button class="outline" id="pieceSave">Mentés a könyvtárba</button>
           <p role="status" id="sectionMsg"></p><div id="pieces"></div>

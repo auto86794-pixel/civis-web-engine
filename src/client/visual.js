@@ -59,7 +59,7 @@ export function orderPanel(root,page,refresh){
   root.append(panel);
 }
 export function formatPanel(box,page,i,refresh){
-  const b=page.blocks[i],panel=node('details','','blockFormat');
+  const b=page.blocks[i];
   const copy=action('Másolás',()=>{arrange(page,i,i,true);refresh()});
   copy.disabled=page.blocks.length>=9;
   const title=box.querySelectorAll('input')[page.theme?1:0];
@@ -68,19 +68,12 @@ export function formatPanel(box,page,i,refresh){
     row.title=(i+1)+'. '+(b.title||'Névtelen blokk');row.firstChild.textContent=row.title;
   });
   if(b.hidden)box.querySelector('legend').append(' · rejtett');
-  panel.append(node('summary','Háttér és tipográfia'));
+
   const detail=node('details','','composition'),controls=node('div');
   detail.append(node('summary','Vizuális beállítások'),controls);
   compositionEditor(controls,b);
   box.append(detail);
-  const label=node('label','Háttérszín'),color=node('input');
-  color.type='color';color.value=b.background||'#ffffff';
-  color.oninput=()=>{b.background=color.value};
-  label.append(color);panel.append(label);
-  choice(panel,b,'size','Szövegméret',[14,16,18,20,22].map(n=>[n,n+' px']));
-  choice(panel,b,'space','Belső térköz',[12,20,30,40,52].map(n=>[n,n+' px']));
-  panel.append(action('Sablonértékek visszaállítása',()=>{for(const key of ['background','size','space'])delete b[key];refresh()}));
-  box.append(panel,copy);
+  box.append(copy);
 }
 
 // Editing is bound only inside the administrator's iframe after it loads.

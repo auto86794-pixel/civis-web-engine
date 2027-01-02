@@ -1,5 +1,5 @@
 const align=['left','center','right'];
-const allowed={align,order:['first','last'],zoom:[100,200],x:[0,100],y:[0,100],shade:[0,90]};
+const allowed={buttonStyle:['solid','outline'],radius:[0,48],vertical:[0,120],align,order:['first','last'],zoom:[100,200],x:[0,100],y:[0,100],shade:[0,90]};
 const valid=(key,v)=>{
  const a=allowed[key];
  return Array.isArray(a)&&(typeof a[0]==='string'?a.includes(v):Number.isInteger(v)&&v>=a[0]&&v<=a[1]);
@@ -10,7 +10,7 @@ export function compositionData(source,target,hero=false){
   const result={};
   for(const [k,v] of Object.entries(obj)){
    if(k==='phone'&&!mobile)result.phone=read(v,true);
-   else if(hero&&k==='background'&&typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v))result[k]=v;
+   else if((k==='buttonColor'||(hero||mobile)&&k==='background')&&typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v))result[k]=v;
    else if(valid(k,v)&&(hero||k!=='shade'&&!(mobile&&k==='align')))result[k]=v;
    else throw Error('Ellenőrizd a képkivágást és az igazítást.');
   }
@@ -33,6 +33,19 @@ function text(sel,a){
  const axis=a==='left'?'flex-start':a==='right'?'flex-end':'center';
  const margin=a==='left'?'0 auto':a==='right'?'auto 0':'auto';
  return sel+'{text-align:'+a+'}'+sel+' p{margin-inline:'+margin+'}'+sel+' small{justify-content:'+axis+'}';
+}
+function finish(sel,v,contrast,hero=false){
+ let css='';
+ if(v.vertical!==undefined)css+=(hero?'.hero.hero.hero.hero .wrap':sel)+'{padding-block:'+v.vertical+'px}';
+ if(!hero&&v.background)css+=sel+'{background:'+v.background+';color:'+contrast(v.background)+'}'+sel+' small{color:inherit}';
+ const button=sel+' .cta';
+ if(v.buttonStyle||v.buttonColor){
+  const color=v.buttonColor;
+  const outline=v.buttonStyle==='outline';
+  css+=button+'{text-shadow:none;'+(outline?'background:transparent;color:'+(color||'inherit')+';border:2px solid currentColor':'background:'+(color||'var(--accent)')+';color:'+(color?contrast(color):'var(--onAccent)')+';border:0')+'}';
+ }
+ if(v.radius!==undefined)css+=button+'{border-radius:'+v.radius+'px}';
+ return css;
 }
 export function compositionCSS(s,contrast){
  let css='',mobile='';
@@ -59,7 +72,7 @@ export function compositionCSS(s,contrast){
     const shade=(o.shade??62)/100;
     out+='.hero.cover.cover .wrap{display:flex;flex-direction:row;align-items:center;padding-block:clamp(44px,6vw,80px)}.hero.cover.cover .wrap>div{max-width:min(100%,680px);color:white;text-shadow:0 1px 5px #0006}.hero.cover .wrap .cta{text-shadow:none}.hero.cover .wrap small{color:white}.hero.cover .wrap>.photo{position:absolute;inset:0;width:100%;height:100%;margin:0}.hero.cover.cover:after{display:block;background:rgba(3,14,24,'+shade+')}';
    }
-   return out;
+   return out+finish('.hero.hero .wrap',o,contrast,true);
   }
   css+=hero(v,false);
   mobile+=hero({...v,...v.phone},true);
@@ -71,6 +84,8 @@ export function compositionCSS(s,contrast){
   function alignBlock(a){
    return text(sel,a)+sel+' .piece{text-align:'+a+';align-items:'+(a==='left'?'flex-start':a==='right'?'flex-end':'center')+'}'+sel+'>:is(p,h2,small){width:100%}'+sel+'>:is(.cta,.serviceIcon){align-self:'+(a==='left'?'flex-start':a==='right'?'flex-end':'center')+'}';
   }
+  css+=finish(sel,o,contrast);
+  if(o.phone)mobile+=finish(sel,{...o,...o.phone},contrast);
   if(o.align)css+=alignBlock(o.align);
   if(b.mobileAlign)mobile+=alignBlock(b.mobileAlign);
   if(!b.image)return;
