@@ -1,4 +1,16 @@
-# Cívis Web Engine 4.1.0 Professional
+# Cívis Web Engine 4.2.0 Professional
+
+## Fejléc és lábléc 4.2
+
+A 4.1.0-ról frissítve nincs szükség új SQL-re vagy környezeti változóra.
+
+A szerkesztő bal oldalán válaszd a Fejléc és menü vagy a Lábléc és kapcsolat sort. A három korábbi elrendezés mellett hat új fejléc és hat új lábléc áll rendelkezésre. A rögzítést az áttetsző üveg fejléccel együtt is használhatod. A hamburger menüt a Mobil nézetben ellenőrizd.
+
+A Menüszerkezet alatt átírhatod a menüpontokat és a nyilakkal rendezheted az azonos szintű elemeket. Kétszintű menühöz hozz létre legalább két aloldalt, majd az egyiknél a Főmenü helyett válaszd a másik oldal nevét. Szülőoldalt csak az alá tartozó oldalak áthelyezése után tehetsz másik menüpont alá. Egyoldalas tervnél a menüpontok átrendezése a szakaszokat is mozgatja.
+
+A kiemelt foglalási gomb az aktuális projekt Foglalási központjára mutat. A foglalási gomb bekapcsolása önmagában nem engedélyezi a nyilvános fogadást. Ellenőrizd a szabad időpontokat és a fogadást a központban. Az előnézetben a külső hivatkozások inaktívak. A láblécben az elérhetőségeket, a jogi HTTPS-címeket és a Közösségi média alatt a profilok linkjeit töltheted ki.
+
+A Saját fejlécek és a Saját láblécek alatt adj nevet a sablonnak. A Sablon mentése után kattints a Terv mentése gombra. Egy tervben összesen 24 ilyen sablont tárolhatsz. Másik aktív projektben a listából válassz sablont, majd kattints az Alkalmazás gombra. A sablon az elrendezést és a megjelenítési beállításokat viszi át. A célnál megmarad a paletta, a logó, a menüszerkezet, a foglalási cím és a kapcsolati adatok. A törlés a korábban alkalmazott másolatokat érintetlenül hagyja.
 
 ## Vizuális szerkesztés 4.1
 
@@ -164,7 +176,7 @@ Sikeres ellenőrzés után
 
 ```cmd
 git add README.md package.json package-lock.json .env.example vercel.json api public scripts server sql src tests
-git commit -m "Civis Web Engine 4.1.0 - Professional Studio"
+git commit -m "Civis Web Engine 4.2.0 - Professional Studio"
 git push origin main
 ```
 

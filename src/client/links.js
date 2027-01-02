@@ -1,3 +1,4 @@
+import {socialIcon} from './edges.js';
 import {routes,routeOk} from './pages.js';
 function localPage(url,s){
   return routes(s).find(p=>(routeOk(p.slug)||p.slug==='tudastar')&&url===p.slug+'.html');
@@ -82,13 +83,18 @@ export function anchor(s,url,label,css,preview,esc){
   return '<a class="'+css+'" '+attr+'>'+esc(label)+'</a>';
 }
 export function footer(s,preview,esc,topics=''){
-  const links=group=>Object.entries(group).filter(([k])=>s[k]?.trim()).map(([k,label])=>anchor(s,s[k],label,'footLink',preview,esc)).join('');
+  const links=group=>Object.entries(group).filter(([k])=>s[k]?.trim()).map(([k,label])=>{
+    const link=anchor(s,s[k],label,'footLink',preview,esc);
+    return group===socials&&['icons','both'].includes(s.look?.socialMode)?link.replace('>'+label+'<','>'+socialIcon(k)+'<span class="platform">'+label+'</span><'):link;
+  }).join('');
   const social=links(socials),info=links(legal);
   const phone=validPhone(s.phone||'')?anchor(s,'tel:'+s.phone.replace(/[^+\d]/g,''),s.phone,'reach',preview,esc):'';
   const email=s.email?anchor(s,'mailto:'+s.email,s.email,'reach',preview,esc):'';
-  return `<footer id="contact"><div class="wrap foot">
+  const directory=s.look?.footer==='directory',signature=s.look?.footer==='signature';
+  const map=directory?'<div class="footMap"><strong>Oldaltérkép</strong><a data-route="" href="index.html">Főoldal</a>'+routes(s).filter(p=>p.kind!=='post').map(p=>anchor(s,p.slug+'.html',p.menu,'footLink',preview,esc)).join('')+(routes(s).length?'':s.blocks.map((b,i)=>b.hidden?'':'<a href="#b'+i+'">'+esc(b.menu)+'</a>').join(''))+'</div>':'';
+  return `<footer id="contact"><div class="wrap foot">${signature?'<div class="signature">'+esc(s.brand)+'</div>':''}
     <div><h2>${esc(s.contact)}</h2><p>${esc(s.message)}</p>${email}${phone}${s.address?`<p>${esc(s.address)}</p>`:''}</div>
-    <div class="footSide">${topics}${s.footnote?`<p>${esc(s.footnote)}</p>`:''}${social?`<div class="social">${social}</div>`:''}</div>
+    ${map}<div class="footSide">${topics}${s.footnote?`<p>${esc(s.footnote)}</p>`:''}${social?`<div class="social">${social}</div>`:''}</div>
     <div class="endline">${s.copyright?`<span>${esc(s.copyright)}</span>`:''}${info}<a href="#top">↑ Vissza</a></div>
   </div></footer>`;
 }

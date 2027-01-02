@@ -160,3 +160,15 @@
 #design .composeFields strong{display:block;color:#ffdc9e;border-top:1px solid #ffffff36;padding-top:14px;margin-top:16px}
 
 #design .color41 button:hover{background:#386c5a}
+#design .preset42 details,#design .navRow42{margin:14px 0;padding:12px;background:#17443a;border:1px solid #ffffff26;border-radius:12px}
+#design .preset42 summary{color:#ffe0a6}
+#design :is(.preset42,.navRow42) button{padding:9px 10px;border:1px solid #ffffff40;border-radius:8px;color:white;background:#295749;font-size:12px}
+#design .preset42 button{margin:8px 6px 6px 0}
+#design .preset42 button:first-of-type{background:#ffdfaa;color:#113e32}
+#design .preset42 :is(small,input,select){display:block;width:100%;margin-top:10px}
+#design .navRow42{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:8px}
+#design .navRow42 :is(select,small){grid-column:1/-1}
+#design .navRow42.sub42{margin-left:16px;border-left:2px solid #efd197}
+#design .navRow42 :is(input,select){margin:0;min-width:0;width:100%}
+#studioInspector #design :is(#header42,#studioContact) small{color:#d8e6db;line-height:1.55}
+#studioInspector #design :is(#header42,#studioContact) select option{background:#123d34;color:white}

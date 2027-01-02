@@ -1,3 +1,4 @@
+import {edgeCSS} from './edges.js';
 import {compositionCSS,cropped} from './composition.js';
 import {mark,premiumCSS,topicBox} from './premium.js';
 import {industryArt} from './industryArt.js';
@@ -44,6 +45,11 @@ export function files(s,seo,preview=false,route=''){
   const children=sub&&s.premium?list.filter(x=>x.parent===sub.slug):[];
   const more=children.length?'<div class="wrap childLinks">'+children.map(x=>anchor(s,x.slug+'.html',x.menu,'child',preview,esc)).join('')+'</div>':'';
   const navigation=pro&&list.length?navPages(s,route,esc,false):list.length?navPages(s,route,esc)+(sub?'':'<details class="submenu"><summary>Főoldali részek</summary><div>'+oldNav+'</div></details>'):oldNav;
+  const mode=s.look?.action||'base';
+  const bookingLink=book&&['booking','both'].includes(mode)?book.replace('class="cta bookNow"','class="consult reserve"'):'';
+  const contactLabel=mode==='base'&&pro?s.premium.label.trim()||s.contact:s.contact;
+  const contactLink='<a '+(pro||mode==='contact'||mode==='booking'&&!bookingLink?'class="consult" ':'')+'href="#contact">'+esc(contactLabel)+'</a>';
+  const buttons=(bookingLink&&mode==='booking'?'<a href="#contact">'+esc(s.contact)+'</a>':contactLink)+bookingLink;
   const css=`*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding:22px}body{margin:0;color:${s.ink};background:${a?'#fff':s.paper};font:16px/1.6 Arial,sans-serif;overflow-wrap:anywhere}
   header,footer{background:${s.ink};color:${contrast(s.ink)}}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
   .wrap{width:min(1120px,88%);margin:auto}nav,footer .wrap,.links,.brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -78,12 +84,13 @@ export function files(s,seo,preview=false,route=''){
   ${premiumCSS(s,contrast)}
   ${mobileCSS(s)}
   ${compositionCSS(s,contrast)}
+  ${edgeCSS(s,contrast)}
   ${s.booking?'.foot .bookNow{margin:0 0 24px;text-decoration:none}.hero .bookNow{margin-inline-start:10px}':''}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`;
   const root=info(s,seo);
   const title=sub?(sub.seoTitle||sub.title):root.title,desc=sub?(sub.description||sub.intro):root.desc,live=root.live&&(!sub||sub.indexable);
   const html=`<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="${!preview&&live?'index,follow':'noindex,nofollow'}">${preview?'':metadata(s,seo,esc,sub)}${preview&&hasWebfont(s)?'<link rel="stylesheet" href="/manrope/type.css">':''}<link rel="stylesheet" href="style.css"></head><body id="top">
-  <header><nav class="wrap"><a class="brand" ${sub?'data-route="" href="index.html"':'href="#top"'}>${s.logo?'<img alt="" src="'+esc(s.logo)+'">':pro?mark:''}${esc(s.brand||'Márkanév')}</a>${s.look?.mobile===false?'':'<button type="button" class="menuButton" aria-controls="primaryLinks" aria-expanded="false">Menü</button>'}<div class="links" id="primaryLinks">${navigation}<a ${pro?'class="consult" ':''}href="#contact">${esc(pro?s.premium.label.trim()||s.contact:s.contact)}</a></div></nav></header>
+  <header><nav class="wrap"><a class="brand" ${sub?'data-route="" href="index.html"':'href="#top"'}>${s.logo?'<img alt="" src="'+esc(s.logo)+'">':pro?mark:''}${esc(s.brand||'Márkanév')}</a>${s.look?.mobile===false?'':'<button type="button" class="menuButton" aria-controls="primaryLinks" aria-expanded="false">Menü</button>'}<div class="links" id="primaryLinks">${navigation}${buttons}</div></nav></header>
   ${sub?pageView(s,sub,list,content,esc,attrs):`<div class="hero ${layout}${s.heroCenter?' centered':''}"><div class="wrap"><div><small>${esc(s.label)}</small><h1>${esc(s.title)}</h1><p>${esc(s.intro)}</p>${anchor(s,s.buttonUrl?.trim()||(first<0?'#contact':'#b'+first),s.button,'cta',preview,esc)}${book}</div>${picture}</div></div>
   <main class="wrap" ${attrs}>${content.blocks}</main>${content.album}${extra.body}`}
   ${more}${footer(s,preview,esc,book+topicBox(s,sub,preview,esc))}${preview?'':'<script src="site.js"></script>'}</body></html>`;

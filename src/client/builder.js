@@ -1,3 +1,4 @@
+import {edgeEditor} from './edgeEditor.js';
 import {designer,designerCSS} from './designer.js';
 import {compositionEditor} from './compositionEditor.js';
 import {premiumEditor} from './premiumEditor.js';
@@ -220,7 +221,9 @@ export function builder(save,notice,hydrate,manage,copied,request,vault){
     });
     $('addBlock').disabled=s.blocks.length>=9;
     premiumEditor(s,redraw);
+    $('optionsHeader').replaceChildren();$('optionsFooter').replaceChildren();
     identityEditor(s,projects,p.id,redraw);
+    edgeEditor(s,projects,p.id,redraw);
     kitDesk(s,route,redraw);
     mediaDesk(s,redraw,change,vault);
     layoutDesk.update(s,route);
@@ -263,7 +266,7 @@ export function builder(save,notice,hydrate,manage,copied,request,vault){
   }
   picker.onchange=()=>{if(warn())open(picker.value);else picker.value=p.id};
   form.oninput=e=>{
-    if(e.target.closest('#lookLibrary')||e.target.type==='file'||['approveSite','pageChoice'].includes(e.target.id))return;
+    if(e.target.closest('#lookLibrary,.preset42')||e.target.type==='file'||['approveSite','pageChoice'].includes(e.target.id))return;
     const k=e.target.name;
     if(k==='theme'){s.theme=e.target.value;Object.assign(s,themes[s.theme]);inputs()}
     else if(k)s[k]=e.target.value;

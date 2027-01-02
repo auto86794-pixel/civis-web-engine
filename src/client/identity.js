@@ -1,3 +1,4 @@
+import {heads,feet,groups} from './edges.js';
 import {fontCSS} from './manrope.js';
 export const palettes=[
  ['Balaton','#12364b','#72dfdc','#eff8fa'],
@@ -12,8 +13,11 @@ export const choices={
  radius:['Sarkok',{base:'Sablon szerint',square:'Szögletes',soft:'Enyhén kerek',round:'Erősen kerek'}],
  shadow:['Árnyék',{base:'Sablon szerint',none:'Nincs',soft:'Finom',deep:'Határozott'}],
  button:['Gombok',{base:'Sablon szerint',pill:'Kapszula',outline:'Körvonalas',solid:'Szögletes',lift:'Kiemelt'}],
- header:['Fejléc',{base:'Klasszikus',light:'Világos',center:'Középre zárt'}],
- footer:['Lábléc',{base:'Két hasáb',light:'Világos',center:'Középre zárt'}]
+ header:['Fejléc',{base:'Klasszikus',light:'Világos',center:'Középre zárt',...heads}],
+ footer:['Lábléc',{base:'Két hasáb',light:'Világos',center:'Középre zárt',...feet}],
+ mobileSkin:['Mobilmenü',{base:'Klasszikus',pill:'Színes kapszula',card:'Kártyás menü'}],
+ action:['Kiemelt gomb',{base:'Sablon szerint',contact:'Kapcsolat',booking:'Időpontfoglalás',both:'Kapcsolat és foglalás'}],
+ socialMode:['Közösségi profilok',{base:'Szöveges',icons:'Ikonok',both:'Ikonok felirattal'}]
 };
 export const defaults=()=>({...Object.fromEntries(Object.keys(choices).map(k=>[k,'base'])),sticky:false,mobile:true});
 export function appearance(input){
@@ -37,7 +41,16 @@ export function applyStyle(target,item){
  const {name,...style}=snapshot(item,item.name);
  Object.assign(target,style);
 }
+export function edgePreset(kind,name,look){
+ if(!Object.hasOwn(groups,kind)||typeof name!=='string'||!name.trim()||name.length>60||/[\x00-\x1f]/.test(name))throw Error('Adj a sablonnak 1–60 karakteres nevet.');
+ const clean=appearance(look);
+ return {kind,name:name.trim(),look:Object.fromEntries(groups[kind].map(k=>[k,clean[k]]))};
+}
 export function identityData(s,out){
+ if(s.edges!==undefined){
+  if(!Array.isArray(s.edges)||s.edges.length>24)throw Error('Legfeljebb 24 fejléc- és láblécsablon menthető egy tervben.');
+  out.edges=s.edges.map(x=>edgePreset(x?.kind,x?.name,x?.look));
+ }
  if(s.look!==undefined)out.look=appearance(s.look);
  if(s.styles!==undefined){
   if(!Array.isArray(s.styles)||s.styles.length>12)throw Error('Tervenként legfeljebb 12 arculat menthető.');

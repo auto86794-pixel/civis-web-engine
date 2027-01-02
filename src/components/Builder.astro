@@ -32,7 +32,7 @@ import Media from './Media.astro';
   </dialog>
   <div id="editor">
     <aside id="studioLayers">
-      <div class="studioHeading"><img src="/civis.svg" width="38" height="38" alt=""/><div>Cívis<small>PROFESSIONAL 4.1</small></div><button type="button" class="dockClose" aria-label="Bezárás"><Icon name="X"/></button></div>
+      <div class="studioHeading"><img src="/civis.svg" width="38" height="38" alt=""/><div>Cívis<small>PROFESSIONAL 4.2</small></div><button type="button" class="dockClose" aria-label="Bezárás"><Icon name="X"/></button></div>
       <div id="studioPage">        <label>Oldalak és tudástár<select id="pageChoice"></select></label>
         <div class="pageActions"><button type="button" class="outline" id="plusPage">+ Aloldal</button><button type="button" class="outline" id="plusPost">+ Cikk</button></div>
 <small id="studioSize"></small></div>
@@ -72,8 +72,13 @@ import Media from './Media.astro';
           <small>Legfeljebb 12 téma, soronként 70 karakter. Üresen kikapcsol. Szükséges a kapcsolati e-mail. A levél csak az exportban nyílik meg, küldés a látogató levelezőjéből.</small>
         </div>
       </details>
+      <details id="header42"><summary>Fejléc és menü</summary>
+        <div id="optionsHeader"></div><small id="bookHint42"></small>
+        <div id="presetsHeader" class="preset42"></div>
+        <h3>Menüszerkezet</h3><div id="nav42"></div>
+      </details>
       <details id="identityPanel">
-        <summary>Arculat és navigáció</summary>
+        <summary>Arculat</summary>
         <small>Színpaletták</small>
         <div id="paletteGrid"></div>
         <div id="lookOptions"></div>
@@ -146,7 +151,7 @@ import Media from './Media.astro';
         <div id="galleryList"></div>
       </details>
       </div>
-      <details id="studioContact"><summary>Kapcsolat és lábléc</summary>
+      <details id="studioContact"><summary>Lábléc és kapcsolat</summary><div id="optionsFooter"></div><div id="presetsFooter" class="preset42"></div>
         <label>Menüpont és cím<input name="contact" maxlength="50" required/></label>
         <label>Szöveg<textarea name="message" maxlength="600"></textarea></label>
         <label>Nyilvános e-mail<input name="email" type="email" maxlength="200"/></label>

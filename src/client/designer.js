@@ -25,7 +25,7 @@ export function designer(redraw){
  }
  function where(key){
   if(typeof key==='number')return '#b'+key;
-  return {hero:route?'.chapter':'.hero',gallery:'#galeria',contact:'#contact',brand:'header'}[key];
+  return {hero:route?'.chapter':'.hero',gallery:'#galeria',contact:'#contact',head:'header',brand:'header'}[key];
  }
  function highlight(scroll=false){
   const d=doc();if(!d)return;
@@ -33,8 +33,8 @@ export function designer(redraw){
   const el=d.querySelector(where(selected));if(!el)return;
   el.classList.add('current40');
   if(scroll){
-   if(selected==='hero'||selected==='brand')d.defaultView.scrollTo(0,0);
-   else el.scrollIntoView({block:'start'});
+   if(selected==='hero'||selected==='head'||selected==='brand')d.defaultView.scrollTo(0,0);
+   else el.scrollIntoView({block:'start',behavior:selected==='contact'?'instant':'auto'});
   }
  }
  function fields(i){
@@ -44,11 +44,11 @@ export function designer(redraw){
   mode=modeIndex;
   form.querySelectorAll('.branch40,.target40').forEach(el=>el.classList.remove('branch40','target40'));
   form.classList.remove('branch40','tune40');
-  let target=typeof selected==='number'?fields(selected):selected==='hero'?(route?$('pageFields'):$('studioHero')):selected==='gallery'?$('galleryPanel'):selected==='contact'?$('studioContact'):$('identityPanel');
+  let target=typeof selected==='number'?fields(selected):selected==='hero'?(route?$('pageFields'):$('studioHero')):selected==='gallery'?$('galleryPanel'):selected==='head'?$('header42'):selected==='contact'?$('studioContact'):$('identityPanel');
   if(mode===1){
    if(selected==='hero'&&!route)target=$('studioHero').querySelector('.composition');
    else if(typeof selected==='number'){form.classList.add('tune40');target?.querySelectorAll(':scope>details').forEach(e=>e.open=true)}
-   else target=$('identityPanel');
+   else if(!['head','contact'].includes(selected))target=$('identityPanel');
   }
   if(mode!==2&&target){
    target.classList.add('target40');
@@ -109,12 +109,13 @@ export function designer(redraw){
   else if(typeof selected==='number'&&!next?.blocks[selected])selected='hero';
   site=s;page=next;route=path;previousCount=page?.blocks.length||0;
   tree.replaceChildren();
+  row('head','Fejléc és menü');
   if(page){
    row('hero',route?'Aloldal adatai':'Nyitóképernyő');
    page.blocks.forEach((b,i)=>row(i,name(b,i),b.hidden));
    if(!route)row('gallery','Galéria');
   }
-  row('contact','Kapcsolat');row('brand','Arculat');
+  row('contact','Lábléc és kapcsolat');row('brand','Arculat');
   $('layerAdd').disabled=!page;$('layerLibrary').disabled=!page;
   const photos=$('layerPhotos');photos.replaceChildren();
   for(const a of catalog(s).slice(0,4)){
@@ -126,13 +127,13 @@ export function designer(redraw){
  function bind(d){
   if(!d)return;
   $('studioSize').textContent=$('pageSize').textContent;
-  highlight(scrollNext);scrollNext=false;
+  highlight(scrollNext||selected==='contact');scrollNext=false;
   d.addEventListener('click',e=>{
    if($('editPreview').checked||e.target.closest('a,button,summary,form'))return;
    const section=e.target.closest('article[id^=b],.hero,.chapter,.album,footer,header');
    if(!section)return;
    const id=section.id;
-   const k=/^b\d+$/.test(id)?Number(id.slice(1)):id==='galeria'?'gallery':section.matches('footer')?'contact':section.matches('header')||!page?'brand':'hero';
+   const k=/^b\d+$/.test(id)?Number(id.slice(1)):id==='galeria'?'gallery':section.matches('footer')?'contact':section.matches('header')?'head':!page?'brand':'hero';
    if(k!==selected||mode!==0)choose(k);
   });
   if(!page)return;
