@@ -50,6 +50,7 @@ export function moveLinks(site,previous){
     return i<0?'':'#b'+i;
   };
   if(site.buttonUrl)site.buttonUrl=next(site.buttonUrl);
+  if(site.opening?.destination)site.opening.destination=next(site.opening.destination);
   for(const b of site.blocks)if(b.url)b.url=next(b.url);
 }
 export function destinations(site){

@@ -1,4 +1,18 @@
-# Cívis Web Engine 4.2.0 Professional
+# Cívis Web Engine 4.3.0 Professional
+
+## Nyitóképernyő 4.3
+
+A 4.2.0-ról frissítve nincs szükség új SQL-re vagy környezeti változóra. A vercel.json frissítése szükséges a videós előnézethez.
+
+Az Építőben válaszd a Nyitóképernyő sort, majd a Tartalom fület. A Nyitóképernyő stílusa listában az eredeti elrendezés mellett nyolc képes változat található. A képes stílushoz tölts fel nyitóképet, vagy válassz a médiatárból. Az Alapelrendezés kézi módosítása visszakapcsolja az eredeti stílust. A megadott magasság minimum, így a hosszabb szöveg is kifér. A képfedés a teljes háttérnél érvényes. Sötétítését a Vizuális beállítások alatt módosíthatod.
+
+A második gombhoz töltsd ki a feliratot és a célt is. A #contact a kapcsolati részhez visz. A külső hivatkozásokat az exportált oldalon teszteld. A foglalási gomb külön marad.
+
+A Képváltás, mobilkép és videó panelen a nyitóképhez legfeljebb három további fotót adhatsz. A váltás 3, 5, 8 vagy 12 másodperces lehet. Kézi léptetéskor megáll az automatikus váltás. A Lejátszás gombbal újraindíthatod. A csökkentett mozgást kérő látogatóknál a lejátszás kézi indítású.
+
+A videóhoz válassz rövid, lehetőleg hang nélküli MP4 vagy WebM fájlt, legfeljebb 1,4 MB méretben. A lejátszás néma, de az eredeti fájl hangsávja megmarad a letölthető fájlban. Ellenőrizd a böngésző támogatását. A videó helyén indulásig vagy lejátszási hiba esetén a nyitókép látható. A külön mobilkép 700 px szélességig kiváltja a diavetítést és a videót.
+
+A teljes mentett terv kerete 3 MB. A kikapcsolt képek és videók a tervben megmaradnak, az exportba csak a használt változat kerül. A hely felszabadításához töröld a felesleges médiát a panelen. Saját nyitósablonból tervenként 12 menthető. A sablon a stílust, a magasságot, az időzítést és a vizuális beállításokat őrzi. Másik projektben az ottani szövegeket, képeket, videót, lejátszási módot és célhivatkozásokat használja. Sablonmentés után mentsd a tervet is.
 
 ## Fejléc és lábléc 4.2
 
@@ -176,7 +190,7 @@ Sikeres ellenőrzés után
 
 ```cmd
 git add README.md package.json package-lock.json .env.example vercel.json api public scripts server sql src tests
-git commit -m "Civis Web Engine 4.2.0 - Professional Studio"
+git commit -m "Civis Web Engine 4.3.0 - Professional Studio"
 git push origin main
 ```
 

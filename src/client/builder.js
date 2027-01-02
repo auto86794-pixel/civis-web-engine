@@ -1,3 +1,4 @@
+import {openingEditor,uploadOpening} from './openingEditor.js';
 import {edgeEditor} from './edgeEditor.js';
 import {designer,designerCSS} from './designer.js';
 import {compositionEditor} from './compositionEditor.js';
@@ -118,6 +119,16 @@ export function builder(save,notice,hydrate,manage,copied,request,vault){
   $('galleryUpload').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';upload(files)};
   const redraw=()=>{inputs();change()};
   const layoutDesk=designer(redraw);
+  async function addOpening(key,files){
+    if(processing||!files.length)return;
+    const target=s;processing=true;$('editor').inert=true;picker.disabled=true;
+    $('assetMsg43').textContent='Feldolgozás…';
+    try{
+      await uploadOpening(target,key,files);
+      if(form.isConnected&&s===target){redraw();$('assetMsg43').textContent='Hozzáadva. A mentéshez mentsd a tervet.'}
+    }catch(err){if(form.isConnected)$('assetMsg43').textContent=err.message}
+    finally{processing=false;$('editor').inert=false;picker.disabled=false}
+  }
   function showPhoto(){
     compositionEditor($('heroCompose'),s,true);
     const exists=!!s.photo;
@@ -146,7 +157,7 @@ export function builder(save,notice,hydrate,manage,copied,request,vault){
       if(form.isConnected)$('imageInfo').textContent=error instanceof DOMException?'Nem olvasható kép. Válassz másik fájlt.':error.message;
     }finally{processing=false;form.closest('#editor').inert=false;picker.disabled=false}
   };
-  $('removePhoto').onclick=()=>{Object.assign(s,defaults);inputs();change()};
+  $('removePhoto').onclick=()=>{Object.assign(s,defaults);if(s.opening)delete s.opening.variant;inputs();change()};
   const warn=()=>!processing&&!loading&&(!dirty||draft?.safe||confirm('Az utolsó módosítások mentése még nem igazolt. Biztosan kilépsz a szerkesztésből?'));
   function preview(){
     clearTimeout(timer);
@@ -224,6 +235,7 @@ export function builder(save,notice,hydrate,manage,copied,request,vault){
     $('optionsHeader').replaceChildren();$('optionsFooter').replaceChildren();
     identityEditor(s,projects,p.id,redraw);
     edgeEditor(s,projects,p.id,redraw);
+    $('assetMsg43').textContent='';openingEditor(s,projects,p.id,redraw,addOpening);
     kitDesk(s,route,redraw);
     mediaDesk(s,redraw,change,vault);
     layoutDesk.update(s,route);
@@ -266,14 +278,14 @@ export function builder(save,notice,hydrate,manage,copied,request,vault){
   }
   picker.onchange=()=>{if(warn())open(picker.value);else picker.value=p.id};
   form.oninput=e=>{
-    if(e.target.closest('#lookLibrary,.preset42')||e.target.type==='file'||['approveSite','pageChoice'].includes(e.target.id))return;
+    if(e.target.closest('#lookLibrary,.preset42,#presets43')||e.target.type==='file'||['approveSite','pageChoice'].includes(e.target.id))return;
     const k=e.target.name;
     if(k==='theme'){s.theme=e.target.value;Object.assign(s,themes[s.theme]);inputs()}
     else if(k)s[k]=e.target.value;
     if(['ink','accent','paper'].includes(k))for(const b of $('paletteGrid').children)b.setAttribute('aria-pressed','false');
     if(k==='font'){s.look.pair='base';$('look-pair').value='base'}
     if(k==='focus'){if(s.visual){delete s.visual.x;delete s.visual.y}showPhoto()}
-    if(k==='layout'){s.heroCenter=false;$('centerHero').checked=false;showPhoto()}
+    if(k==='layout'){if(s.opening)delete s.opening.variant;$('opening-variant').value='base';$('centerHero').checked=false;s.heroCenter=false;$('centerHero').checked=false;showPhoto()}
     change(e.target.matches('textarea,input:not([type=checkbox])')?e.target:null);
   };
   $('demo').onclick=()=>{

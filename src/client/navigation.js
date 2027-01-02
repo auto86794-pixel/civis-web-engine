@@ -1,4 +1,48 @@
 export function bindMenu(doc){
+ const controls=doc?.querySelector('.controls43');
+ if(controls){
+  const win=doc.defaultView,box=doc.querySelector('.media43'),img=box.querySelector('img'),video=box.querySelector('video');
+  const media=win.matchMedia('(max-width:700px)'),less=win.matchMedia('(prefers-reduced-motion: reduce)');
+  const toggle=controls.querySelector('.play43'),count=controls.querySelector('output');
+  const sources=[img.getAttribute('src'),...Array.from(controls.querySelectorAll('[data-slide]'),e=>e.dataset.slide)];
+  let index=0,paused=less.matches,timer,failed=false,stopped=false;
+  function show(n){
+   index=(n+sources.length)%sources.length;
+   img.src=sources[index];count.textContent=(index+1)+' / '+sources.length;
+   if(!less.matches)img.animate?.([{opacity:.55},{opacity:1}],{duration:420});
+  }
+  function sync(){
+   globalThis.clearInterval(timer);
+   const disabled=stopped||failed||(media.matches&&box.querySelector('source'));
+   controls.hidden=!!disabled;
+   const active=!disabled&&!paused&&!doc.hidden;
+   toggle.textContent=active?'Szünet':'Lejátszás';
+   if(video){
+    if(disabled)video.classList.remove('playing43');
+    if(!active){video.pause();return}
+    video.muted=true;
+    video.play().catch(e=>{if(e.name!=='AbortError'&&!stopped){paused=true;sync()}});
+   }else if(active)timer=globalThis.setInterval(()=>{
+    // The preview document never needs permission to execute its own scripts.
+    if(!doc.defaultView||doc.defaultView.document!==doc){globalThis.clearInterval(timer);return}
+    show(index+1);
+   },Number(controls.dataset.seconds)*1000);
+  }
+  if(video){
+   video.onplaying=()=>video.classList.add('playing43');
+   video.onerror=()=>{failed=true;sync()};
+  }else{
+   show(0);
+   const buttons=controls.querySelectorAll('button');
+   for(const i of [0,1])buttons[i].onclick=()=>{paused=true;sync();show(index+(i?1:-1))};
+  }
+  toggle.onclick=()=>{paused=!paused;sync()};
+  less.addEventListener('change',()=>{paused=less.matches;sync()});
+  media.addEventListener('change',sync);doc.addEventListener('visibilitychange',sync);
+  win.addEventListener('pagehide',()=>{stopped=true;sync()});
+  win.addEventListener('pageshow',()=>{stopped=false;sync()});
+  sync();
+ }
  const select=doc?.getElementById('mailTopic'),draft=doc?.getElementById('mailDraft');
  if(select&&draft?.hasAttribute('href')){
    const address=draft.getAttribute('href').split('?')[0];

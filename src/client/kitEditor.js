@@ -114,6 +114,7 @@ export function kitDesk(site,route,refresh){
       const card=tag('div','','kitCard'),foot=tag('div','','kitFoot');
       const btn=action(needsPhoto?'Fotó szükséges':hero?'Alkalmaz':'Beillesztés',()=>{
         if(hero){
+          if(site.opening)delete site.opening.variant;
           site.heroCenter=key==='center';
           site.layout=site.heroCenter?(site.photo?'split':'graphic'):key;
         }else{

@@ -27,7 +27,7 @@ function inspect(html){
  root.documentElement.innerHTML=html;
  return {
    ids:new Set([...root.querySelectorAll('[id]')].map(e=>e.id)),
-   links:[...root.querySelectorAll('a[href],img[src],script[src],link[rel=stylesheet],link[rel=icon]')].map(e=>e.getAttribute('href')??e.getAttribute('src')),
+   links:[...root.querySelectorAll('a[href],img[src],video[src],script[src],link[rel=stylesheet],link[rel=icon]')].map(e=>e.getAttribute('href')??e.getAttribute('src')),
    title:root.querySelector('title')?.textContent.trim(),
    desc:root.querySelector('meta[name=description]')?.content.trim(),
    index:root.querySelector('meta[name=robots]')?.content==='index,follow',

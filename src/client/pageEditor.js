@@ -53,6 +53,7 @@ export function pageEditor(site,selected,select,redraw,upload,library){
     if(value===current.slug)return;
     if(!routeOk(value)||list.some(p=>p.slug===value)){alert('Egyedi fájlnév szükséges, például rolunk vagy elso-cikk.');slug.value=current.slug;return}
     for(const p of list)if(p.parent===current.slug)p.parent=value;
+    if(site.opening?.destination===current.slug+'.html')site.opening.destination=value+'.html';
     if(site.buttonUrl===current.slug+'.html')site.buttonUrl=value+'.html';
     for(const b of site.blocks)if(b.url===current.slug+'.html')b.url=value+'.html';
     current.slug=value;update();

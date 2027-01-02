@@ -8,6 +8,11 @@ function mapImages(s,convert){
   const page=p=>({...p,blocks:p.blocks.map(b=>b.kit?{...b,kit:{...b.kit,items:b.kit.items.map(withImage)}}:withImage(b))});
   const out=page(s);
   if(s.photo)out.photo=convert(s.photo);
+  if(s.opening){
+    out.opening={...s.opening};
+    if(s.opening.mobile)out.opening.mobile=convert(s.opening.mobile);
+    if(s.opening.slides)out.opening.slides=s.opening.slides.map(convert);
+  }
   if(s.gallery)out.gallery=s.gallery.map(image);
   if(s.subpages)out.subpages=s.subpages.map(page);
   if(s.media)out.media=s.media.map(image);
@@ -59,6 +64,8 @@ export function catalog(s){
   }
   for(const item of s.media||[])add(item.src,item.name,item.alt,true);
   add(s.photo,'Nyitókép',s.alt);
+  add(s.opening?.mobile,'Mobil nyitókép',s.alt);
+  (s.opening?.slides||[]).forEach((src,i)=>add(src,'Nyitókép '+(i+2),s.alt));
   for(const [i,x] of (s.gallery||[]).entries())add(x.src,x.caption||'Galéria '+(i+1),x.alt);
   for(const page of [s,...s.subpages||[]])for(const b of page.blocks)if(b.image)add(b.image.src,b.title||'Blokkkép',b.image.alt);
   for(const page of [s,...s.subpages||[]])for(const b of page.blocks)for(const x of b.kit?.items||[])if(x.image)add(x.image.src,x.name,x.image.alt);

@@ -161,7 +161,7 @@ export function studio(request,refresh,shortcut){
    if(toggle.checked)el.tabIndex=0;
   }
   if(page.theme){
-   if(page.photo)swap(doc.querySelector('.hero.split .wrap,.hero.cover .wrap'),page,true);
+   if(page.photo)swap(doc.querySelector('.hero.split .wrap,.hero.cover'),page,true);
    page.gallery?.forEach((item,i)=>swap(doc.getElementById('kep-'+i),item));
    editable(doc.querySelector('.hero.split .photo'),page,true);
    const cover=doc.querySelector('.hero.cover .wrap');

@@ -1,3 +1,4 @@
+import {openingCSS,openingHTML,openingFiles} from './opening.js';
 import {edgeCSS} from './edges.js';
 import {compositionCSS,cropped} from './composition.js';
 import {mark,premiumCSS,topicBox} from './premium.js';
@@ -33,6 +34,7 @@ export function files(s,seo,preview=false,route=''){
   const layout=s.photo?s.layout:'graphic';
   let picture=layout==='graphic'?(industryArt(s.industry,s.catalogArt?s.theme:null)||art):`<img class="photo" fetchpriority="high" src="${preview?esc(s.photo):'images/nyitokep.jpg'}" alt="${layout==='split'?esc(s.alt):''}">`;
   if(layout!=='graphic'&&cropped(s.visual))picture='<span class="photo">'+picture.replace('class="photo"','class="framed"')+'</span>';
+  const opening=openingHTML(s,preview,esc,picture);
   const book=s.booking?`<a class="cta bookNow" ${preview?'aria-disabled="true"':'href="'+esc(s.booking)+'" target="_blank" rel="noopener noreferrer"'}>Időpontfoglalás</a>`:'';
   const extra=inquiries(s,preview,esc);
   const list=routes(s),sub=list.find(p=>p.slug===route);
@@ -85,19 +87,21 @@ export function files(s,seo,preview=false,route=''){
   ${mobileCSS(s)}
   ${compositionCSS(s,contrast)}
   ${edgeCSS(s,contrast)}
+  ${openingCSS(s)}
   ${s.booking?'.foot .bookNow{margin:0 0 24px;text-decoration:none}.hero .bookNow{margin-inline-start:10px}':''}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`;
   const root=info(s,seo);
   const title=sub?(sub.seoTitle||sub.title):root.title,desc=sub?(sub.description||sub.intro):root.desc,live=root.live&&(!sub||sub.indexable);
   const html=`<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="${!preview&&live?'index,follow':'noindex,nofollow'}">${preview?'':metadata(s,seo,esc,sub)}${preview&&hasWebfont(s)?'<link rel="stylesheet" href="/manrope/type.css">':''}<link rel="stylesheet" href="style.css"></head><body id="top">
   <header><nav class="wrap"><a class="brand" ${sub?'data-route="" href="index.html"':'href="#top"'}>${s.logo?'<img alt="" src="'+esc(s.logo)+'">':pro?mark:''}${esc(s.brand||'Márkanév')}</a>${s.look?.mobile===false?'':'<button type="button" class="menuButton" aria-controls="primaryLinks" aria-expanded="false">Menü</button>'}<div class="links" id="primaryLinks">${navigation}${buttons}</div></nav></header>
-  ${sub?pageView(s,sub,list,content,esc,attrs):`<div class="hero ${layout}${s.heroCenter?' centered':''}"><div class="wrap"><div><small>${esc(s.label)}</small><h1>${esc(s.title)}</h1><p>${esc(s.intro)}</p>${anchor(s,s.buttonUrl?.trim()||(first<0?'#contact':'#b'+first),s.button,'cta',preview,esc)}${book}</div>${picture}</div></div>
+  ${sub?pageView(s,sub,list,content,esc,attrs):`<div class="hero ${layout}${s.heroCenter?' centered':''}"><div class="wrap"><div><small>${esc(s.label)}</small><h1>${esc(s.title)}</h1><p>${esc(s.intro)}</p>${anchor(s,s.buttonUrl?.trim()||(first<0?'#contact':'#b'+first),s.button,'cta',preview,esc)}${opening.second}${book}</div>${opening.picture}</div>${opening.controls}</div>
   <main class="wrap" ${attrs}>${content.blocks}</main>${content.album}${extra.body}`}
   ${more}${footer(s,preview,esc,book+topicBox(s,sub,preview,esc))}${preview?'':'<script src="site.js"></script>'}</body></html>`;
   return {'index.html':html,'style.css':css,'site.js':"document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{document.querySelectorAll('nav a').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','location')});"+keys+';('+bindMenu.toString()+')(document);('+animateStats.toString()+')(document);'+(active(s).length?formClient:"")};
 }
 export function archive(s,seo){
   const data=Object.fromEntries(Object.entries(files(s,seo)).map(([k,v])=>[k,strToU8(v)]));
+  openingFiles(s,data);
   if(hasWebfont(s))data['Manrope-OFL.txt']=strToU8(fontLicense);
   if(s.photo&&s.layout&&s.layout!=='graphic'){
     data['images/nyitokep.jpg']=Uint8Array.from(atob(s.photo.split(',')[1]),x=>x.charCodeAt(0));

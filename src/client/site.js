@@ -1,3 +1,4 @@
+import {openingData} from './opening.js';
 import {compositionData} from './composition.js';
 import {premiumData} from './premium.js';
 import {artKeys} from './industryArt.js';
@@ -41,7 +42,7 @@ export function validate(s){
   layoutData(s,out);
   compositionData(s,out,true);
   premiumData(s,out);
-  identityData(s,out);
+  identityData(s,out);openingData(s,out);
   if(s.industry!==undefined){check(artKeys.includes(s.industry));out.industry=s.industry}
   if(s.catalogArt===true&&out.industry)out.catalogArt=true;
   if(s.heroCenter===true)out.heroCenter=true;

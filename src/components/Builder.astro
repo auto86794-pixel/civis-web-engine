@@ -32,7 +32,7 @@ import Media from './Media.astro';
   </dialog>
   <div id="editor">
     <aside id="studioLayers">
-      <div class="studioHeading"><img src="/civis.svg" width="38" height="38" alt=""/><div>Cívis<small>PROFESSIONAL 4.2</small></div><button type="button" class="dockClose" aria-label="Bezárás"><Icon name="X"/></button></div>
+      <div class="studioHeading"><img src="/civis.svg" width="38" height="38" alt=""/><div>Cívis<small>PROFESSIONAL 4.3</small></div><button type="button" class="dockClose" aria-label="Bezárás"><Icon name="X"/></button></div>
       <div id="studioPage">        <label>Oldalak és tudástár<select id="pageChoice"></select></label>
         <div class="pageActions"><button type="button" class="outline" id="plusPage">+ Aloldal</button><button type="button" class="outline" id="plusPost">+ Cikk</button></div>
 <small id="studioSize"></small></div>
@@ -113,7 +113,10 @@ import Media from './Media.astro';
       </section>
       <div id="homeFields">
       <details open id="studioHero"><summary>Nyitóképernyő</summary>
-        <label>Elrendezés<select name="layout">
+        <div id="opening43"></div>
+        <details id="motion43"><summary>Képváltás, mobilkép és videó</summary><div id="assets43"></div><small id="assetMsg43" role="status"></small></details>
+        <details id="saved43"><summary>Saját nyitósablonok</summary><div id="presets43"></div><small id="presetMsg43" role="status"></small></details>
+        <label>Alapelrendezés<select name="layout">
           <option value="graphic">A · Grafika</option>
           <option value="split">B · Kép a szöveg mellett</option>
           <option value="cover">C · Teljes háttérkép</option>
@@ -136,6 +139,8 @@ import Media from './Media.astro';
         <label>Bevezető<textarea name="intro" rows="4" maxlength="1200"></textarea></label>
         <label>Gombfelirat<input name="button" maxlength="60" required/></label>
         <label>Gomb célja<input name="buttonUrl" list="destinations" maxlength="600" placeholder="Alapértelmezés · első blokk"/></label>
+        <label>Második gomb felirata<input id="open-second" placeholder="Például Ajánlatot kérek"/></label>
+        <label>Második gomb célja<input id="open-destination" list="destinations" placeholder="#contact"/></label>
         <datalist id="destinations"></datalist>
         <small>Válassz szakaszt, vagy írj be https://, tel: vagy mailto: kezdetű címet. A külső linkek az exportban működnek.</small>
       </details>
