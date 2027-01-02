@@ -9,7 +9,7 @@ function button(text,fn,disabled=false){
 }
 function field(root,item,key,title,max,multi=false,after){
   const label=tag('label',title),el=tag(multi?'textarea':'input');
-  el.maxLength=max;el.value=item[key];if(multi)el.rows=4;
+  el.dataset.pageField=key;el.maxLength=max;el.value=item[key];if(multi)el.rows=4;
   el.oninput=()=>{item[key]=el.value;after?.(el)};
   label.append(el);root.append(label);return el;
 }

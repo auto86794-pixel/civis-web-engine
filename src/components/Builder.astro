@@ -1,12 +1,14 @@
 ---
+import Icon from './Icon.astro';
 import Delivery from './Delivery.astro';
 import Media from './Media.astro';
 ---
 <section id="builderPanel" hidden>
-  <div class="buildBar box">
+  <div class="buildBar box" id="studioBar">
+    <button class="iconBtn" id="studioHome" data-nav="overview" title="Projektműhely" aria-label="Projektműhely"><Icon name="LayoutDashboard"/></button>
     <select id="chooseSite" aria-label="Projekt"></select>
-    <a class="outline" id="bookDesk" target="_blank" rel="noopener">Foglalási központ</a>
-    <button id="versionsBtn" type="button" class="outline">Változatok és ügyfélbemutató</button>
+    
+    <button id="versionsBtn" type="button" class="outline">Ügyfélbemutató</button>
     <span id="draft"  role="status"></span>
     <button class="mainBtn" form="design" type="submit">Terv mentése</button>
     <button class="outline" id="downloadSite" form="design" type="submit" title="Az aktuális szerkesztett terv, ügyféljóváhagyás ellenőrzése nélkül">Kézi ZIP</button>
@@ -29,6 +31,26 @@ import Media from './Media.astro';
     <p id="kitInfo"></p><div id="kitGrid"></div>
   </dialog>
   <div id="editor">
+    <aside id="studioLayers">
+      <div class="studioHeading"><img src="/civis.svg" width="38" height="38" alt=""/><div>Cívis<small>PROFESSIONAL 4.0</small></div><button type="button" class="dockClose" aria-label="Bezárás"><Icon name="X"/></button></div>
+      <div id="studioPage">        <label>Oldalak és tudástár<select id="pageChoice"></select></label>
+        <div class="pageActions"><button type="button" class="outline" id="plusPage">+ Aloldal</button><button type="button" class="outline" id="plusPost">+ Cikk</button></div>
+<small id="studioSize"></small></div>
+      <div class="studioLabel">Szakaszok</div>
+      <div id="studioTree"></div>
+      <div id="layerTools"><button type="button" title="Feljebb" aria-label="Feljebb">↑</button><button type="button" title="Lejjebb" aria-label="Lejjebb">↓</button><button type="button" title="Másolás" aria-label="Másolás"><Icon name="Files" size={16}/></button><button type="button" title="Elrejtés vagy megjelenítés" aria-label="Elrejtés vagy megjelenítés"><Icon name="Eye" size={16}/></button></div>
+      <button type="button" id="layerAdd"><Icon name="Plus" size={16}/>Szakasz hozzáadása</button>
+      <div class="studioLabel">Képtár</div><div id="layerPhotos"></div>
+      <button type="button" id="layerMedia">Médiatár megnyitása</button>
+      <a id="bookDesk" target="_blank" rel="noopener">Foglalási központ ↗</a>
+      <button id="layerLibrary" type="button">Saját szakaszok</button>
+      <button id="layerTemplates" type="button">Sablonközpont</button>
+      <button id="layerWizard" type="button">Projektindító</button>
+      <a href="/kezikonyv.html" target="_blank" rel="noopener">Kézikönyv ↗</a>
+    </aside>
+    <section id="studioInspector">
+     <div class="inspectorTop"><strong>Tulajdonságok</strong><button class="dockClose" type="button" aria-label="Bezárás"><Icon name="X"/></button></div>
+     <div id="propertyModes"><button type="button">Tartalom</button><button type="button">Stílus</button><button type="button">Összes</button></div>
     <form class="box" id="design">
       <label>Sablon<select name="theme"><option value="A">A · Modern</option><option value="B">B · Prémium</option></select></label>
       <button id="demo" class="outline" type="button">PénzRadar minta betöltése</button>
@@ -79,14 +101,12 @@ import Media from './Media.astro';
       </details>
       <button type="button" id="mediaOpen" class="outline">Médiatár</button>
       <section id="pageDesk">
-        <label>Oldalak és tudástár<select id="pageChoice"></select></label>
-        <div class="pageActions"><button type="button" class="outline" id="plusPage">+ Aloldal</button><button type="button" class="outline" id="plusPost">+ Cikk</button></div>
         <button type="button" class="mainBtn" id="kitOpen">+ Szakaszkönyvtár</button>
         <div id="pageFields"></div>
         <small id="pageSize"></small>
       </section>
       <div id="homeFields">
-      <details open><summary>Nyitóképernyő</summary>
+      <details open id="studioHero"><summary>Nyitóképernyő</summary>
         <label>Elrendezés<select name="layout">
           <option value="graphic">A · Grafika</option>
           <option value="split">B · Kép a szöveg mellett</option>
@@ -113,7 +133,7 @@ import Media from './Media.astro';
         <datalist id="destinations"></datalist>
         <small>Válassz szakaszt, vagy írj be https://, tel: vagy mailto: kezdetű címet. A külső linkek az exportban működnek.</small>
       </details>
-      <details><summary>Menü és tartalmi blokkok</summary><div id="blocks"></div>
+      <details id="studioBlocks"><summary>Menü és tartalmi blokkok</summary><div id="blocks"></div>
         <button class="outline" id="addBlock" type="button">+ Új blokk</button>
       </details>
       <details id="galleryPanel"><summary>Galéria <span id="galleryCount"></span></summary>
@@ -125,7 +145,7 @@ import Media from './Media.astro';
         <div id="galleryList"></div>
       </details>
       </div>
-      <details><summary>Kapcsolat és lábléc</summary>
+      <details id="studioContact"><summary>Kapcsolat és lábléc</summary>
         <label>Menüpont és cím<input name="contact" maxlength="50" required/></label>
         <label>Szöveg<textarea name="message" maxlength="600"></textarea></label>
         <label>Nyilvános e-mail<input name="email" type="email" maxlength="200"/></label>
@@ -177,14 +197,17 @@ import Media from './Media.astro';
         {['Facebook','Instagram','LinkedIn','YouTube','TikTok'].map(label=><label>{label}<input name={label.toLowerCase()} maxlength="600" placeholder="https://…"/></label>)}
       </details>
     </form>
+    </section>
     <div id="stage" class="box">
       <div class="buildBar studioTop">
+        <button id="showLayers" type="button" class="dockOpen" aria-label="Szakaszok"><Icon name="Layers"/></button>
         <label class="previewToggle"><input type="checkbox" id="editPreview"/> Vizuális szerkesztés</label>
         <select id="viewMode" aria-label="Nézet"><option value="">Rugalmas</option><option value="mobile">Mobil · 390 px</option><option value="tablet">Tablet · 768 px</option><option value="desktop">Asztali · 1280 px</option></select>
         <button type="button" class="outline" id="stepBack" title="Visszavonás · Ctrl+Z" disabled>↶ Vissza</button>
         <button type="button" class="outline" id="stepAhead" title="Újra · Ctrl+Y" disabled>↷ Újra</button>
         <button class="outline" type="button" id="sectionsOpen">Saját szakaszok</button>
         <button class="linkBtn" type="button" id="expand">Teljes képernyő</button>
+        <button id="showProps" class="dockOpen" type="button" aria-label="Tulajdonságok"><Icon name="Pencil"/></button>
         <button class="mainBtn" form="design" type="submit" id="wideSave">Terv mentése</button>
       </div>
       <dialog id="sectionDesk" class="studioDlg" aria-labelledby="sectionLabel">

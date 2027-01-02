@@ -1,3 +1,4 @@
+import {designer,designerCSS} from './designer.js';
 import {compositionEditor} from './compositionEditor.js';
 import {premiumEditor} from './premiumEditor.js';
 import {draftSession} from './drafts.js';
@@ -115,6 +116,7 @@ export function builder(save,notice,hydrate,manage,copied,request,vault){
   }
   $('galleryUpload').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';upload(files)};
   const redraw=()=>{inputs();change()};
+  const layoutDesk=designer(redraw);
   function showPhoto(){
     compositionEditor($('heroCompose'),s,true);
     const exists=!!s.photo;
@@ -150,14 +152,15 @@ export function builder(save,notice,hydrate,manage,copied,request,vault){
     const f=files(s,seo,true,route);
     meter(s);
     if(url)URL.revokeObjectURL(url);
-    url=URL.createObjectURL(new Blob([f['style.css'],studioCSS],{type:'text/css'}));
+    url=URL.createObjectURL(new Blob([f['style.css'],studioCSS,designerCSS],{type:'text/css'}));
     const scroll=resetScroll?0:frame.contentWindow?.scrollY||0;resetScroll=false;
     const activePage=route?s.subpages?.find(p=>p.slug===route):s;
     frame.onload=()=>{
       frame.inert=false;bindMenu(frame.contentDocument);
       animateStats(frame.contentDocument);
       if(frame.contentDocument)surface.bind(frame.contentDocument,s,activePage);
-      frame.contentWindow?.scrollTo(0,scroll);
+      frame.contentWindow?.scrollTo({top:scroll,behavior:'instant'});
+      layoutDesk.bind(frame.contentDocument);
       frame.contentDocument?.addEventListener('click',e=>{
         const link=e.target.closest('a[data-route]');
         if(link){e.preventDefault();if(!processing&&!loading)selectPage(link.dataset.route)}
@@ -168,8 +171,9 @@ export function builder(save,notice,hydrate,manage,copied,request,vault){
   }
   function change(field=null){
     history.record(s,route,field);showSteps();
+    dirty=true;draft?.change();layoutDesk.live();
+    if(layoutDesk.inline){meter(s);report(s,seo);return}
     frame.inert=true;$('sectionsOpen').disabled=true;
-    dirty=true;draft?.change();
     clearTimeout(timer);timer=setTimeout(preview,field?.type==='range'?45:160);
   }
   function inputs(){
@@ -219,6 +223,7 @@ export function builder(save,notice,hydrate,manage,copied,request,vault){
     identityEditor(s,projects,p.id,redraw);
     kitDesk(s,route,redraw);
     mediaDesk(s,redraw,change,vault);
+    layoutDesk.update(s,route);
   }
   async function open(id){
     document.addEventListener('keydown',shortcut);
@@ -305,7 +310,7 @@ export function builder(save,notice,hydrate,manage,copied,request,vault){
   stage.onfullscreenchange=()=>wide(document.fullscreenElement===stage);
   stage.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement&&!stage.querySelector('dialog[open]'))wide(false)});
   
-  form.addEventListener('invalid',e=>{if(document.fullscreenElement===stage)document.exitFullscreen();wide(false);if(e.target.closest('#homeFields')){$('homeFields').hidden=false;route='';$('pageChoice').value='';$('pageFields').replaceChildren()}const d=e.target.closest('details');if(d)d.open=true},true);
+  form.addEventListener('invalid',e=>{layoutDesk.invalid();if(document.fullscreenElement===stage)document.exitFullscreen();wide(false);if(e.target.closest('#homeFields')){$('homeFields').hidden=false;route='';$('pageChoice').value='';$('pageFields').replaceChildren()}for(let d=e.target.closest('details');d;d=d.parentElement?.closest('details'))d.open=true},true);
   form.onsubmit=e=>{
     e.preventDefault();
     try{

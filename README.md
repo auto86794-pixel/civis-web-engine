@@ -1,4 +1,12 @@
-# Cívis Web Engine 3.9.0 Professional
+# Cívis Web Engine 4.0.0 Professional
+
+## Professional Studio
+
+A 3.9.0-ról frissítve nincs szükség új SQL-re vagy környezeti változóra.
+
+A Projektműhelyben a képre kattintva megnyílik a szerkesztő, a projektnévre kattintva látható a projektút. A kártyák a mentett nyitóképet használják. Kép nélkül a márkanév jelenik meg színes háttéren. A projektút a bemutatók és a projekt állapotát követi. A kiválasztás nem módosítja az ügyfél döntését.
+
+A bal oldalon válassz oldalt vagy szakaszt. A tartalmi szakaszokat egérrel vagy a nyilakkal rendezheted, másolhatod és elrejtheted. Középen közvetlenül átírhatod a főcímet, a bevezetőt és az egyszerű szöveges szakaszok címeit, leírásait. A további műveletekhez kapcsold be a Vizuális szerkesztés módot. A jobb oldali Összes fülön a teljes űrlap elérhető. Keskeny képernyőn a két oldalsó panel külön nyitható. A Terv mentése gombbal mentsd a változtatásokat.
 
 ## Médiaközpont
 
@@ -146,7 +154,7 @@ Sikeres ellenőrzés után
 
 ```cmd
 git add README.md package.json package-lock.json .env.example vercel.json api public scripts server sql src tests
-git commit -m "Civis Web Engine 3.9.0 - Kozos mediakozpont"
+git commit -m "Civis Web Engine 4.0.0 - Professional Studio"
 git push origin main
 ```
 

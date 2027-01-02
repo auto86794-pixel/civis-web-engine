@@ -1,0 +1,40 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {PGlite} from '@electric-sql/pglite';
+import {db} from '../server/database.mjs';
+import {covers,coverSource} from '../server/covers.mjs';
+import {journey} from '../src/client/board.js';
+import engine from '../api/engine.js';
+import {makeHash} from '../server/password.mjs';
+const photo='data:image/jpeg;base64,/9j/AAAA';
+test('4.0 • projektút és elavult döntés',()=>{
+ const p={hasPhoto:true};
+ assert.equal(journey(p,{opened:true}).step,2);
+ assert.equal(journey(p,{decision:'approve'}).step,3);
+ assert.equal(journey(p,{decision:'approve',stale:true}).step,1);
+ assert.equal(journey(p,{alternative:true}).step,1);
+ assert.equal(journey({status:'Átadva'}).finished,true);
+});
+test('4.0 • csak látható helyi nyitókép',()=>{
+ assert.equal(coverSource({layout:'split',photo}),photo);
+ assert.equal(coverSource({layout:'cover',photo:'@0',pool:[photo]}),photo);
+ assert.equal(coverSource({layout:'graphic',photo}),'');
+ assert.equal(coverSource({layout:'cover',photo:'@1',pool:[photo]}),'');
+ assert.equal(coverSource({layout:'cover',photo:'https://example.test/a.jpg'}),'');
+});
+test('4.0 • borítóképek jogosultsága és verziója',async t=>{
+ const pg=new PGlite();t.after(()=>pg.close());
+ delete process.env.VERCEL;process.env.DATABASE_URL='postgres://localhost/demo';process.env.CIVIS_ADMIN_HASH=await makeHash('demo-pass-12345678');
+ db().query=(q,a)=>pg.query(q,a);
+ const id='22222222-2222-4222-8222-222222222222', project={id,revision:2},data={projects:[project]};
+ const res={setHeader(){},end(){}};
+ await engine({headers:{host:'test.example',origin:'https://test.example','content-type':'application/json','x-civis':'1'},method:'POST',body:{action:'covers',data}},res);
+ assert.equal(res.statusCode,401);
+ await pg.exec('CREATE SCHEMA cwe;CREATE TABLE cwe.projects(id uuid primary key, revision int, details jsonb)');
+ await pg.query('INSERT INTO cwe.projects VALUES($1,2,$2)',[id,JSON.stringify({site:{layout:'cover',photo:'@0',pool:[photo]}})]);
+ assert.deepEqual(await covers(data),[{id,src:photo}]);
+ assert.deepEqual(await covers({projects:[{id,revision:1}]}),[]);
+ await assert.rejects(covers({projects:Array(4).fill(project)}));
+ await pg.exec(`UPDATE cwe.projects SET details=details||'{"archivedAt":"2027"}'::jsonb`);
+ assert.deepEqual(await covers(data),[]);
+});

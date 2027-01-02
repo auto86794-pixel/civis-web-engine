@@ -1,3 +1,4 @@
+import {board} from './board.js';
 import {mediaVault} from './vault.js';
 import {stages,queue,todayHU} from './progress.js';
 import {wizardDesk} from './wizardDesk.js';
@@ -35,7 +36,7 @@ const shortTime=value=>new Date(value).toLocaleTimeString('hu-HU',{hour:'2-digit
 const detailKeys=["clientName", "company", "email", "phone", "hosting", "brand", "requirements", "startDate", "dueDate", "handover"];
 const phases=['Tervezés','Fejlesztés','Tesztelés','Átadva'];
 const screens={
-  overview:['Áttekintés','Az ügyfélprojektek és a hozzájuk tartozó oldalak állapota.'],
+  overview:['Projektműhely',''],
   projects:['Projektek','Itt kezelheted a domaineket, a verziókat és a fejlesztés állapotát.'],
   builder:['Weboldalépítő','Egy- és többoldalas weboldalak készítése saját tárhelyre. A ZIP az aktuális tervet tartalmazza.'],
   seo:['SEO-oldalak','Válassz projektet a keresési megjelenés szerkesztéséhez.'],
@@ -117,9 +118,10 @@ export function workspace(initial,request,signedOut) {
     $('search').value='';$('phase').value='';
     render();
     window.scrollTo(0,0);
-    $('pageTitle').focus({preventScroll:true});
+    $(to==='builder'&&state.projects.length?'chooseSite':'pageTitle').focus({preventScroll:true});
   }
   let events=[],filterKey='',seq=0,editEvent,flowTimer,lastDay;
+  const workshop=board(request,id=>{projectID=id;navigate('builder')},p=>openProject(p),action);
   function drawFlow(){
     lastDay=todayHU();
     const items=queue(state.projects,events,lastDay);
@@ -165,7 +167,7 @@ export function workspace(initial,request,signedOut) {
       if(!current()||token!==seq||screen!=='overview')return;
       if(!Array.isArray(data))throw Error();
       const changed=JSON.stringify(data)!==JSON.stringify(events);
-      events=data;
+      events=data;workshop.update(events);
       if(changed||lastDay!==todayHU()||!$('flowCards').children.length)drawFlow();
       $('flowSync').textContent='Bemutatók frissítve · '+shortTime(Date.now());
     }catch{
@@ -217,16 +219,18 @@ export function workspace(initial,request,signedOut) {
       $('flowSync').textContent='Frissítés…';syncFlow();
     }
     renderArchives();
-    $('proBanner').hidden=screen!=='overview';
+    workshop.render(screen==='overview'?state.projects:[],projectID);
+    $('proBanner').hidden=screen!=='overview'||!!state.projects.length;
     const drafts=state.projects.filter(p=>p.hasDraft);
     $('proGreeting').textContent=drafts.length?drafts.length+' folytatható vázlat':'Projektműhely';
     $('proText').textContent=drafts.length?'Legutóbbi projekt vázlattal · '+drafts[0].name:'A weboldaltervek módosításait külön felhővázlatban őrizzük.';
     $('proResume').textContent=drafts.length?'Vázlat megnyitása →':'Projektek megnyitása →';
     $('proResume').onclick=()=>{if(drafts.length){projectID=drafts[0].id;navigate('builder')}else navigate('projects')};
     $('summary').hidden=screen!=='overview';
-    $('projectPanel').hidden=!['overview','projects'].includes(screen);
+    $('projectPanel').hidden=screen!=='projects'&&!(screen==='overview'&&!state.projects.length);
     $('seoPanel').hidden=screen!=='seo';$('backupPanel').hidden=screen!=='backup';
         const building=screen==='builder'&&state.projects.length>0;
+    root.classList.toggle('studio40',building);
     $('builderPanel').hidden=!building;
     if(building)studio.render(state,projectID);
     if(screen==='builder'&&!building)$('projectPanel').hidden=false;
@@ -275,7 +279,7 @@ export function workspace(initial,request,signedOut) {
       if(p.details?.dueDate)info.append(tag('small','Átadás: '+p.details.dueDate));
       identity.append(tag('i',initials),info);
       const actions=tag('div','','rowActions');
-      actions.append(action('Projekt szerkesztése',()=>openProject(p),'Pencil','iconBtn',true),action('SEO-oldalak megnyitása',open,'ChevronRight','iconBtn',true));
+      actions.append(action('Megnyitás az Építőben',()=>{projectID=p.id;navigate('builder')},'Layers','iconBtn',true),action('Projekt szerkesztése',()=>openProject(p),'Pencil','iconBtn',true),action('SEO-oldalak megnyitása',open,'ChevronRight','iconBtn',true));
       row.append(identity,tag('span',p.status,'badge b'+phases.indexOf(p.status)),tag('span',p.version,'version'),
         tag('span',(counts.get(p.id)||0)+' oldal','pages'),tag('span',date(p.updatedAt),'updated'),actions);
       target.append(row);
@@ -463,7 +467,7 @@ export function workspace(initial,request,signedOut) {
       const {sentReview,readyFor,...details}=p.details;
       const {hasDraft,...clean}=p;return {...clean,details};
     });
-    const data={version:'3.9.0',savedAt:new Date().toISOString(),projects,pages:[...state.pages,...archivedPages]};
+    const data={version:'4.0.0',savedAt:new Date().toISOString(),projects,pages:[...state.pages,...archivedPages]};
     const link=document.createElement('a');
     const name='civis-engine-'+data.savedAt.slice(0,10);
     const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
